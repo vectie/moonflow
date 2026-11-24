@@ -1,0 +1,492 @@
+[
+  {
+    "sequence": 0,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-created",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "",
+    "kind": "run-created",
+    "product_id": "moonflow",
+    "declaration_id": "",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "",
+    "acceptance_criteria": [],
+    "operation": "",
+    "input_contracts": [],
+    "output_contracts": [],
+    "required_claim": "",
+    "input_artifacts": [],
+    "timeout_ms": 0,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 1,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-chair.root",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "chair.root",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-62f353e9f378ae0de336a5941eb5ee5ad57cb64927620f7fef8804d1cc1698e2",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact root artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 2,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-chair.left",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "chair.left",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-f7c1cd118c3796afa614a3b1e2a296ea708e46d04a1093dd986d444c5a5d58fc",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact left artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [
+      "chair.root"
+    ],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 3,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-chair.right",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "chair.right",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-fd8f654c675ba8ff94f0c8594d5e393409547bfcf3c334d146562a491edfe1fb",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact right artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [
+      "chair.root"
+    ],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 4,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-chair.join",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "chair.join",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-bb43c50f51ceb56dfa8e7e836a94a0d60900552298ba04ad9e4373d585f22d8f",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Compare both candidates and retain original objections"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [
+      "chair.left",
+      "chair.right"
+    ],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 5,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-stool.root",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "stool.root",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-4ba0c58dd13d6718ea6837a9bdb5271fffa82ca772b5c41cd4e8afd9465af7f7",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact root artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 6,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-stool.left",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "stool.left",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-07d3d0d33c4e39c1cb0d14f927eaacf9c894ccfc59b9a85241cbd660a2c0404a",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact left artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [
+      "stool.root"
+    ],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 7,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-stool.right",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "stool.right",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-ae2f6b4cca5c87393613732e09b1e076df3eb554d79071a1990f99081b57d4c0",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact right artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [
+      "stool.root"
+    ],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 8,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-register-stool.join",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "stool.join",
+    "kind": "item-registered",
+    "product_id": "moonmold",
+    "declaration_id": "added-9750bc03917f0c62696ae1e74a91955cd9cb4f8e691213d71e859d518fd0cc18",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact join artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [
+      "stool.left",
+      "stool.right"
+    ],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 9,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-ready-chair.root",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "chair.root",
+    "kind": "item-ready",
+    "product_id": "moonmold",
+    "declaration_id": "added-62f353e9f378ae0de336a5941eb5ee5ad57cb64927620f7fef8804d1cc1698e2",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact root artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  },
+  {
+    "sequence": 10,
+    "event_id": "event-plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa-ready-stool.root",
+    "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "work_item_id": "stool.root",
+    "kind": "item-ready",
+    "product_id": "moonmold",
+    "declaration_id": "added-4ba0c58dd13d6718ea6837a9bdb5271fffa82ca772b5c41cd4e8afd9465af7f7",
+    "book_id": "synthetic-worksheet-design",
+    "declaration_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+    "requested_authority": "workspace-mutation",
+    "acceptance_criteria": [
+      "Review the exact root artifact"
+    ],
+    "operation": "moonmold/spatial.operation.execute@0.2.0",
+    "input_contracts": [
+      "moonmold/spatial-operation-request@1.0.0"
+    ],
+    "output_contracts": [
+      "moonmold/spatial-operation-receipt@1.0.0"
+    ],
+    "required_claim": "digital-artifact",
+    "input_artifacts": [
+      ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+    ],
+    "timeout_ms": 60000,
+    "request_id": "",
+    "result_id": "",
+    "attempt_id": "",
+    "idempotency_key": "",
+    "external_job_id": "",
+    "attempt_status": "",
+    "input_digest": "",
+    "output_digest": "",
+    "output_artifacts": [],
+    "error_kind": "",
+    "compensable": false,
+    "depends_on": [],
+    "detail": "",
+    "artifact_id": "",
+    "authority_id": "",
+    "recorded_at": "2026-07-31T00:00:00Z"
+  }
+]

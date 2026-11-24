@@ -1,0 +1,117 @@
+{
+  "contract_id": "moonflow.declared-plan-proposal.v1",
+  "draft_id": "study",
+  "source_kind": "existing-graph",
+  "parent_graph_id": "worksheet-design-r1",
+  "parent_revision": "r1",
+  "parent_graph_digest": "sha256:8abd669b0a81a950b8fa861b6f06e44e32f0774865f23c4e2c8735f25e3f31e5",
+  "child_graph_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+  "child_revision": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+  "child_source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+  "edited_items": [
+    {
+      "work_item_id": "chair.root",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Review the exact root artifact"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "chair.left",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+      ],
+      "depends_on": [
+        "chair.root"
+      ],
+      "acceptance_criteria": [
+        "Review the exact left artifact"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "chair.right",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+      ],
+      "depends_on": [
+        "chair.root"
+      ],
+      "acceptance_criteria": [
+        "Review the exact right artifact"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "chair.join",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+      ],
+      "depends_on": [
+        "chair.left",
+        "chair.right"
+      ],
+      "acceptance_criteria": [
+        "Compare both candidates and retain original objections"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "stool.root",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+      ],
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Review the exact root artifact"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "stool.left",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+      ],
+      "depends_on": [
+        "stool.root"
+      ],
+      "acceptance_criteria": [
+        "Review the exact left artifact"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "stool.right",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+      ],
+      "depends_on": [
+        "stool.root"
+      ],
+      "acceptance_criteria": [
+        "Review the exact right artifact"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "work_item_id": "stool.join",
+      "input_artifacts": [
+        ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+      ],
+      "depends_on": [
+        "stool.left",
+        "stool.right"
+      ],
+      "acceptance_criteria": [
+        "Review the exact join artifact"
+      ],
+      "timeout_ms": 60000
+    }
+  ],
+  "recorded_at": "2026-07-31T00:00:00Z",
+  "dispatch_requested": false
+}

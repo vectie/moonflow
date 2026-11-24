@@ -5,14 +5,16 @@
 extern "c" fn operator_materialization_native_rename_v1(
   source : Bytes,
   destination : Bytes,
-) -> Int = "moonflow_operator_materialization_native_rename_v1"
+) -> Int32 = "moonflow_operator_materialization_native_rename_v1"
 
 ///|
 #borrow(path)
-extern "c" fn operator_materialization_native_lock_v1(path : Bytes) -> Int = "moonflow_operator_materialization_native_lock_v1"
+extern "c" fn operator_materialization_native_lock_v1(path : Bytes) -> Int32 = "moonflow_operator_materialization_native_lock_v1"
 
 ///|
-extern "c" fn operator_materialization_native_unlock_v1(handle : Int) -> Int = "moonflow_operator_materialization_native_unlock_v1"
+extern "c" fn operator_materialization_native_unlock_v1(
+  handle : Int32,
+) -> Int32 = "moonflow_operator_materialization_native_unlock_v1"
 
 ///|
 fn operator_materialization_atomic_replace_v1(
@@ -71,7 +73,13 @@ pub async fn atomic_replace_named_bytes_v1(
   let digest = @contracts.sha256_digest(bytes)
   let target = directory + "/" + name
   let temporary = directory + "/." + name + "." + digest.hex() + ".tmp"
-  @fs.write_file(temporary, bytes, sync=Full, create=0o600, truncate=true)
+  @fs.write_file(
+    temporary,
+    bytes,
+    sync=Full,
+    create_mode=CreateOrTruncate,
+    permission=0o600,
+  )
   operator_materialization_atomic_replace_v1(temporary, target)
 }
 
@@ -82,7 +90,7 @@ pub async fn atomic_replace_named_bytes_v1(
 pub async fn acquire_named_writer_lock_v1(
   directory : String,
   name : String,
-) -> Int {
+) -> Int32 {
   if !directory.has_prefix("/") ||
     name.is_blank() ||
     name.contains("/") ||
@@ -107,7 +115,7 @@ pub async fn acquire_named_writer_lock_v1(
 }
 
 ///|
-pub fn release_named_writer_lock_v1(handle : Int) -> Unit {
+pub fn release_named_writer_lock_v1(handle : Int32) -> Unit {
   // Closing the descriptor releases the lock even when explicit LOCK_UN reports
   // an error, so cleanup must remain non-raising and safe inside `defer`.
   ignore(operator_materialization_native_unlock_v1(handle))
@@ -140,7 +148,7 @@ fn require_run_id_v1(value : String) -> Unit raise {
 pub struct OperatorProjectionMaterializationReceiptV1 {
   path : String
   content_digest : @contracts.ContentDigest
-  byte_length : Int
+  byte_length : Int32
   canonical_json : String
   digest : @contracts.ContentDigest
 }
@@ -180,8 +188,8 @@ pub async fn materialize_operator_projection_v1(
   @fs.write_file(
     temporary,
     materialization.bytes(),
-    create=0o600,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o600,
   )
   operator_materialization_atomic_replace_v1(temporary, target)
   let json : Json = {

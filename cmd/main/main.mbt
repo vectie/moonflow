@@ -31,8 +31,8 @@ async fn write_json(path : String, value : Json) -> Unit {
   @fs.write_file(
     path,
     @utf8.encode(value.stringify(indent=2) + "\n"),
-    create=0o644,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o644,
   )
 }
 
@@ -343,7 +343,7 @@ async fn validate_artifact_ref(
 }
 
 ///|
-fn hex_digit(value : Int) -> Char {
+fn hex_digit(value : Int32) -> Char {
   if value < 10 {
     ('0'.to_int() + value).unsafe_to_char()
   } else {
@@ -671,7 +671,12 @@ async fn bundle_evidence(
         fail("content-addressed evidence object failed digest verification")
       }
     } else {
-      @fs.write_file(object_path, source_data, create=0o444, truncate=false)
+      @fs.write_file(
+        object_path,
+        source_data,
+        create_mode=OpenOrCreate,
+        permission=0o444,
+      )
     }
     if !@moonflow.path_is_within_workspace(root, @fs.realpath(object_path)) {
       fail("evidence object escaped workspace after mutation")
@@ -1186,8 +1191,8 @@ async fn run_ordered_http_json(
     receipt_path,
     @utf8.encode(canonical + "\n"),
     sync=Full,
-    create=0o600,
-    truncate=false,
+    create_mode=OpenOrCreate,
+    permission=0o600,
   )
   println(canonical)
 }

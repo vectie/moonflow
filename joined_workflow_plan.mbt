@@ -7,8 +7,8 @@ pub(all) struct JoinedWorkflowPlanImportV1 {
   lookup_digest : String
   join_digest : String
   joined_records : Array[Json]
-  unmatched_primary_rows : Array[Int]
-  unused_lookup_rows : Array[Int]
+  unmatched_primary_rows : Array[Int32]
+  unused_lookup_rows : Array[Int32]
   workflow : WorkflowPayloadPlanImportV1
 } derive(Debug, Eq, ToJson)
 
@@ -26,10 +26,12 @@ fn joined_workflow_key(
 }
 
 ///|
-/// Enrich each primary record with at most one explicit reference record before
+/// Enrich each primary record with one reference or an explicitly selected group before
 /// generating a complete per-record workflow. Keys are typed scalar identities;
-/// numbers use exact source spelling, never floating rounding or string coercion. Unmatched primary rows
-/// either reject the batch or retain a null lookup, according to the join spec.
+/// numbers use exact source spelling, never floating rounding or string coercion.
+/// Missing cardinality defaults to one. Many keeps lookup order in an array.
+/// Unmatched primary rows either reject the batch or retain null (one) or an
+/// explicitly requested empty array (many), according to the join spec.
 pub fn declared_plan_from_joined_workflow_v1(
   source_graph : Json,
   workflow_value : Json,
@@ -45,7 +47,7 @@ pub fn declared_plan_from_joined_workflow_v1(
   let fields = wire_object(join_value, "workflow join specification")
   let known = [
     "contract_id", "primary_records_pointer", "lookup_records_pointer", "primary_key_pointer",
-    "lookup_key_pointer", "unmatched",
+    "lookup_key_pointer", "unmatched", "cardinality",
   ]
   for key, _ in fields {
     guard known.contains(key) else {
@@ -56,8 +58,18 @@ pub fn declared_plan_from_joined_workflow_v1(
     fail("unsupported workflow join contract")
   }
   let unmatched = wire_string(fields, "unmatched")
-  guard unmatched == "error" || unmatched == "null" else {
-    fail("unmatched must explicitly be error or null")
+  let cardinality = match fields.get("cardinality") {
+    None => "one"
+    Some(String(value)) => value
+    _ => fail("cardinality must be one or many")
+  }
+  guard cardinality == "one" || cardinality == "many" else {
+    fail("cardinality must be one or many")
+  }
+  guard unmatched == "error" ||
+    (cardinality == "one" && unmatched == "null") ||
+    (cardinality == "many" && unmatched == "empty") else {
+    fail("unmatched must be error or null for one, error or empty for many")
   }
   let primary_pointer = payload_pointer_field(fields, "primary_records_pointer")
   let lookup_pointer = payload_pointer_field(fields, "lookup_records_pointer")
@@ -86,43 +98,60 @@ pub fn declared_plan_from_joined_workflow_v1(
   guard payload_pointer_field(workflow_fields, "records_pointer") == "" else {
     fail("joined workflow records_pointer must select the joined root array")
   }
-  let index : Map[String, Int] = {}
+  let index : Map[String, Array[Int32]] = {}
   for row, record in lookup {
     guard record is Object(_) else {
       fail("lookup row \{row + 1} must be an object")
     }
     let key = joined_workflow_key(record, lookup_key, "lookup row \{row + 1}")
-    guard !index.contains(key) else {
-      fail(
-        "lookup row \{row + 1} duplicates an earlier join key; select one reference row explicitly",
-      )
+    match index.get(key) {
+      Some(rows) => {
+        guard cardinality == "many" else {
+          fail(
+            "lookup row \{row + 1} duplicates an earlier join key; select one reference row explicitly",
+          )
+        }
+        rows.push(row)
+      }
+      None => index[key] = [row]
     }
-    index[key] = row
   }
   let records : Array[Json] = []
-  let unmatched_rows : Array[Int] = []
-  let used : Map[Int, Bool] = {}
+  let unmatched_rows : Array[Int32] = []
+  let used : Map[Int32, Bool] = {}
   for row, record in primary {
     guard record is Object(_) else {
       fail("primary row \{row + 1} must be an object")
     }
     let key = joined_workflow_key(record, primary_key, "primary row \{row + 1}")
     let selected = match index.get(key) {
-      Some(position) => {
-        used[position] = true
-        lookup[position]
+      Some(positions) => {
+        let matches : Array[Json] = []
+        for position in positions {
+          used[position] = true
+          matches.push(lookup[position])
+        }
+        if cardinality == "many" {
+          matches.to_json()
+        } else {
+          matches[0]
+        }
       }
       None => {
-        guard unmatched == "null" else {
+        guard unmatched != "error" else {
           fail("primary row \{row + 1} has no matching lookup record")
         }
         unmatched_rows.push(row + 1)
-        Json::null()
+        if cardinality == "many" {
+          ([] : Array[Json]).to_json()
+        } else {
+          Json::null()
+        }
       }
     }
     records.push({ "primary": record, "lookup": selected })
   }
-  let unused : Array[Int] = []
+  let unused : Array[Int32] = []
   for row in 0..<lookup.length() {
     if !used.contains(row) {
       unused.push(row + 1)

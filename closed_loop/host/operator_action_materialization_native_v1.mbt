@@ -3,7 +3,7 @@ pub struct OperatorActionMaterializationReceiptV1 {
   run_id : String
   operator_projection_digest : @contracts.ContentDigest
   catalog_digest : @contracts.ContentDigest
-  action_count : Int
+  action_count : Int32
   canonical_json : String
   digest : @contracts.ContentDigest
 }
@@ -169,8 +169,8 @@ pub async fn materialize_operator_actions_v1(
   @fs.write_file(
     temporary,
     materialization.bytes(),
-    create=0o600,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o600,
   )
   operator_materialization_atomic_replace_v1(temporary, target)
   let json : Json = {

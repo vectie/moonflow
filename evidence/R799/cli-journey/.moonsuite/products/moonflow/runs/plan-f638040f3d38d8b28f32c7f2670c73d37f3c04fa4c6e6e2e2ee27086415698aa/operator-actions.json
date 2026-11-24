@@ -1,0 +1,8 @@
+{
+  "contract_id": "moonflow.operator-actions.v2",
+  "contract_version": "2.1.0",
+  "run_id": "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+  "projection_sequence": 10,
+  "source_digest": "sha256:f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa",
+  "actions": []
+}

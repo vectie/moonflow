@@ -1,0 +1,302 @@
+{
+  "contract_id": "moonflow.joined-workflow-plan-receipt.v1",
+  "source_ref": "source-graph.json",
+  "workflow_ref": "workflow.json",
+  "join_ref": "join.json",
+  "primary_ref": "jobs.json",
+  "lookup_ref": "lines.json",
+  "primary_digest": "sha256:5a50c3f4a9f88d3d07ca683c48e726f9ef2ff0d70f4e8c7b73db732eaa30262b",
+  "lookup_digest": "sha256:482d75a6d69c501955fb317b1ea33dae16c119fe6352ccab46e573fcf707cd39",
+  "join_digest": "sha256:88dbd3f0b8e7671c4302ec7674131f681cc4e1848ad309639f12d5c018fadb13",
+  "workflow_digest": "sha256:af334f22290464b096e1e4a844e11e97a0e44a478c3312fccc02f0553d31f7e1",
+  "joined_records": [
+    {
+      "primary": {
+        "key": "chair",
+        "order": "A"
+      },
+      "lookup": [
+        {
+          "order": "A",
+          "part": "seat",
+          "count": 1
+        },
+        {
+          "order": "A",
+          "part": "leg",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "primary": {
+        "key": "stool",
+        "order": "B"
+      },
+      "lookup": []
+    }
+  ],
+  "unmatched_primary_rows": [
+    2
+  ],
+  "unused_lookup_rows": [
+    2
+  ],
+  "record_ids": [
+    "chair",
+    "stool"
+  ],
+  "artifacts": [
+    {
+      "work_item_id": "chair.root",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact",
+      "sha256": "sha256:612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b",
+      "json_text": "{\"lines\":[{\"part\":\"seat\",\"count\":1,\"order\":\"A\"},{\"part\":\"leg\",\"count\":4,\"order\":\"A\"}],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "chair.left",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact",
+      "sha256": "sha256:612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b",
+      "json_text": "{\"lines\":[{\"part\":\"seat\",\"count\":1,\"order\":\"A\"},{\"part\":\"leg\",\"count\":4,\"order\":\"A\"}],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "chair.right",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact",
+      "sha256": "sha256:612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b",
+      "json_text": "{\"lines\":[{\"part\":\"seat\",\"count\":1,\"order\":\"A\"},{\"part\":\"leg\",\"count\":4,\"order\":\"A\"}],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "chair.join",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact",
+      "sha256": "sha256:612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b",
+      "json_text": "{\"lines\":[{\"part\":\"seat\",\"count\":1,\"order\":\"A\"},{\"part\":\"leg\",\"count\":4,\"order\":\"A\"}],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "stool.root",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact",
+      "sha256": "sha256:2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0",
+      "json_text": "{\"lines\":[],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "stool.left",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact",
+      "sha256": "sha256:2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0",
+      "json_text": "{\"lines\":[],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "stool.right",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact",
+      "sha256": "sha256:2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0",
+      "json_text": "{\"lines\":[],\"fixture_only\":true}\n"
+    },
+    {
+      "work_item_id": "stool.join",
+      "artifact_ref": ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact",
+      "sha256": "sha256:2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0",
+      "json_text": "{\"lines\":[],\"fixture_only\":true}\n"
+    }
+  ],
+  "saved": false,
+  "form": {
+    "contract_id": "moonflow.declared-plan-form.v2",
+    "draft_id": "study",
+    "source_kind": "existing-graph",
+    "source_graph_id": "worksheet-design-r1",
+    "source_graph_digest": "sha256:8abd669b0a81a950b8fa861b6f06e44e32f0774865f23c4e2c8735f25e3f31e5",
+    "source_revision": "r1",
+    "items": [
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "chair.root",
+        "declaration_id": "added-62f353e9f378ae0de336a5941eb5ee5ad57cb64927620f7fef8804d1cc1698e2",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact root artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [
+          "chair.root"
+        ],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "chair.left",
+        "declaration_id": "added-f7c1cd118c3796afa614a3b1e2a296ea708e46d04a1093dd986d444c5a5d58fc",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact left artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [
+          "chair.root"
+        ],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "chair.right",
+        "declaration_id": "added-fd8f654c675ba8ff94f0c8594d5e393409547bfcf3c334d146562a491edfe1fb",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact right artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [
+          "chair.left",
+          "chair.right"
+        ],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "chair.join",
+        "declaration_id": "added-bb43c50f51ceb56dfa8e7e836a94a0d60900552298ba04ad9e4373d585f22d8f",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/612be1257532753976b117a30d0cb716e567742dfebebf86658183fbf9df3d9b/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact join artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "stool.root",
+        "declaration_id": "added-4ba0c58dd13d6718ea6837a9bdb5271fffa82ca772b5c41cd4e8afd9465af7f7",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact root artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [
+          "stool.root"
+        ],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "stool.left",
+        "declaration_id": "added-07d3d0d33c4e39c1cb0d14f927eaacf9c894ccfc59b9a85241cbd660a2c0404a",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact left artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [
+          "stool.root"
+        ],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "stool.right",
+        "declaration_id": "added-ae2f6b4cca5c87393613732e09b1e076df3eb554d79071a1990f99081b57d4c0",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact right artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      },
+      {
+        "operation": "moonmold/spatial.operation.execute@0.2.0",
+        "depends_on": [
+          "stool.left",
+          "stool.right"
+        ],
+        "product_id": "moonmold",
+        "timeout_ms": 60000,
+        "work_item_id": "stool.join",
+        "declaration_id": "added-9750bc03917f0c62696ae1e74a91955cd9cb4f8e691213d71e859d518fd0cc18",
+        "required_claim": "digital-artifact",
+        "input_artifacts": [
+          ".moonsuite/products/moonflow/plan-inputs/2b4276ecf9f0ac8ea63662d152efa8c1dcc938457e57d0bd9e92b7d5fe771ab0/artifact"
+        ],
+        "input_contracts": [
+          "moonmold/spatial-operation-request@1.0.0"
+        ],
+        "output_contracts": [
+          "moonmold/spatial-operation-receipt@1.0.0"
+        ],
+        "acceptance_criteria": [
+          "Review the exact join artifact"
+        ],
+        "requested_authority": "workspace-mutation"
+      }
+    ],
+    "preparation_dispatches": false
+  },
+  "next_action": "plan from-joined-workflow"
+}

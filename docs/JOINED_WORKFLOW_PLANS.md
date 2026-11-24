@@ -19,9 +19,13 @@ use current catalog health and real timestamps in actual work.
 
 ## Explicit matching
 
-The `moonflow.workflow-record-join.v1` specification contains exactly
+The `moonflow.workflow-record-join.v1` specification requires
 `primary_records_pointer`, `lookup_records_pointer`, `primary_key_pointer`,
-`lookup_key_pointer`, and `unmatched`, alongside `contract_id`. Dataset pointers
+`lookup_key_pointer`, and `unmatched`, alongside `contract_id`. Optional
+`cardinality` is `one` (the unchanged default) or `many`. See
+[grouped reference workflows](GROUPED_WORKFLOW_PLANS.md) to retain all matching
+line items as an array. The one-reference behavior below applies to `one`.
+Dataset pointers
 select arrays; key pointers address each record separately. Both datasets must
 contain objects. Pointers use the existing RFC 6901 rules, including `~0` and
 `~1` escapes and canonical array indices.

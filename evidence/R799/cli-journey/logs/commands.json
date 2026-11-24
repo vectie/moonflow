@@ -1,0 +1,201 @@
+[
+  {
+    "args": [
+      "plan",
+      "preview-joined-workflow",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "source-graph.json",
+      "workflow.json",
+      "join.json",
+      "jobs.json",
+      "lines.json",
+      "study",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "from-joined-workflow",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "source-graph.json",
+      "workflow.json",
+      "join.json",
+      "missing.json",
+      "lines.json",
+      "study",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 1,
+    "expected_failure": true
+  },
+  {
+    "args": [
+      "plan",
+      "from-joined-workflow",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "source-graph.json",
+      "workflow.json",
+      "join.json",
+      "jobs.json",
+      "duplicate.json",
+      "study",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 1,
+    "expected_failure": true
+  },
+  {
+    "args": [
+      "plan",
+      "from-joined-workflow",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "source-graph.json",
+      "workflow.json",
+      "join.json",
+      "jobs.json",
+      "lines.json",
+      "study",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "from-joined-workflow",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "source-graph.json",
+      "workflow.json",
+      "join.json",
+      "jobs.json",
+      "lines.json",
+      "study",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "inspect",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "export",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "edit",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study",
+      "edit.json"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "inspect",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "from-joined-workflow",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "source-graph.json",
+      "workflow.json",
+      "join.json",
+      "jobs.json",
+      "lines.json",
+      "study",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 1,
+    "expected_failure": true
+  },
+  {
+    "args": [
+      "plan",
+      "inspect",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "compile-capability-catalog",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey/capability-source-bundle.json"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "plan",
+      "prepare",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study",
+      "catalog.json",
+      "2026-08-02T00:00:00Z"
+    ],
+    "exit": 1,
+    "expected_failure": true
+  },
+  {
+    "args": [
+      "plan",
+      "prepare",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "study",
+      "catalog.json",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "import-conformant-graph",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey/.moonsuite/products/moonflow/prepared-plans/plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa/graph.json",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey/catalog.json",
+      "2026-07-31T00:00:00Z"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  },
+  {
+    "args": [
+      "status",
+      "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/../evidence/cli-journey",
+      "plan-f638040f3d38d8b28f32c7f2670c73d37f3c04fa4c6e6e2e2ee27086415698aa"
+    ],
+    "exit": 0,
+    "expected_failure": false
+  }
+]

@@ -36,7 +36,7 @@ pub fn capability_loop_contract_version() -> String
 
 pub fn capability_source_bundle_contract_v1() -> String
 
-pub fn claim_class_rank(String) -> Int?
+pub fn claim_class_rank(String) -> Int32?
 
 pub fn compare_declared_graphs_v1(Json, Json) -> DeclaredGraphComparisonV1 raise
 
@@ -98,7 +98,7 @@ pub fn declared_plan_from_subgraph_v1(Json, Array[String], String, String) -> Su
 
 pub fn declared_plan_from_table_v1(Json, Json, String, String, String) -> TablePlanExpansionV1 raise
 
-pub fn declared_plan_from_waves_v1(Json, Int, String, String) -> WavePlanV1 raise
+pub fn declared_plan_from_waves_v1(Json, Int32, String, String) -> WavePlanV1 raise
 
 pub fn declared_plan_from_workflow_payloads_v1(Json, Json, String, String, String) -> WorkflowPayloadPlanImportV1 raise
 
@@ -282,7 +282,7 @@ pub(all) suberror FlowError {
   EmptyEventId
   InvalidResponsibility(String)
   EmptyRunId
-  InvalidSequence(expected~ : Int, actual~ : Int)
+  InvalidSequence(expected~ : Int32, actual~ : Int32)
   ConflictingDuplicateEvent(String)
   RunIdMismatch(expected~ : String, actual~ : String)
   MissingWorkItem(String)
@@ -404,7 +404,7 @@ pub(all) struct AdapterRequest {
   required_claim : String
   input_digest : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   created_at : String
 } derive(Eq, ToJson, @debug.Debug)
 pub fn AdapterRequest::quality_issues(Self) -> Array[String]
@@ -434,7 +434,7 @@ pub(all) struct CapabilityActivationProjectionV1 {
   rollout_mode : String
   status : String
   challenger_participant_ids : Array[String]
-  max_observations : Int
+  max_observations : Int32
   experiment : CapabilityRecordRefV1
   old_capability : CapabilityRecordRefV1
   new_capability : CapabilityRecordRefV1
@@ -456,7 +456,7 @@ pub(all) struct CapabilityActivationRequestV1 {
   scope_id : String
   rollout_mode : String
   challenger_participant_ids : Array[String]
-  max_observations : Int
+  max_observations : Int32
   experiment : CapabilityRecordRefV1
   old_capability : CapabilityRecordRefV1
   new_capability : CapabilityRecordRefV1
@@ -561,7 +561,7 @@ pub(all) struct CapabilitySettlementRequestV1 {
 
 pub(all) struct ChangeImpactItemV1 {
   work_item_id : String
-  dependency_distance : Int
+  dependency_distance : Int32
   impacted_prerequisite_ids : Array[String]
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -586,7 +586,7 @@ pub(all) struct CsvPlanImportV1 {
   contract_id : String
   template_work_item_id : String
   csv_digest : String
-  row_count : Int
+  row_count : Int32
   draft : DeclaredPlanDraftV1
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -610,7 +610,7 @@ pub(all) struct DeclaredGraphMapV1 {
   layers : Array[Array[String]]
   root_item_ids : Array[String]
   leaf_item_ids : Array[String]
-  edge_count : Int
+  edge_count : Int32
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct DeclaredGraphNodeV1 {
@@ -618,7 +618,7 @@ pub(all) struct DeclaredGraphNodeV1 {
   product_id : String
   operation : String
   depends_on : Array[String]
-  layer : Int
+  layer : Int32
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct DeclaredGraphRouteV1 {
@@ -628,7 +628,7 @@ pub(all) struct DeclaredGraphRouteV1 {
   from_item_id : String
   to_item_id : String
   reachable : Bool
-  shortest_distance : Int?
+  shortest_distance : Int32?
   shortest_path : Array[String]
   corridor_item_ids : Array[String]
   corridor_edges : Array[DeclaredRouteEdgeV1]
@@ -744,7 +744,7 @@ pub(all) struct EvidenceBundleEntry {
   claim_class : String
   result_id : String
   sha256 : String
-  size_bytes : Int
+  size_bytes : Int32
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct EvidenceBundleManifest {
@@ -793,23 +793,23 @@ pub(all) struct GraphCapabilityReportV1 {
 
 pub(all) struct GraphCapacityDemandV1 {
   resource_id : String
-  units : Int
+  units : Int32
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct GraphCapacityItemV1 {
   work_item_id : String
-  duration_seconds : Int
-  dependency_ready_seconds : Int
-  start_seconds : Int
-  finish_seconds : Int
-  resource_wait_seconds : Int
+  duration_seconds : Int32
+  dependency_ready_seconds : Int32
+  start_seconds : Int32
+  finish_seconds : Int32
+  resource_wait_seconds : Int32
   demands : Array[GraphCapacityDemandV1]
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct GraphCapacityResourceV1 {
   resource_id : String
-  capacity : Int
-  peak_units : Int
+  capacity : Int32
+  peak_units : Int32
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct GraphCapacityV1 {
@@ -818,9 +818,9 @@ pub(all) struct GraphCapacityV1 {
   source_graph_digest : String
   scenario_digest : String
   policy : String
-  unlimited_capacity_lower_bound_seconds : Int
-  scenario_duration_seconds : Int
-  additional_seconds : Int
+  unlimited_capacity_lower_bound_seconds : Int32
+  scenario_duration_seconds : Int32
+  additional_seconds : Int32
   start_order : Array[String]
   resources : Array[GraphCapacityResourceV1]
   items : Array[GraphCapacityItemV1]
@@ -849,12 +849,12 @@ pub(all) struct GraphTimingEdgeV1 {
 
 pub(all) struct GraphTimingItemV1 {
   work_item_id : String
-  duration_seconds : Int
-  earliest_start_seconds : Int
-  earliest_finish_seconds : Int
-  latest_start_seconds : Int
-  latest_finish_seconds : Int
-  slack_seconds : Int
+  duration_seconds : Int32
+  earliest_start_seconds : Int32
+  earliest_finish_seconds : Int32
+  latest_start_seconds : Int32
+  latest_finish_seconds : Int32
+  slack_seconds : Int32
   critical : Bool
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -863,7 +863,7 @@ pub(all) struct GraphTimingV1 {
   graph_id : String
   source_graph_digest : String
   estimates_digest : String
-  minimum_duration_seconds : Int
+  minimum_duration_seconds : Int32
   items : Array[GraphTimingItemV1]
   critical_item_ids : Array[String]
   critical_edges : Array[GraphTimingEdgeV1]
@@ -875,8 +875,8 @@ pub(all) struct JoinedWorkflowPlanImportV1 {
   lookup_digest : String
   join_digest : String
   joined_records : Array[Json]
-  unmatched_primary_rows : Array[Int]
-  unused_lookup_rows : Array[Int]
+  unmatched_primary_rows : Array[Int32]
+  unused_lookup_rows : Array[Int32]
   workflow : WorkflowPayloadPlanImportV1
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -890,7 +890,7 @@ pub(all) struct MatrixPlanImportV1 {
 pub(all) struct MermaidPlanEdgeV1 {
   prerequisite : String
   dependent : String
-  line_number : Int
+  line_number : Int32
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct MermaidPlanImportV1 {
@@ -907,7 +907,7 @@ pub(all) struct MermaidPlanImportV1 {
 pub(all) struct MermaidPlanNodeV1 {
   node_id : String
   label : String
-  line_number : Int
+  line_number : Int32
   template_work_item_id : String
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -939,7 +939,7 @@ pub(all) struct OwnerSummaryV1 {
   book_id : String
   declaration_revision : String
   source_digest : String
-  last_sequence : Int
+  last_sequence : Int32
   last_event_id : String?
   recorded_at : String?
   outcome : String
@@ -997,13 +997,13 @@ pub(all) struct PlanItemEditV1 {
   input_artifacts : Array[String]
   depends_on : Array[String]
   acceptance_criteria : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct PlanWorksheetImportV1 {
   contract_id : String
   csv_digest : String
-  row_count : Int
+  row_count : Int32
   changed_item_ids : Array[String]
   draft : DeclaredPlanDraftV1
 } derive(Eq, ToJson, @debug.Debug)
@@ -1020,7 +1020,7 @@ pub(all) struct PreparedDeclaredPlanV1 {
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct QueuePlanEntryV1 {
-  line_number : Int
+  line_number : Int32
   work_item_id : String
   template_work_item_id : String
 } derive(Eq, ToJson, @debug.Debug)
@@ -1083,7 +1083,7 @@ pub(all) struct ResponsibilityChangeV1 {
   action : String
   actor_id : String
   assigner_id : String
-  expected_sequence : Int
+  expected_sequence : Int32
   expected_event_id : String
   recorded_at : String
 } derive(Eq, ToJson, @debug.Debug)
@@ -1096,7 +1096,7 @@ pub(all) struct ResultDataColumnV1 {
 pub(all) struct ResultDataMappingV1 {
   contract_id : String
   operation : String?
-  output_artifact_index : Int
+  output_artifact_index : Int32
   columns : Array[ResultDataColumnV1]
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -1106,7 +1106,7 @@ pub(all) struct ResultDataRowV1 {
   result_event_id : String
   artifact_ref : String
   observed_sha256 : String
-  observed_size_bytes : Int
+  observed_size_bytes : Int32
   values : Map[String, Json]
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -1123,7 +1123,7 @@ pub(all) struct ResultsRowV1 {
   book_id : String
   declaration_revision : String
   source_digest : String
-  last_sequence : Int
+  last_sequence : Int32
   last_event_id : String
   recorded_at : String
   run_outcome : String
@@ -1135,7 +1135,7 @@ pub(all) struct ResultsRowV1 {
   depends_on : Array[String]
   status : String
   attempt_status : String
-  attempt_count : Int
+  attempt_count : Int32
   attempt_id : String
   input_digest : String
   result_id : String
@@ -1153,7 +1153,7 @@ pub(all) struct ResultsRunV1 {
   book_id : String
   declaration_revision : String
   source_digest : String
-  last_sequence : Int
+  last_sequence : Int32
   last_event_id : String
   recorded_at : String
   run_outcome : String
@@ -1180,10 +1180,10 @@ pub(all) struct RunComparisonV1 {
   contract_id : String
   before_head : ResultsRunV1
   after_head : ResultsRunV1
-  added_count : Int
-  removed_count : Int
-  changed_count : Int
-  unchanged_count : Int
+  added_count : Int32
+  removed_count : Int32
+  changed_count : Int32
+  unchanged_count : Int32
   rows : Array[RunComparisonRowV1]
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -1201,7 +1201,7 @@ pub(all) struct RunHistoryStateV1 {
   product_id : String
   operation : String
   status : String
-  attempt_count : Int
+  attempt_count : Int32
   request_id : String
   attempt_id : String
   idempotency_key : String
@@ -1224,9 +1224,9 @@ pub(all) struct RunHistoryV1 {
   contract_id : String
   head : ResultsRunV1
   selected_work_item_id : String?
-  input_event_count : Int
-  canonical_event_count : Int
-  duplicate_event_count : Int
+  input_event_count : Int32
+  canonical_event_count : Int32
+  duplicate_event_count : Int32
   entries : Array[RunHistoryEntryV1]
 } derive(Eq, @debug.Debug)
 pub impl ToJson for RunHistoryV1
@@ -1242,9 +1242,9 @@ pub(all) struct RunMigrationReceipt {
   child_source_digest : String
   revision_proposal_ref : String
   decisions : Array[CheckpointMigrationDecision]
-  reused_count : Int
-  invalidated_count : Int
-  new_count : Int
+  reused_count : Int32
+  invalidated_count : Int32
+  new_count : Int32
   recorded_at : String
 } derive(Eq, ToJson, @debug.Debug)
 pub fn RunMigrationReceipt::quality_issues(Self) -> Array[String]
@@ -1254,7 +1254,7 @@ pub(all) struct RunProjection {
   mut book_id : String
   mut declaration_revision : String
   mut source_digest : String
-  mut last_sequence : Int
+  mut last_sequence : Int32
   items : Array[RuntimeItem]
   applied_event_ids : Array[String]
   applied_events : Array[RuntimeEvent]
@@ -1270,7 +1270,7 @@ pub(all) struct RunRevisionResult {
 } derive(Eq, ToJson, @debug.Debug)
 
 pub(all) struct RuntimeEvent {
-  sequence : Int
+  sequence : Int32
   event_id : String
   run_id : String
   work_item_id : String
@@ -1287,7 +1287,7 @@ pub(all) struct RuntimeEvent {
   output_contracts : Array[String]
   required_claim : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   request_id : String
   result_id : String
   attempt_id : String
@@ -1317,10 +1317,10 @@ pub(all) struct RuntimeItem {
   output_contracts : Array[String]
   required_claim : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   depends_on : Array[String]
   mut status : RuntimeStatus
-  mut attempt_count : Int
+  mut attempt_count : Int32
   mut request_id : String
   mut result_id : String
   mut active_attempt_id : String
@@ -1373,7 +1373,7 @@ pub(all) struct TablePlanExpansionV1 {
   csv_digest : String
   template_digest : String
   row_keys : Array[String]
-  items_per_row : Int
+  items_per_row : Int32
   draft : DeclaredPlanDraftV1
 } derive(Eq, ToJson, @debug.Debug)
 
@@ -1402,7 +1402,7 @@ pub(all) struct UnattendedManifest {
   contract_id : String
   gate_executable : String
   gate_arguments : Array[String]
-  max_cycles : Int
+  max_cycles : Int32
   drivers : Array[UnattendedDriver]
   observer_executable : String
   observer_arguments : Array[String]
@@ -1412,7 +1412,7 @@ pub fn UnattendedManifest::quality_issues(Self) -> Array[String]
 
 pub(all) struct WavePlanV1 {
   contract_id : String
-  max_parallel : Int
+  max_parallel : Int32
   waves : Array[Array[String]]
   added_edges : Array[DeclaredRouteEdgeV1]
   draft : DeclaredPlanDraftV1
@@ -1423,7 +1423,7 @@ pub(all) struct WorkflowPayloadPlanImportV1 {
   records_digest : String
   workflow_digest : String
   record_ids : Array[String]
-  items_per_record : Int
+  items_per_record : Int32
   artifacts : Array[PayloadPlanArtifactV1]
   draft : DeclaredPlanDraftV1
 } derive(Eq, ToJson, @debug.Debug)

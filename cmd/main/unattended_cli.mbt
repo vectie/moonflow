@@ -1,6 +1,6 @@
 ///|
 priv struct UnattendedCommandResult {
-  status : Int
+  status : Int32
   stdout : String
   stderr : String
 }
@@ -10,7 +10,7 @@ async fn run_unattended_process(
   executable : String,
   arguments : Array[String],
   cwd : String,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> UnattendedCommandResult {
   let completed = @async.with_timeout_opt(timeout_ms, () => {
     @async.with_task_group(group => {
@@ -233,7 +233,12 @@ async fn snapshot_unattended_outputs(
         fail("immutable unattended evidence snapshot changed")
       }
     } else {
-      @fs.write_file(snapshot_path, source, create=0o444, truncate=false)
+      @fs.write_file(
+        snapshot_path,
+        source,
+        create_mode=OpenOrCreate,
+        permission=0o444,
+      )
     }
     snapshots.push(snapshot_ref)
   }
@@ -359,7 +364,7 @@ async fn write_attempt_lease(
 }
 
 ///|
-fn json_int_or(value : Json, key : String, fallback : Int) -> Int {
+fn json_int_or(value : Json, key : String, fallback : Int32) -> Int32 {
   match value {
     Object(fields) =>
       match fields.get(key) {

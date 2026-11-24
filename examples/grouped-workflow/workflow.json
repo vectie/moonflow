@@ -1,0 +1,11 @@
+{
+  "contract_id":"moonflow.workflow-payload-plan.v1",
+  "records_pointer":"",
+  "record_id_pointer":"/primary/key",
+  "steps":[
+    {"template_work_item_id":"root","request_template":{"fixture_only":true,"lines":null},"bindings":[{"target_pointer":"/lines","value_pointer":"/record/lookup"}]},
+    {"template_work_item_id":"left","request_template":{"fixture_only":true,"lines":null},"bindings":[{"target_pointer":"/lines","value_pointer":"/record/lookup"}]},
+    {"template_work_item_id":"right","request_template":{"fixture_only":true,"lines":null},"bindings":[{"target_pointer":"/lines","value_pointer":"/record/lookup"}]},
+    {"template_work_item_id":"join","request_template":{"fixture_only":true,"lines":null},"bindings":[{"target_pointer":"/lines","value_pointer":"/record/lookup"}]}
+  ]
+}

@@ -1,0 +1,492 @@
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/compose_graph.mbt:42:30 ]
+    │
+ 42 │   fields["sources"] = loaded.to_json()
+    │                              ───┬───  
+    │                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/directory_plan.mbt:151:37 ]
+     │
+ 151 │         "entries": imported.entries.to_json(),
+     │                                     ───┬───  
+     │                                        ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/directory_plan.mbt:153:59 ]
+     │
+ 153 │         "skipped_symlink_refs": scan.skipped_symlink_refs.to_json(),
+     │                                                           ───┬───  
+     │                                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/graph_comparison.mbt:46:20 ]
+    │
+ 46 │     println(fields.to_json().stringify(indent=2))
+    │                    ───┬───  
+    │                       ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/graph_route.mbt:22:20 ]
+    │
+ 22 │     println(fields.to_json().stringify(indent=2))
+    │                    ───┬───  
+    │                       ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/joined_workflow_plan.mbt:56:49 ]
+    │
+ 56 │         "joined_records": result.joined_records.to_json(),
+    │                                                 ───┬───  
+    │                                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/joined_workflow_plan.mbt:57:65 ]
+    │
+ 57 │         "unmatched_primary_rows": result.unmatched_primary_rows.to_json(),
+    │                                                                 ───┬───  
+    │                                                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/joined_workflow_plan.mbt:58:57 ]
+    │
+ 58 │         "unused_lookup_rows": result.unused_lookup_rows.to_json(),
+    │                                                         ───┬───  
+    │                                                            ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/joined_workflow_plan.mbt:59:50 ]
+    │
+ 59 │         "record_ids": result.workflow.record_ids.to_json(),
+    │                                                  ───┬───  
+    │                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/joined_workflow_plan.mbt:60:48 ]
+    │
+ 60 │         "artifacts": result.workflow.artifacts.to_json(),
+    │                                                ───┬───  
+    │                                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/main.mbt:357:17 ]
+     │
+ 357 │   let builder = StringBuilder::new()
+     │                 ─────────┬────────  
+     │                          ╰────────── Warning (deprecated): Use `StringBuilder()` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/main.mbt:428:6 ]
+     │
+ 428 │     .to_json()
+     │      ───┬───  
+     │         ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/main.mbt:1046:47 ]
+      │
+ 1046 │     activated_at=@json.from_json(activated_at.to_json()),
+      │                                               ───┬───  
+      │                                                  ╰───── Warning (deprecated): Use `Json(value)` instead
+──────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/main.mbt:1319:69 ]
+      │
+ 1319 │       plan_change_impact_command(workspace, source_ref, changed_ids.to_array())
+      │                                                                     ────┬───  
+      │                                                                         ╰───── Warning (deprecated): `to_array` is deprecated, use `to_owned` instead
+──────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/main.mbt:1668:17 ]
+      │
+ 1668 │         targets.to_array(),
+      │                 ────┬───  
+      │                     ╰───── Warning (deprecated): `to_array` is deprecated, use `to_owned` instead
+──────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/main.mbt:1685:17 ]
+      │
+ 1685 │         targets.to_array(),
+      │                 ────┬───  
+      │                     ╰───── Warning (deprecated): `to_array` is deprecated, use `to_owned` instead
+──────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/matrix_plan.mbt:29:47 ]
+    │
+ 29 │         "combinations": imported.combinations.to_json(),
+    │                                               ───┬───  
+    │                                                  ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/matrix_plan.mbt:30:50 ]
+    │
+ 30 │         "artifacts": imported.payloads.artifacts.to_json(),
+    │                                                  ───┬───  
+    │                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/mermaid_plan.mbt:108:33 ]
+     │
+ 108 │         "nodes": imported.nodes.to_json(),
+     │                                 ───┬───  
+     │                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/mermaid_plan.mbt:109:33 ]
+     │
+ 109 │         "edges": imported.edges.to_json(),
+     │                                 ───┬───  
+     │                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/mermaid_plan.mbt:112:26 ]
+     │
+ 112 │           provenance_ref.to_json()
+     │                          ───┬───  
+     │                             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0007]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/operator_receiver_receipt.mbt:44:3 ]
+    │
+ 44 │   owner_id : String
+    │   ────┬───  
+    │       ╰───── Warning (unused_field): Field 'owner_id' is never read
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/payload_plan.mbt:33:41 ]
+    │
+ 33 │         "artifacts": imported.artifacts.to_json(),
+    │                                         ───┬───  
+    │                                            ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_authoring.mbt:232:40 ]
+     │
+ 232 │         "migration_preview": migration.to_json(),
+     │                                        ───┬───  
+     │                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_capture.mbt:213:56 ]
+     │
+ 213 │           [plan_string(candidate, "input_schema_ref")].to_json() {
+     │                                                        ───┬───  
+     │                                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_capture.mbt:278:53 ]
+     │
+ 278 │           payload_fields[reference_field] = rebound.to_json()
+     │                                                     ───┬───  
+     │                                                        ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_capture.mbt:296:48 ]
+     │
+ 296 │     edit_fields["input_artifacts"] = next_refs.to_json()
+     │                                                ───┬───  
+     │                                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:6:6 ]
+   │
+ 6 │     .substring(start=5)
+   │      ────┬────  
+   │          ╰────── Warning (deprecated): Use `str[:]` or `str[:].to_string()` instead
+───╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:138:38 ]
+     │
+ 138 │     sha256_hex(@utf8.encode(captures.to_json().stringify()))
+     │                                      ───┬───  
+     │                                         ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:187:32 ]
+     │
+ 187 │     "input_captures": captures.to_json(),
+     │                                ───┬───  
+     │                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:209:32 ]
+     │
+ 209 │     "input_captures": captures.to_json(),
+     │                                ───┬───  
+     │                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:211:36 ]
+     │
+ 211 │     "input_digests": input_digests.to_json(),
+     │                                    ───┬───  
+     │                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0092]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:432:5 ]
+     │
+ 432 │   ) catch {
+     │     ───┬───  
+     │        ╰───── Warning (fragile_catch_all): 
+Found code that can be simplified:
+
+  try <expr> catch {
+    err => {
+      <cleanup code>
+      raise err
+    }
+  }
+
+If <cleanup code> does not mention `err` or perform `return`/`break`/`continue`, rewrite to:
+
+  errdefer <cleanup code>
+  <expr>
+
+Note: `try ... catch` will no longer capture async cancellation in the future, so using `catch` for cleanup is dangerous for async code.
+If your handler need to manipulate or inspect `err`, but contain cleanup code as well,
+it is still recommended to move the cleanup part to `errdefer` as well, leaving only the error inspecting part in `catch`.
+      
+─────╯
+Warning: [0092]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/plan_prepared.mbt:450:5 ]
+     │
+ 450 │   ) catch {
+     │     ───┬───  
+     │        ╰───── Warning (fragile_catch_all): 
+Found code that can be simplified:
+
+  try <expr> catch {
+    err => {
+      <cleanup code>
+      raise err
+    }
+  }
+
+If <cleanup code> does not mention `err` or perform `return`/`break`/`continue`, rewrite to:
+
+  errdefer <cleanup code>
+  <expr>
+
+Note: `try ... catch` will no longer capture async cancellation in the future, so using `catch` for cleanup is dangerous for async code.
+If your handler need to manipulate or inspect `err`, but contain cleanup code as well,
+it is still recommended to move the cleanup part to `errdefer` as well, leaving only the error inspecting part in `catch`.
+      
+─────╯
+Warning: [0082]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/result_data.mbt:50:40 ]
+    │
+ 50 │   let artifacts : Map[String, Bytes] = {}
+    │                                        ─┬  
+    │                                         ╰── Warning (ambiguous_braces): The `{}` is ambiguous among empty map literal, block expression, empty struct literal and empty JSON object. Use `Map([])` for an empty map, `TypeName::{}` for an empty struct literal, `Json::empty_object()` for an empty JSON object, or `{ () }` for an empty block.
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:183:64 ]
+     │
+ 183 │       guard plan_value(proof, "legacy_reconciliation") == true.to_json() else {
+     │                                                                ───┬───  
+     │                                                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:228:53 ]
+     │
+ 228 │     "contract_id": "moonflow.single-step-action.v1".to_json(),
+     │                                                     ───┬───  
+     │                                                        ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:229:22 ]
+     │
+ 229 │     "run_id": run_id.to_json(),
+     │                      ───┬───  
+     │                         ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:230:29 ]
+     │
+ 230 │     "work_item_id": item_id.to_json(),
+     │                             ───┬───  
+     │                                ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:231:30 ]
+     │
+ 231 │     "request_id": request_id.to_json(),
+     │                              ───┬───  
+     │                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:232:47 ]
+     │
+ 232 │     "source_digest": projection.source_digest.to_json(),
+     │                                               ───┬───  
+     │                                                  ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:234:45 ]
+     │
+ 234 │     "adapter_sha256": config.adapter_sha256.to_json(),
+     │                                             ───┬───  
+     │                                                ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:237:36 ]
+     │
+ 237 │     "status": "reconcile-required".to_json(),
+     │                                    ───┬───  
+     │                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:238:94 ]
+     │
+ 238 │     "message": "The original attempt may have started. Reconcile before any further action.".to_json(),
+     │                                                                                              ───┬───  
+     │                                                                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:239:23 ]
+     │
+ 239 │     "recorded_at": at.to_json(),
+     │                       ───┬───  
+     │                          ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:334:49 ]
+     │
+ 334 │         action_fields["status"] = "not-applied".to_json()
+     │                                                 ───┬───  
+     │                                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:335:128 ]
+     │
+ 335 │         action_fields["message"] = "The adapter found no applied effect. This route will not retry or create another attempt.".to_json()
+     │                                                                                                                                ───┬───  
+     │                                                                                                                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:349:52 ]
+     │
+ 349 │         plan_value(wire, "retry_allowed") == false.to_json() else {
+     │                                                    ───┬───  
+     │                                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:378:50 ]
+     │
+ 378 │     exchange_fields["receipt_ref"] = receipt_ref.to_json()
+     │                                                  ───┬───  
+     │                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:379:81 ]
+     │
+ 379 │     exchange_fields["receipt_digest"] = ("sha256:" + sha256_hex(receipt_bytes)).to_json()
+     │                                                                                 ───┬───  
+     │                                                                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:421:16 ]
+     │
+ 421 │       evidence.to_json().stringify(indent=2),
+     │                ───┬───  
+     │                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:432:40 ]
+     │
+ 432 │     action_fields["status"] = "review".to_json()
+     │                                        ───┬───  
+     │                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:433:141 ]
+     │
+ 433 │     action_fields["message"] = "The selected digital reference step finished and awaits explicit review. No dependent work was dispatched.".to_json()
+     │                                                                                                                                             ───┬───  
+     │                                                                                                                                                ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_cli.mbt:435:59 ]
+     │
+ 435 │     error => action_fields["message"] = error.to_string().to_json()
+     │                                                           ───┬───  
+     │                                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_runtime.mbt:211:46 ]
+     │
+ 211 │     plan_value(decision, "accepted") == true.to_json() &&
+     │                                              ───┬───  
+     │                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/single_step_verifier.mbt:126:43 ]
+     │
+ 126 │     plan_value(proof, "accepted") == true.to_json() &&
+     │                                           ───┬───  
+     │                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/unattended_cli.mbt:728:43 ]
+     │
+ 728 │       "draft_artifacts": immutable_drafts.to_json(),
+     │                                           ───┬───  
+     │                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/unattended_cli.mbt:832:64 ]
+     │
+ 832 │         "acceptance_criteria": active_item.acceptance_criteria.to_json(),
+     │                                                                ───┬───  
+     │                                                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/unattended_cli.mbt:833:56 ]
+     │
+ 833 │         "evidence_refs": final_result.output_artifacts.to_json(),
+     │                                                        ───┬───  
+     │                                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/unattended_cli.mbt:1080:26 ]
+      │
+ 1080 │       [observer_finding].to_json()
+      │                          ───┬───  
+      │                             ╰───── Warning (deprecated): Use `Json(value)` instead
+──────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/wave_plan.mbt:62:33 ]
+    │
+ 62 │         "waves": selected.waves.to_json(),
+    │                                 ───┬───  
+    │                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/wave_plan.mbt:63:45 ]
+    │
+ 63 │         "added_edges": selected.added_edges.to_json(),
+    │                                             ───┬───  
+    │                                                ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/workflow_payload_plan.mbt:42:43 ]
+    │
+ 42 │         "record_ids": imported.record_ids.to_json(),
+    │                                           ───┬───  
+    │                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/workflow_payload_plan.mbt:43:55 ]
+    │
+ 43 │         "items_per_record": imported.items_per_record.to_json(),
+    │                                                       ───┬───  
+    │                                                          ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/cmd/main/workflow_payload_plan.mbt:44:41 ]
+    │
+ 44 │         "artifacts": imported.artifacts.to_json(),
+    │                                         ───┬───  
+    │                                            ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Finished. moon: ran 3 tasks, now up to date (65 warnings, 0 errors)

@@ -1,0 +1,37 @@
+Warning: Duplicate import of package `moonbitlang/async/internal/c_buffer` in `import`.
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/scripts/verify_grouped_workflow.mbtx:51:18 ]
+    │
+ 51 │     "args": args.to_json(),
+    │                  ───┬───  
+    │                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/scripts/verify_grouped_workflow.mbtx:52:20 ]
+    │
+ 52 │     "exit": status.to_json(),
+    │                    ───┬───  
+    │                       ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/scripts/verify_grouped_workflow.mbtx:53:31 ]
+    │
+ 53 │     "expected_failure": fails.to_json(),
+    │                               ───┬───  
+    │                                  ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/scripts/verify_grouped_workflow.mbtx:57:16 ]
+    │
+ 57 │     self.calls.to_json().stringify(indent=2),
+    │                ───┬───  
+    │                   ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R799/moonflow/scripts/verify_grouped_workflow.mbtx:154:56 ]
+     │
+ 154 │   assert_eq(empty_payload["lines"], ([] : Array[Json]).to_json())
+     │                                                        ───┬───  
+     │                                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+grouped-workflow native CLI journey passed: 16 commands

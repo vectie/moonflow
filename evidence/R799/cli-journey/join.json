@@ -1,0 +1,9 @@
+{
+  "contract_id": "moonflow.workflow-record-join.v1",
+  "cardinality": "many",
+  "primary_records_pointer": "/jobs",
+  "lookup_records_pointer": "/lines",
+  "primary_key_pointer": "/order",
+  "lookup_key_pointer": "/order",
+  "unmatched": "empty"
+}

@@ -1,0 +1,22 @@
+--- ../../../sources/moonflow/closed_loop/host/operator_action_materialization_native_v1.mbt	2026-07-19 03:38:59.000000000 -0700
++++ closed_loop/host/operator_action_materialization_native_v1.mbt	2026-10-19 21:29:57.218667844 -0700
+@@ -3,7 +3,7 @@
+   run_id : String
+   operator_projection_digest : @contracts.ContentDigest
+   catalog_digest : @contracts.ContentDigest
+-  action_count : Int
++  action_count : Int32
+   canonical_json : String
+   digest : @contracts.ContentDigest
+ }
+@@ -169,8 +169,8 @@
+   @fs.write_file(
+     temporary,
+     materialization.bytes(),
+-    create=0o600,
+-    truncate=true,
++    create_mode=CreateOrTruncate,
++    permission=0o600,
+   )
+   operator_materialization_atomic_replace_v1(temporary, target)
+   let json : Json = {
