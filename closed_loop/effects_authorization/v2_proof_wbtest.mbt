@@ -117,7 +117,7 @@ fn proof_v2_authorization(
 ///|
 fn proof_v2_replace_byte(
   bytes : Bytes,
-  index : Int,
+  index : Int32,
   replacement : Byte,
 ) -> Bytes {
   let copied : Array[Byte] = []
@@ -129,7 +129,7 @@ fn proof_v2_replace_byte(
 }
 
 ///|
-fn proof_v2_proper_prefix(bytes : Bytes, length : Int) -> Bytes {
+fn proof_v2_proper_prefix(bytes : Bytes, length : Int32) -> Bytes {
   let copied : Array[Byte] = []
   for index = 0; index < length; index = index + 1 {
     copied.push(bytes[index])
@@ -144,7 +144,7 @@ fn proof_v2_envelope(
   kind : AuthorizationEventKindV2,
   record_ref : @contracts.RecordRef,
   payload : Bytes,
-  position : Int,
+  position : Int32,
   previous : @contracts.ContentDigest,
 ) -> AuthorizationEventEnvelopeV2 {
   AuthorizationEventEnvelopeV2::new(
@@ -163,6 +163,7 @@ fn proof_v2_envelope(
 }
 
 ///|
+#warnings("-unused_field")
 struct ProofV2Fixture {
   store : AuthorizationEventStoreV2
   authorization : PreDispatchAuthorization
@@ -177,7 +178,7 @@ fn proof_v2_mismatch_store(
   eligibility : EligibilityBinding,
   planned : PlannedEffectTuple,
   controls : AuthorizationControls,
-  wrong_authorization_position? : Bool = false,
+  wrong_authorization_position~ : Bool = false,
 ) -> AuthorizationEventStoreV2 {
   let auth = proof_v2_authorization(10L).unwrap()
   let e0 = proof_v2_envelope(

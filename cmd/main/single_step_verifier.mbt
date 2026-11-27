@@ -63,7 +63,7 @@ async fn single_step_verification_payload(
   operation : @moonflow.CapabilityOperationV1,
   request : @moonflow.AdapterRequest,
   phase : String,
-  reconcile? : Bool = false,
+  reconcile~ : Bool = false,
 ) -> Json {
   guard request.input_artifacts.get(0) is Some(reference) else {
     fail("selected primary input is required")
@@ -77,7 +77,7 @@ async fn single_step_verification_payload(
     "contract_id": "moonflow.single-step-verification-request.v1",
     "phase": phase,
     "reconcile": reconcile,
-    "adapter_request": request.to_json(),
+    "adapter_request": ToJson::to_json(request),
     "primary_input_ref": reference,
     "primary_input_sha256": "sha256:" + sha256_hex(primary),
     "health_evidence_ref": operation.health_evidence_ref,
@@ -123,7 +123,7 @@ async fn single_step_verify(
   }
   guard plan_string(proof, "contract_id") ==
     "moonflow.single-step-verification.v1" &&
-    plan_value(proof, "accepted") == true.to_json() &&
+    plan_value(proof, "accepted") == ToJson::to_json(true) &&
     plan_string(proof, "phase") == plan_string(exchange, "phase") &&
     plan_string(proof, "exchange_sha256") == "sha256:" + sha256_hex(bytes) &&
     plan_string(proof, "request_id") == request.request_id &&

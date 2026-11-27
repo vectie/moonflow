@@ -8,8 +8,8 @@ fn flow7_aggregate_admission_at_position(
   policy : @contracts.RecordRef,
   planned : @effects_authorization.PlannedEffectTuple,
   evidence : @contracts.EvidenceRef,
-  lease_epoch? : Int64 = 1L,
-  fencing_token? : Int64 = 1L,
+  lease_epoch~ : Int64 = 1L,
+  fencing_token~ : Int64 = 1L,
 ) -> AdmissionV2 raise OrchestrationError {
   if planned.workflow() != workflow {
     raise WorkflowMismatch(field="aggregate_fixture_workflow")
@@ -165,8 +165,8 @@ fn flow7_aggregate_admission(
   policy : @contracts.RecordRef,
   planned : @effects_authorization.PlannedEffectTuple,
   evidence : @contracts.EvidenceRef,
-  lease_epoch? : Int64 = 1L,
-  fencing_token? : Int64 = 1L,
+  lease_epoch~ : Int64 = 1L,
+  fencing_token~ : Int64 = 1L,
 ) -> AdmissionV2 raise OrchestrationError {
   let position = @effects_authorization.ReplayPosition::new(
     head.event_ref(),
@@ -982,7 +982,7 @@ test "FLOW-7 aggregate rejects unconsumed governance events and outbox records" 
     )
   catch {
     OrchestrationError::ReplayBindingViolation(
-      field="aggregate_governance_v2_required"
+      field="aggregate_governance_v2_required",
     ) => ()
     _ => fail("unexpected structural-only governance V1 rejection")
   } noraise {
@@ -1073,7 +1073,7 @@ test "FLOW-7 aggregate rejects unconsumed governance events and outbox records" 
     )
   catch {
     OrchestrationError::ReplayBindingViolation(
-      field="aggregate_event_consumption"
+      field="aggregate_event_consumption",
     ) => ()
     _ => fail("unexpected extra-governance rejection")
   } noraise {
@@ -1448,7 +1448,7 @@ test "FLOW-7 aggregate atomic retry commits one restart-safe pair" {
     )
   catch {
     @effects.EffectsError::RetryEligibilityViolation(
-      field="retry_attempt_plan_binding"
+      field="retry_attempt_plan_binding",
     ) => ()
     _ => fail("unexpected attempt identity substitution rejection")
   } noraise {
@@ -1473,7 +1473,7 @@ test "FLOW-7 aggregate atomic retry commits one restart-safe pair" {
     )
   catch {
     OrchestrationError::ScheduleStateViolation(
-      field="retry_schedule_plan_binding"
+      field="retry_schedule_plan_binding",
     ) => ()
     _ => fail("unexpected schedule identity substitution rejection")
   } noraise {
@@ -1823,7 +1823,7 @@ fn flow7_retry_request_deadline_variant(
 }
 
 ///|
-fn flow7_unique_bytes_offset(bytes : Bytes, needle : Bytes) -> Int raise {
+fn flow7_unique_bytes_offset(bytes : Bytes, needle : Bytes) -> Int32 raise {
   let mut found = -1
   let mut matches = 0
   for start = 0; start + needle.length() <= bytes.length(); start = start + 1 {
@@ -1943,7 +1943,7 @@ test "FLOW-7 retry request rejects an effective-minimum byte substitution" {
     @retry_authority.RetryScheduleRequestV2::decode(forged_ref, forged)
   catch {
     @retry_authority.RetryAuthorityError::BoundViolation(
-      field="effective_deadline"
+      field="effective_deadline",
     ) => ()
     _ => fail("unexpected effective-minimum substitution rejection")
   } noraise {
@@ -2014,7 +2014,7 @@ fn flow7_replay_with_tail(
   prefix : @storage.ReplayResult,
   command_idempotency_key : String,
   events : Array[@storage.WorkflowEvent],
-  intents? : Array[@storage.OutboxIntent] = [],
+  intents~ : Array[@storage.OutboxIntent] = [],
 ) -> @storage.ReplayResult raise {
   let store = @storage.MemoryStore::new()
   for batch in prefix.committed_batches() {

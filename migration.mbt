@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct CheckpointMigrationDecision {
   child_work_item_id : String
   source_work_item_id : String
@@ -6,9 +7,10 @@ pub(all) struct CheckpointMigrationDecision {
   decision : String
   reason : String
   evidence_refs : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct RunMigrationReceipt {
   contract_id : String
   migration_id : String
@@ -20,17 +22,18 @@ pub(all) struct RunMigrationReceipt {
   child_source_digest : String
   revision_proposal_ref : String
   decisions : Array[CheckpointMigrationDecision]
-  reused_count : Int
-  invalidated_count : Int
-  new_count : Int
+  reused_count : Int32
+  invalidated_count : Int32
+  new_count : Int32
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct RunRevisionResult {
   events : Array[RuntimeEvent]
   receipt : RunMigrationReceipt
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn RunMigrationReceipt::quality_issues(
@@ -228,7 +231,7 @@ pub fn revise_run(
   migration_id : String,
   revision_proposal_ref : String,
   recorded_at : String,
-  input_digests? : Map[String, String] = Map([]),
+  input_digests~ : Map[String, String] = Map([]),
 ) -> RunRevisionResult raise {
   if parent.run_id.trim().is_empty() ||
     parent.declaration_revision.trim().is_empty() {

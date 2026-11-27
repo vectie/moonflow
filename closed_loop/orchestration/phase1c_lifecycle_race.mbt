@@ -1,6 +1,7 @@
 ///|
 /// Exact, non-overlapping lifecycle batch categories. Terminal cases preserve
 /// every `WorkTerminalOutcomeV2` value.
+#derive(Eq, Debug)
 pub(all) enum LifecycleCandidateCategoryV2 {
   CancellationRequestCandidateV2
   LeaseClaimCandidateV2
@@ -15,10 +16,11 @@ pub(all) enum LifecycleCandidateCategoryV2 {
   AtomicRetryCommitCandidateV2
   LeaseExpiryCandidateV2
   LeaseReclaimCandidateV2
-} derive(Eq, Debug)
+}
 
 ///|
 /// Stable reason derived from the complete durable winning batch.
+#derive(Eq, Debug)
 pub(all) enum LifecycleRaceLossReasonV2 {
   LostToCancellationRequestV2
   LostToLeaseClaimV2
@@ -34,7 +36,7 @@ pub(all) enum LifecycleRaceLossReasonV2 {
   LostToLeaseExpiryV2
   LostToLeaseReclaimV2
   LostToDurableAdvanceV2
-} derive(Eq, Debug)
+}
 
 ///|
 fn LifecycleCandidateCategoryV2::wire(
@@ -375,6 +377,7 @@ fn lifecycle_candidate_from_guarded_atomic_retry_v22(
 ///|
 /// Prepare, governance-guard, and seal cancellation from one exact governed
 /// current. The prepared mutation never crosses the public API boundary.
+#warnings("-unused_value")
 fn prepare_lifecycle_cancellation_candidate_v2(
   current : CurrentGovernedClosedLoopProjectionV2,
   request : CancellationRequestV2,
@@ -387,6 +390,7 @@ fn prepare_lifecycle_cancellation_candidate_v2(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_lifecycle_succeeded_work_terminal_candidate_v2(
   current : CurrentGovernedClosedLoopProjectionV2,
   source : @effects.CommittedEffectTerminalSourceV2,
@@ -397,6 +401,7 @@ fn prepare_lifecycle_succeeded_work_terminal_candidate_v2(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_lifecycle_cancelled_after_reconciled_not_applied_work_terminal_candidate_v2(
   current : CurrentGovernedClosedLoopProjectionV2,
   source : @effects.CommittedEffectTerminalSourceV2,
@@ -409,6 +414,7 @@ fn prepare_lifecycle_cancelled_after_reconciled_not_applied_work_terminal_candid
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_lifecycle_failed_work_terminal_candidate_v2(
   current : CurrentGovernedClosedLoopProjectionV2,
   source : @effects.CommittedEffectTerminalSourceV2,
@@ -419,6 +425,7 @@ fn prepare_lifecycle_failed_work_terminal_candidate_v2(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_lifecycle_retry_proven_failure_work_terminal_candidate_v2(
   current : CurrentGovernedClosedLoopProjectionV2,
   receipt : @effects.CommittedRetryEligibilityReceiptV2,
@@ -429,6 +436,7 @@ fn prepare_lifecycle_retry_proven_failure_work_terminal_candidate_v2(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_lifecycle_retry_exhausted_work_terminal_candidate_v2(
   current : CurrentGovernedClosedLoopProjectionV2,
   receipt : @effects.CommittedRetryEligibilityReceiptV2,
@@ -579,12 +587,13 @@ pub fn prepare_lifecycle_lease_reclaim_candidate_v2(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RetryPreparationStatusV2 {
   RetryPreparationCurrentV2
   RetryPreparationStaleAfterCancellationV2
   RetryPreparationStaleAfterTerminalV2
   RetryPreparationStaleAfterDurableAdvanceV2
-} derive(Eq, Debug)
+}
 
 ///|
 /// Diagnostic currentness for a pure retry preparation. It carries no commit
@@ -958,9 +967,16 @@ pub fn[S : @storage.RegistryBoundGuardedStoragePort] commit_lifecycle_candidate_
   candidate : LifecycleCommitCandidateV2,
 ) -> LifecycleCommitOutcomeV2 raise {
   try {
-    match store.guarded_commit(candidate.guarded_request) {
+    match
+      @vectie/moonflow/closed_loop/storage.GuardedStoragePort::guarded_commit(
+        store,
+        candidate.guarded_request,
+      ) {
       @storage.GuardedCommitSucceeded(result) => {
-        let replay = store.replay(candidate.request.workflow())
+        let replay = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+          store,
+          candidate.request.workflow(),
+        )
         require_lifecycle_replay_workflow_v2(candidate, replay)
         LifecycleCommittedV2(
           committed_lifecycle_receipt_v2(candidate, result, replay),
@@ -973,7 +989,10 @@ pub fn[S : @storage.RegistryBoundGuardedStoragePort] commit_lifecycle_candidate_
     }
   } catch {
     @storage.OptimisticRevisionConflict(..) => {
-      let replay = store.replay(candidate.request.workflow())
+      let replay = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        candidate.request.workflow(),
+      )
       require_lifecycle_replay_workflow_v2(candidate, replay)
       LifecycleLostV2(lifecycle_loss_receipt_v2(candidate, replay))
     }

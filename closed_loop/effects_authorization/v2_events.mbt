@@ -1,11 +1,12 @@
 ///|
 /// FLOW-6C V2 Slice B closed event catalog. Unknown values are never representable.
+#derive(Eq, Debug)
 pub enum AuthorizationEventKindV2 {
   PreDispatchAuthorizationCommittedV2
   AuthorizedAttemptRegistrationCommittedV2
   AuthorizedEffectIntentCommittedV2
   EligibleAuthorizationProofCommittedV2
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn AuthorizationEventKindV2::pre_dispatch_authorization_committed() -> AuthorizationEventKindV2 {
@@ -48,6 +49,7 @@ pub let authorization_event_genesis_digest_v2 : @contracts.ContentDigest = @cont
 )
 
 ///|
+#derive(Eq)
 pub struct AuthorizationEventEnvelopeV2 {
   kind : AuthorizationEventKindV2
   contract : String
@@ -62,7 +64,7 @@ pub struct AuthorizationEventEnvelopeV2 {
   previous_digest : @contracts.ContentDigest
   payload : Bytes
   canonical : Bytes
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizationEventEnvelopeV2::new(
@@ -271,7 +273,7 @@ pub fn AuthorizationEventStoreV2::new() -> AuthorizationEventStoreV2 {
 }
 
 ///|
-fn expected_kind_v2(position : Int) -> AuthorizationEventKindV2 {
+fn expected_kind_v2(position : Int32) -> AuthorizationEventKindV2 {
   match position {
     0 => PreDispatchAuthorizationCommittedV2
     1 => AuthorizedAttemptRegistrationCommittedV2

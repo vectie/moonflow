@@ -1,5 +1,5 @@
 ///|
-fn adapter_request() -> AdapterRequest {
+fn adapter_request() -> @moonflow.AdapterRequest {
   {
     request_id: "request-flow-r1-research-a1",
     run_id: "flow-r1",
@@ -24,12 +24,12 @@ fn adapter_request() -> AdapterRequest {
 
 ///|
 fn adapter_result(
-  status : AdapterAttemptStatus,
-  result_id? : String = "result-wiki-job-1-final",
-  product_id? : String = "moonwiki",
-  output_digest? : String = "sha256:output",
-  error_kind? : String = "",
-) -> AdapterResult {
+  status : @moonflow.AdapterAttemptStatus,
+  result_id~ : String = "result-wiki-job-1-final",
+  product_id~ : String = "moonwiki",
+  output_digest~ : String = "sha256:output",
+  error_kind~ : String = "",
+) -> @moonflow.AdapterResult {
   {
     result_id,
     request_id: "request-flow-r1-research-a1",
@@ -47,7 +47,7 @@ fn adapter_result(
 }
 
 ///|
-fn adapter_projection_events() -> Array[RuntimeEvent] raise {
+fn adapter_projection_events() -> Array[@moonflow.RuntimeEvent] raise {
   @moonflow.events_from_work_graph({
     "contract_id": "moonsuite.work-model.v1",
     "graph_id": "flow-r1",
@@ -129,7 +129,7 @@ test "adapter failure remains an importable typed outcome" {
 
 ///|
 test "production capability requires reconciliation" {
-  let capability = AdapterCapability::{
+  let capability = @moonflow.AdapterCapability::{
     adapter_id: "moonwiki-v1",
     product_id: "moonwiki",
     protocol: "moonflow.adapter.v1",

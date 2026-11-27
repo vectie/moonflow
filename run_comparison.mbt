@@ -1,6 +1,7 @@
 ///|
 /// One stable declaration, paired across two runs. A missing side is explicit
 /// null in JSON. Item snapshots retain exact recorded references and values.
+#derive(Debug, Eq)
 pub(all) struct RunComparisonRowV1 {
   declaration_id : String
   change : String
@@ -9,47 +10,53 @@ pub(all) struct RunComparisonRowV1 {
   after : Json?
   retained_artifacts_added : Array[String]
   retained_artifacts_removed : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl ToJson for RunComparisonRowV1 with fn to_json(self) -> Json {
   {
     "declaration_id": self.declaration_id,
     "change": self.change,
-    "changed_fields": self.changed_fields.to_json(),
+    "changed_fields": ToJson::to_json(self.changed_fields),
     "before": self.before.unwrap_or(Json::null()),
     "after": self.after.unwrap_or(Json::null()),
-    "retained_artifacts_added": self.retained_artifacts_added.to_json(),
-    "retained_artifacts_removed": self.retained_artifacts_removed.to_json(),
+    "retained_artifacts_added": ToJson::to_json(self.retained_artifacts_added),
+    "retained_artifacts_removed": ToJson::to_json(
+      self.retained_artifacts_removed,
+    ),
   }
 }
 
 ///|
 /// Direction is caller-selected, not a verified ancestry or time ordering.
 /// Heads are two independent observations of the same book, not one transaction.
+#derive(Debug, Eq, ToJson)
 pub(all) struct RunComparisonV1 {
   contract_id : String
   before_head : ResultsRunV1
   after_head : ResultsRunV1
-  added_count : Int
-  removed_count : Int
-  changed_count : Int
-  unchanged_count : Int
+  added_count : Int32
+  removed_count : Int32
+  changed_count : Int32
+  unchanged_count : Int32
   rows : Array[RunComparisonRowV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn run_comparison_snapshot(item : RuntimeItem) -> Json raise {
-  let state = wire_object(run_history_state(item).to_json(), "item state")
-  state["work_item_id"] = item.work_item_id.to_json()
-  state["requested_authority"] = item.requested_authority.to_json()
-  state["acceptance_criteria"] = item.acceptance_criteria.to_json()
-  state["input_contracts"] = item.input_contracts.to_json()
-  state["output_contracts"] = item.output_contracts.to_json()
-  state["required_claim"] = item.required_claim.to_json()
-  state["input_artifacts"] = item.input_artifacts.to_json()
-  state["timeout_ms"] = item.timeout_ms.to_json()
-  state["depends_on"] = item.depends_on.to_json()
+  let state = wire_object(
+    ToJson::to_json(run_history_state(item)),
+    "item state",
+  )
+  state["work_item_id"] = ToJson::to_json(item.work_item_id)
+  state["requested_authority"] = ToJson::to_json(item.requested_authority)
+  state["acceptance_criteria"] = ToJson::to_json(item.acceptance_criteria)
+  state["input_contracts"] = ToJson::to_json(item.input_contracts)
+  state["output_contracts"] = ToJson::to_json(item.output_contracts)
+  state["required_claim"] = ToJson::to_json(item.required_claim)
+  state["input_artifacts"] = ToJson::to_json(item.input_artifacts)
+  state["timeout_ms"] = ToJson::to_json(item.timeout_ms)
+  state["depends_on"] = ToJson::to_json(item.depends_on)
   Json::object(state)
 }
 
@@ -154,8 +161,8 @@ pub fn compare_run_events_v1(
   guard before.book_id == after.book_id else {
     fail("Run comparison requires the same book_id")
   }
-  let before_by_declaration : Map[String, RuntimeItem] = {}
-  let after_by_declaration : Map[String, RuntimeItem] = {}
+  let before_by_declaration : Map[String, RuntimeItem] = Map([])
+  let after_by_declaration : Map[String, RuntimeItem] = Map([])
   for item in before.items {
     before_by_declaration[item.declaration_id] = item
   }
@@ -194,19 +201,19 @@ pub fn compare_run_events_v1(
 fn run_comparison_text_head(label : String, head : ResultsRunV1) -> String {
   label +
   " " +
-  head.run_id.to_json().stringify() +
+  ToJson::to_json(head.run_id).stringify() +
   " revision=" +
-  head.declaration_revision.to_json().stringify() +
+  ToJson::to_json(head.declaration_revision).stringify() +
   " source=" +
-  head.source_digest.to_json().stringify() +
+  ToJson::to_json(head.source_digest).stringify() +
   " outcome=" +
-  head.run_outcome.to_json().stringify() +
+  ToJson::to_json(head.run_outcome).stringify() +
   " head=" +
   head.last_sequence.to_string() +
   " " +
-  head.last_event_id.to_json().stringify() +
+  ToJson::to_json(head.last_event_id).stringify() +
   " recorded_at=" +
-  head.recorded_at.to_json().stringify()
+  ToJson::to_json(head.recorded_at).stringify()
 }
 
 ///|
@@ -214,7 +221,7 @@ fn run_comparison_text_head(label : String, head : ResultsRunV1) -> String {
 /// for additions/removals. JSON escaping keeps arbitrary evidence on one line.
 pub fn run_comparison_text_v1(report : RunComparisonV1) -> String raise {
   let lines = [
-    "Book " + report.before_head.book_id.to_json().stringify(),
+    "Book " + ToJson::to_json(report.before_head.book_id).stringify(),
     run_comparison_text_head("Before", report.before_head),
     run_comparison_text_head("After", report.after_head),
     "Declarations: " +
@@ -231,7 +238,9 @@ pub fn run_comparison_text_v1(report : RunComparisonV1) -> String raise {
   ]
   for row in report.rows {
     lines.push(
-      row.change + " declaration=" + row.declaration_id.to_json().stringify(),
+      row.change +
+      " declaration=" +
+      ToJson::to_json(row.declaration_id).stringify(),
     )
     match (row.before, row.after) {
       (Some(b), Some(a)) => {
@@ -261,13 +270,13 @@ pub fn run_comparison_text_v1(report : RunComparisonV1) -> String raise {
     if !row.retained_artifacts_added.is_empty() {
       lines.push(
         "  retained_artifacts_added: " +
-        row.retained_artifacts_added.to_json().stringify(),
+        ToJson::to_json(row.retained_artifacts_added).stringify(),
       )
     }
     if !row.retained_artifacts_removed.is_empty() {
       lines.push(
         "  retained_artifacts_removed: " +
-        row.retained_artifacts_removed.to_json().stringify(),
+        ToJson::to_json(row.retained_artifacts_removed).stringify(),
       )
     }
   }

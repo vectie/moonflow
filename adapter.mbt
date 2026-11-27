@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, Compare, Hash, ToJson)
 pub(all) enum AdapterAttemptStatus {
   Submitted
   Running
@@ -6,7 +7,7 @@ pub(all) enum AdapterAttemptStatus {
   Failed
   Cancelled
   Unknown
-} derive(Debug, Eq, Compare, Hash, ToJson)
+}
 
 ///|
 pub fn AdapterAttemptStatus::id(self : AdapterAttemptStatus) -> String {
@@ -44,6 +45,7 @@ pub fn adapter_attempt_status_from_id(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AdapterCapability {
   adapter_id : String
   product_id : String
@@ -56,7 +58,7 @@ pub(all) struct AdapterCapability {
   healthy : Bool
   supports_cancel : Bool
   supports_reconcile : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn canonical_authority_classes() -> Array[String] {
@@ -149,6 +151,7 @@ pub fn validate_adapter_capability(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AdapterRequest {
   request_id : String
   run_id : String
@@ -166,9 +169,9 @@ pub(all) struct AdapterRequest {
   required_claim : String
   input_digest : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   created_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn AdapterRequest::quality_issues(self : AdapterRequest) -> Array[String] {
@@ -224,6 +227,7 @@ pub fn decode_adapter_request(value : Json) -> AdapterRequest raise {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AdapterResult {
   result_id : String
   request_id : String
@@ -237,7 +241,7 @@ pub(all) struct AdapterResult {
   error_kind : String
   compensable : Bool
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn AdapterResult::quality_issues(self : AdapterResult) -> Array[String] {
@@ -280,15 +284,17 @@ pub fn decode_adapter_result(value : Json) -> AdapterResult raise {
 }
 
 ///|
+#derive(Debug, Eq, Compare, Hash, ToJson)
 pub(all) enum ReconciliationDecision {
   Pending
   ImportSuccess
   ImportFailure
   ImportCancellation
   InvestigateUnknown
-} derive(Debug, Eq, Compare, Hash, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror AdapterContractError {
   InvalidAdapterRequest(Array[String])
   InvalidAdapterResult(Array[String])
@@ -297,7 +303,7 @@ pub(all) suberror AdapterContractError {
   AdapterRuntimeItemNotReady(item_id~ : String, status~ : String)
   AdapterAttemptUnavailable(String)
   AdapterReceiptConflict(String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn require_adapter_identity(

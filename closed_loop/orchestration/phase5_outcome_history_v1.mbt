@@ -1,11 +1,12 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum OutcomeObservationKindV1 {
   OutcomeObservedV1
   OutcomeMissingV1
   OutcomeLateV1
   OutcomeConflictingV1
   OutcomeCorrectedV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn OutcomeObservationKindV1::wire(self : OutcomeObservationKindV1) -> String {

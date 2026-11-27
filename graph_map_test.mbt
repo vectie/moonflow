@@ -23,7 +23,7 @@ test "graph map diamond preserves declarations and emits prerequisite arrows" {
   guard source is { "items": Array(items), .. } && items[3] is Object(join) else {
     fail("fixture")
   }
-  join["depends_on"] = ["root"].to_json()
+  join["depends_on"] = ToJson::to_json(["root"])
   assert_eq(report.nodes[3].depends_on, ["left", "right"])
 }
 
@@ -36,9 +36,9 @@ test "graph map uses longest path layers with shortcuts reverse order and discon
     items[2] is Object(right) else {
     fail("fixture")
   }
-  right["depends_on"] = ([] : Array[String]).to_json()
-  join["depends_on"] = ["root", "left", "left"].to_json()
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  right["depends_on"] = ToJson::to_json(([] : Array[String]))
+  join["depends_on"] = ToJson::to_json(["root", "left", "left"])
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let report = @moonflow.declared_graph_map_v1(source)
   assert_eq(report.layers, [["right", "root"], ["left"], ["join"]])
   assert_eq(report.nodes.map(node => node.layer), [2, 0, 1, 0])
@@ -56,8 +56,8 @@ test "graph dot quotes Unicode quotes newlines backslashes and DOT-like declarat
     items[0] is Object(root) else {
     fail("fixture")
   }
-  fields["graph_id"] = "図 \"review\"\\N\nnext".to_json()
-  root["operation"] = "tool/\"quoted\"\\N\nUnicode λ".to_json()
+  fields["graph_id"] = ToJson::to_json("図 \"review\"\\N\nnext")
+  root["operation"] = ToJson::to_json("tool/\"quoted\"\\N\nUnicode λ")
   let dot = @moonflow.declared_graph_dot_v1(source)
   let expected =
     #|図 \"review\"\\N\nnext
@@ -76,13 +76,19 @@ test "graph map rejects invalid sources without topology" {
       fail("fixture")
     }
     match scenario {
-      "cycle" => root["depends_on"] = ["join"].to_json()
-      "missing" => root["depends_on"] = ["absent"].to_json()
+      "cycle" => root["depends_on"] = ToJson::to_json(["join"])
+      "missing" => root["depends_on"] = ToJson::to_json(["absent"])
       "duplicate" => items.push(items[0])
-      _ => fields["items"] = ([] : Array[Json]).to_json()
+      _ => fields["items"] = ToJson::to_json(([] : Array[Json]))
     }
-    assert_true((try? @moonflow.declared_graph_map_v1(source)) is Err(_))
-    assert_true((try? @moonflow.declared_graph_dot_v1(source)) is Err(_))
+    assert_true(
+      (Ok(@moonflow.declared_graph_map_v1(source)) catch { e => Err(e) })
+      is Err(_),
+    )
+    assert_true(
+      (Ok(@moonflow.declared_graph_dot_v1(source)) catch { e => Err(e) })
+      is Err(_),
+    )
   }
 }
 
@@ -96,24 +102,24 @@ test "graph map supports singletons and bounds a full 256 item chain" {
   let expanded = Array::makei(257, index => {
     let value = @json.parse(template)
     guard value is Object(item) else { fail("fixture") }
-    item["work_item_id"] = "step-\{index}".to_json()
-    item["depends_on"] = (
-      if index == 0 {
-        []
-      } else {
-        ["step-\{index - 1}"]
-      } : Array[String]).to_json()
+    item["work_item_id"] = ToJson::to_json("step-\{index}")
+    item["depends_on"] = ToJson::to_json(
+      (if index == 0 { [] } else { ["step-\{index - 1}"] } : Array[String]),
+    )
     value
   })
-  fields["items"] = [expanded[0]].to_json()
+  fields["items"] = ToJson::to_json([expanded[0]])
   let singleton = @moonflow.declared_graph_map_v1(source)
   assert_eq(singleton.root_item_ids, singleton.leaf_item_ids)
   assert_eq(singleton.edge_count, 0)
-  fields["items"] = expanded[:256].to_array().to_json()
+  fields["items"] = ToJson::to_json(expanded[:256].to_owned())
   let report = @moonflow.declared_graph_map_v1(source)
   assert_eq(report.layers.length(), 256)
   assert_eq(report.nodes[255].layer, 255)
   assert_eq(report.edge_count, 255)
-  fields["items"] = expanded.to_json()
-  assert_true((try? @moonflow.declared_graph_map_v1(source)) is Err(_))
+  fields["items"] = ToJson::to_json(expanded)
+  assert_true(
+    (Ok(@moonflow.declared_graph_map_v1(source)) catch { e => Err(e) })
+    is Err(_),
+  )
 }

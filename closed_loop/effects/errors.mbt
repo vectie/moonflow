@@ -1,5 +1,6 @@
 ///|
 /// Closed, typed failures for the pure FLOW-6A protocol.
+#derive(Eq, Debug)
 pub(all) suberror EffectsError {
   InvalidState(field~ : String)
   UnsupportedVersion(field~ : String, version~ : String)
@@ -18,4 +19,4 @@ pub(all) suberror EffectsError {
   ReconciliationViolation(field~ : String)
   RetryEligibilityViolation(field~ : String)
   MalformedRecord(field~ : String)
-} derive(Eq, Debug)
+}

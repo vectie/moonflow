@@ -1,10 +1,11 @@
 ///|
 /// Typed review result. It is deliberately not a boolean or free text.
+#derive(Eq, Debug)
 pub(all) enum ReviewOutcome {
   Approved
   Rejected
   ChangesRequested
-} derive(Eq, Debug)
+}
 
 ///|
 fn ReviewOutcome::tag(self : ReviewOutcome) -> String {
@@ -29,11 +30,12 @@ fn review_outcome_from_tag(
 
 ///|
 /// Typed criterion finding. Its meaning is bound to one criterion identity.
+#derive(Eq, Debug)
 pub(all) enum CriterionDisposition {
   Satisfied
   Unsatisfied
   NeedsRevision
-} derive(Eq, Debug)
+}
 
 ///|
 fn CriterionDisposition::tag(self : CriterionDisposition) -> String {
@@ -64,8 +66,8 @@ pub struct GovernancePolicy {
   schema_version : @contracts.Version
   authority_kinds : ReadOnlyArray[String]
   reviewer_kinds : ReadOnlyArray[String]
-  minimum_evidence : Int
-  minimum_criteria : Int
+  minimum_evidence : Int32
+  minimum_criteria : Int32
   receipt_outcomes : ReadOnlyArray[ReviewOutcome]
   canonical : Bytes
 }
@@ -114,8 +116,8 @@ fn policy_signing_bytes(
   schema_version : String,
   authority_kinds : ArrayView[String],
   reviewer_kinds : ArrayView[String],
-  minimum_evidence : Int,
-  minimum_criteria : Int,
+  minimum_evidence : Int32,
+  minimum_criteria : Int32,
   receipt_outcomes : ArrayView[ReviewOutcome],
 ) -> Bytes {
   let writer = GovernanceWriter::new()
@@ -150,8 +152,8 @@ pub fn GovernancePolicy::new(
   schema_version : String,
   authority_kinds : Array[String],
   reviewer_kinds : Array[String],
-  minimum_evidence : Int,
-  minimum_criteria : Int,
+  minimum_evidence : Int32,
+  minimum_criteria : Int32,
   receipt_outcomes : Array[ReviewOutcome],
 ) -> GovernancePolicy raise {
   require_text(policy_id, "policy_id")

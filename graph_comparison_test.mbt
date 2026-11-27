@@ -7,10 +7,10 @@ test "graph comparison discovers edits and impacts without importing runs" {
     items[1] is Object(left) else {
     fail("fixture")
   }
-  graph["graph_id"] = "diamond-r2".to_json()
-  graph["declaration_revision"] = "r2".to_json()
-  left["input_artifacts"] = ["requests/left-v2.json"].to_json()
-  left["timeout_ms"] = (90000 : Int).to_json()
+  graph["graph_id"] = ToJson::to_json("diamond-r2")
+  graph["declaration_revision"] = ToJson::to_json("r2")
+  left["input_artifacts"] = ToJson::to_json(["requests/left-v2.json"])
+  left["timeout_ms"] = ToJson::to_json((90000 : Int32))
   let before_bytes = before.stringify()
   let after_bytes = after.stringify()
   let report = @moonflow.compare_declared_graphs_v1(before, after)
@@ -31,7 +31,7 @@ test "graph comparison discovers edits and impacts without importing runs" {
   assert_true(report.before_graph_digest != report.after_graph_digest)
   assert_eq(before.stringify(), before_bytes)
   assert_eq(after.stringify(), after_bytes)
-  left["input_artifacts"] = ["caller-changed.json"].to_json()
+  left["input_artifacts"] = ToJson::to_json(["caller-changed.json"])
   assert_true(
     report.items[1].after
     is { "input_artifacts": ["requests/left-v2.json"], .. },
@@ -54,9 +54,9 @@ test "graph comparison preserves lineage across rename and reused names" {
     items[3] is Object(join) else {
     fail("fixture")
   }
-  left["work_item_id"] = "renamed".to_json()
-  right["declaration_id"] = "replacement".to_json()
-  join["depends_on"] = ["renamed", "right"].to_json()
+  left["work_item_id"] = ToJson::to_json("renamed")
+  right["declaration_id"] = ToJson::to_json("replacement")
+  join["depends_on"] = ToJson::to_json(["renamed", "right"])
   let report = @moonflow.compare_declared_graphs_v1(before, after)
   assert_eq(report.items.map(item => item.change), [
     "unchanged", "changed", "removed", "changed", "added",
@@ -84,7 +84,7 @@ test "graph comparison distinguishes null absent unknown metadata and ordered ar
   root_before["extension"] = { "b": 2, "a": 1 }
   root_after["extension"] = { "a": 1, "b": 2 }
   root_after["notes"] = Json::null()
-  next["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  next["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let report = @moonflow.compare_declared_graphs_v1(before, after)
   assert_eq(report.items[0].fields.map(field => field.field), ["notes"])
   assert_eq(report.items[0].fields[0].before_present, false)
@@ -112,8 +112,8 @@ test "graph comparison tracks removal in old edges and added downstream in new e
     items[3] is Object(join) else {
     fail("fixture")
   }
-  join["depends_on"] = ["right"].to_json()
-  graph["items"] = [items[0], items[2], items[3]].to_json()
+  join["depends_on"] = ToJson::to_json(["right"])
+  graph["items"] = ToJson::to_json([items[0], items[2], items[3]])
   let report = @moonflow.compare_declared_graphs_v1(before, after)
   assert_eq(report.items[1].change, "removed")
   assert_eq(report.before_impact.changed_item_ids, ["left", "join"])
@@ -133,18 +133,24 @@ test "graph comparison refuses unrelated ambiguous malformed and oversized decla
       fail("fixture")
     }
     match mode {
-      "book" => graph["book_id"] = "other".to_json()
-      "duplicate" => left["declaration_id"] = "root".to_json()
-      "cycle" => root["depends_on"] = ["join"].to_json()
-      "missing" => left["depends_on"] = ["absent"].to_json()
-      "timeout" => left["timeout_ms"] = (1.5 : Double).to_json()
-      _ => graph["items"] = Array::make(257, items[0]).to_json()
+      "book" => graph["book_id"] = ToJson::to_json("other")
+      "duplicate" => left["declaration_id"] = ToJson::to_json("root")
+      "cycle" => root["depends_on"] = ToJson::to_json(["join"])
+      "missing" => left["depends_on"] = ToJson::to_json(["absent"])
+      "timeout" => left["timeout_ms"] = ToJson::to_json((1.5 : Double))
+      _ => graph["items"] = ToJson::to_json(Array::make(257, items[0]))
     }
     assert_true(
-      (try? @moonflow.compare_declared_graphs_v1(before, after)) is Err(_),
+      (Ok(@moonflow.compare_declared_graphs_v1(before, after)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
     assert_true(
-      (try? @moonflow.compare_declared_graphs_v1(after, before)) is Err(_),
+      (Ok(@moonflow.compare_declared_graphs_v1(after, before)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
 }

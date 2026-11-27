@@ -1,9 +1,10 @@
 ///|
 /// Typed effective authority decision.
+#derive(Eq, Debug)
 pub(all) enum AuthorityDecisionOutcome {
   Granted
   Denied
-} derive(Eq, Debug)
+}
 
 ///|
 fn AuthorityDecisionOutcome::tag(self : AuthorityDecisionOutcome) -> String {

@@ -30,6 +30,7 @@ pub fn AttemptObservation::attempt_ref(
 
 ///|
 /// Narrow type boundary only. FLOW-6A contains no implementation or call site.
+#warnings("-unused_type_declaration-unused_value")
 priv trait AttemptAdapterPort {
   fn observe_attempt(Self, AttemptRegistration) -> AttemptObservation raise
 }
@@ -59,6 +60,7 @@ pub fn DispatchEligibleIntent::authoritative_replay_digest(
 ///|
 /// Narrow type boundary only. It returns an opaque observation and owns no
 /// retry, persistence, governance, or delivery transition.
+#warnings("-unused_type_declaration-unused_value")
 priv trait EffectDispatcherPort {
   fn observe_dispatch(Self, DispatchEligibleIntent) -> DispatchObservation raise
 }

@@ -1,7 +1,7 @@
 ///|
 priv struct EffectsReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -10,7 +10,7 @@ fn EffectsReader::new(data : Bytes) -> EffectsReader {
 }
 
 ///|
-fn EffectsReader::remaining(self : EffectsReader) -> Int {
+fn EffectsReader::remaining(self : EffectsReader) -> Int32 {
   self.data.length() - self.offset
 }
 
@@ -25,7 +25,7 @@ fn EffectsReader::read_byte(self : EffectsReader) -> Byte raise EffectsError {
 }
 
 ///|
-fn EffectsReader::read_count(self : EffectsReader) -> Int raise EffectsError {
+fn EffectsReader::read_count(self : EffectsReader) -> Int32 raise EffectsError {
   if self.remaining() < 4 {
     raise MalformedRecord(field="unexpected_end")
   }
@@ -143,7 +143,7 @@ fn EffectsReader::read_evidence(
   if count > 10000 {
     raise MalformedRecord(field="evidence_count")
   }
-  let values : Array[@contracts.EvidenceRef] = Array::new(capacity=count)
+  let values : Array[@contracts.EvidenceRef] = Array(capacity=count)
   for index = 0; index < count; index = index + 1 {
     let record = self.read_ref()
     let provenance = self.read_ref()
@@ -511,6 +511,7 @@ fn decode_retry_receipt_strict(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct DecodedAttemptRecord {
   attempt_ref : @contracts.RecordRef
   workflow : @contracts.RecordRef
@@ -705,6 +706,7 @@ fn decode_attempt_record_strict(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct DecodedIntentRecord {
   intent_ref : @contracts.RecordRef
   attempt_ref : @contracts.RecordRef

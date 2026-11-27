@@ -20,12 +20,13 @@ fn phase3_time_schema_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ClockJumpKindV3 {
   InitialClockObservationV3
   ClockAdvancedV3
   ClockUnchangedV3
   BackwardClockJumpClampedV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ClockJumpKindV3::wire(self : ClockJumpKindV3) -> String {
@@ -769,11 +770,12 @@ pub fn TimeObservationCommitReceiptV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TimingWindowStateV3 {
   TimingWindowWaitingV3
   TimingWindowDueV3
   TimingWindowExpiredV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct TimingWindowDecisionV3 {

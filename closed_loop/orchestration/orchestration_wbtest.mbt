@@ -34,7 +34,7 @@ fn fixture_envelope(
   kind : String,
   subject : @contracts.RecordRef,
   payload : Bytes,
-  evidence? : Array[@contracts.EvidenceRef] = [],
+  evidence~ : Array[@contracts.EvidenceRef] = [],
 ) -> @contracts.WireEnvelope {
   try! @contracts.WireEnvelope::new(
     "neutral.fixture",
@@ -426,8 +426,8 @@ fn orchestration_fixture_with_governance_version(
   strict_v2 : Bool,
   workflow_override? : @contracts.RecordRef,
   policy_override? : @governance.GovernancePolicy,
-  authority_kind? : String = "authority-ref",
-  reviewer_kind? : String = "named-human-reviewer",
+  authority_kind~ : String = "authority-ref",
+  reviewer_kind~ : String = "named-human-reviewer",
   root_registration? : ScheduleRegisteredV2,
   governed_subject_override? : @contracts.RecordRef,
   retry_policy_override? : RetryPolicyV2,
@@ -819,10 +819,10 @@ fn catalog(
   schedules : Array[ScheduleIntent],
   clocks : Array[ClockInput],
   claims : Array[LeaseClaim],
-  renewals? : Array[LeaseRenewal] = [],
-  releases? : Array[LeaseRelease] = [],
-  expiries? : Array[LeaseExpiry] = [],
-  cancellations? : Array[CancellationRecord] = [],
+  renewals~ : Array[LeaseRenewal] = [],
+  releases~ : Array[LeaseRelease] = [],
+  expiries~ : Array[LeaseExpiry] = [],
+  cancellations~ : Array[CancellationRecord] = [],
 ) -> OrchestrationCatalog {
   OrchestrationCatalog::new(
     schedules,

@@ -5,6 +5,7 @@ let pack_handoff_contract_id_v1 = "moonflow.pack-handoff.v1"
 let pack_handoff_contract_version_v1 = "1.0.0"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PackHandoffRecordKindV1 {
   PackScheduledActionV3
   PackDeliverableCandidateV1
@@ -17,7 +18,7 @@ pub(all) enum PackHandoffRecordKindV1 {
   PackOfflineEvaluationV1
   PackHumanVersionDecisionV1
   PackOperatorCommandV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn PackHandoffRecordKindV1::wire(self : PackHandoffRecordKindV1) -> String {
@@ -105,7 +106,7 @@ fn handoff_json_optional_string_v1(
 }
 
 ///|
-fn handoff_hex_nibble_v1(value : UInt16) -> Int raise OrchestrationError {
+fn handoff_hex_nibble_v1(value : UInt16) -> Int32 raise OrchestrationError {
   if value >= ('0' : UInt16) && value <= ('9' : UInt16) {
     value.to_int() - ('0' : UInt16).to_int()
   } else if value >= ('a' : UInt16) && value <= ('f' : UInt16) {

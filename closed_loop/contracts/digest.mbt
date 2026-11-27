@@ -1,10 +1,11 @@
 ///|
 /// An algorithm-tagged digest. FLOW-3 accepts exactly lowercase
 /// `sha256:<64 lowercase hexadecimal digits>`.
+#derive(Eq, Compare, Debug)
 pub struct ContentDigest {
   algorithm : String
   hex : String
-} derive(Eq, Compare, Debug)
+}
 
 ///|
 pub fn ContentDigest::parse(
@@ -46,7 +47,7 @@ pub fn ContentDigest::text(self : ContentDigest) -> String {
 }
 
 ///|
-let sha256_round_constants : ReadOnlyArray[UInt] = [
+let sha256_round_constants : ReadOnlyArray[UInt32] = [
   0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U, 0x3956c25bU, 0x59f111f1U, 0x923f82a4U,
   0xab1c5ed5U, 0xd807aa98U, 0x12835b01U, 0x243185beU, 0x550c7dc3U, 0x72be5d74U, 0x80deb1feU,
   0x9bdc06a7U, 0xc19bf174U, 0xe49b69c1U, 0xefbe4786U, 0x0fc19dc6U, 0x240ca1ccU, 0x2de92c6fU,
@@ -60,26 +61,25 @@ let sha256_round_constants : ReadOnlyArray[UInt] = [
 ]
 
 ///|
-fn rotate_right(value : UInt, bits : Int) -> UInt {
+fn rotate_right(value : UInt32, bits : Int32) -> UInt32 {
   (value >> bits) | (value << (32 - bits))
 }
 
 ///|
-fn sha256_words(input : Bytes) -> Array[UInt] {
+fn sha256_words(input : Bytes) -> Array[UInt32] {
   let padded = input.to_array()
   padded.push(0x80)
   while padded.length() % 64 != 56 {
     padded.push(0)
   }
-  let bit_length = UInt64::extend_uint(input.length().reinterpret_as_uint()) *
-    8UL
+  let bit_length = input.length().reinterpret_as_uint().to_uint64() * 8UL
   padded.push_iter(bit_length.to_be_bytes().iter())
-  let state : Array[UInt] = [
+  let state : Array[UInt32] = [
     0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU, 0x510e527fU, 0x9b05688cU,
     0x1f83d9abU, 0x5be0cd19U,
   ]
   for offset = 0; offset < padded.length(); offset = offset + 64 {
-    let words : Array[UInt] = Array::make(64, 0U)
+    let words : Array[UInt32] = Array::make(64, 0U)
     for index in 0..<16 {
       let base = offset + index * 4
       words[index] = (padded[base].to_uint() << 24) |

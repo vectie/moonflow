@@ -1,6 +1,7 @@
 ///|
 /// Explicit filesystem selection. Suffix matching is case-sensitive; recursive
 /// traversal never follows symlinks and excludes hidden files/directories.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DirectoryPlanSelectionV1 {
   contract_id : String
   directory_ref : String
@@ -8,24 +9,26 @@ pub(all) struct DirectoryPlanSelectionV1 {
   suffixes : Array[String]
   recursive : Bool
   id_prefix : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DirectoryPlanEntryV1 {
   work_item_id : String
   artifact_ref : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A sorted path inventory and an ordinary editable draft. The inventory digest
 /// covers references, not file content; this workflow does not freeze inputs.
+#derive(Debug, Eq, ToJson)
 pub(all) struct DirectoryPlanImportV1 {
   contract_id : String
   selection_digest : String
   inventory_digest : String
   entries : Array[DirectoryPlanEntryV1]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn directory_plan_reference(reference : String) -> Unit raise {
@@ -124,14 +127,14 @@ pub fn declared_plan_from_directory_v1(
   paths.sort_by((left, right) => left.lexical_compare(right))
   let entries : Array[DirectoryPlanEntryV1] = []
   let edits : Array[PlanItemEditV1] = []
-  let templates : Map[String, String] = {}
+  let templates : Map[String, String] = Map([])
   for index, reference in paths {
     directory_plan_reference(reference)
     let prefix = selection.directory_ref + "/"
     guard reference.has_prefix(prefix) && reference.length() > prefix.length() else {
       fail("selected file is outside the declared directory: \{reference}")
     }
-    let within = reference.substring(start=prefix.length())
+    let within = reference[prefix.length():]
     guard within.split("/").to_array().length() <= 17 else {
       fail("selected file exceeds 16 nested directory levels: \{reference}")
     }
@@ -165,8 +168,8 @@ pub fn declared_plan_from_directory_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(templates),
     },
     draft_id,
     recorded_at,
@@ -174,7 +177,7 @@ pub fn declared_plan_from_directory_v1(
   {
     contract_id: "moonflow.directory-plan-import.v1",
     selection_digest: plan_digest(selection_value),
-    inventory_digest: plan_digest(paths.to_json()),
+    inventory_digest: plan_digest(ToJson::to_json(paths)),
     entries,
     draft,
   }

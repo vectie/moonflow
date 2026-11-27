@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct UnattendedDriver {
   adapter_id : String
   executable : String
@@ -13,18 +14,19 @@ pub(all) struct UnattendedDriver {
   reviewer_arguments : Array[String]
   review_authority_id : String
   budget_request : @pipeline.AutonomyBudgetUsage
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct UnattendedManifest {
   contract_id : String
   gate_executable : String
   gate_arguments : Array[String]
-  max_cycles : Int
+  max_cycles : Int32
   drivers : Array[UnattendedDriver]
   observer_executable : String
   observer_arguments : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 fn decode_unattended_driver(value : Json) -> UnattendedDriver raise {

@@ -19,19 +19,13 @@ fn RetryWriter::int64(self : RetryWriter, value : Int64) -> Unit {
 }
 
 ///|
-fn RetryWriter::bytes(
-  self : RetryWriter,
-  value : Bytes,
-) -> Unit raise RetryAuthorityError {
+fn RetryWriter::bytes(self : RetryWriter, value : Bytes) -> Unit {
   self.buffer.write_uint_be(value.length().reinterpret_as_uint())
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|
-fn RetryWriter::string(
-  self : RetryWriter,
-  value : String,
-) -> Unit raise RetryAuthorityError {
+fn RetryWriter::string(self : RetryWriter, value : String) -> Unit {
   self.bytes(@utf8.encode(value))
 }
 
@@ -54,7 +48,7 @@ fn RetryWriter::finish(self : RetryWriter) -> Bytes {
 ///|
 priv struct RetryReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -63,7 +57,7 @@ fn RetryReader::new(data : Bytes) -> RetryReader {
 }
 
 ///|
-fn RetryReader::remaining(self : RetryReader) -> Int {
+fn RetryReader::remaining(self : RetryReader) -> Int32 {
   self.data.length() - self.offset
 }
 
@@ -78,7 +72,7 @@ fn RetryReader::byte(self : RetryReader) -> Byte raise RetryAuthorityError {
 }
 
 ///|
-fn RetryReader::count(self : RetryReader) -> Int raise RetryAuthorityError {
+fn RetryReader::count(self : RetryReader) -> Int32 raise RetryAuthorityError {
   if self.remaining() < 4 {
     raise Malformed(field="truncated_count")
   }
@@ -141,10 +135,7 @@ fn RetryReader::finish(self : RetryReader) -> Unit raise RetryAuthorityError {
 }
 
 ///|
-fn write_ref(
-  writer : RetryWriter,
-  value : @contracts.RecordRef,
-) -> Unit raise RetryAuthorityError {
+fn write_ref(writer : RetryWriter, value : @contracts.RecordRef) -> Unit {
   writer.string(value.kind())
   writer.string(value.id())
   writer.string(value.version().text())

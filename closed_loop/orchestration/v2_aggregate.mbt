@@ -40,7 +40,7 @@ pub fn ClosedLoopProjectionV2::orchestration(
 fn recovery_retry_outbox_consumption_v3(
   outbox : @storage.OutboxIntent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   let batches = replay
     .committed_batches()
     .filter(batch => {

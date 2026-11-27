@@ -1,40 +1,44 @@
 ///|
 /// Explicit JSON Pointer columns for one output in each current successful
 /// attempt. An optional exact operation filter excludes unrelated work items.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultDataColumnV1 {
   name : String
   pointer : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultDataMappingV1 {
   contract_id : String
   operation : String?
-  output_artifact_index : Int
+  output_artifact_index : Int32
   columns : Array[ResultDataColumnV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Values are observed file contents, not verification of the recorded aggregate
 /// output digest. No values are inferred from retained or checkpoint evidence.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultDataRowV1 {
   source : ResultsRowV1
   data_status : String
   result_event_id : String
   artifact_ref : String
   observed_sha256 : String
-  observed_size_bytes : Int
+  observed_size_bytes : Int32
   values : Map[String, Json]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultDataTableV1 {
   contract_id : String
   mapping : ResultDataMappingV1
   mapping_digest : String
   runs : Array[ResultsRunV1]
   rows : Array[ResultDataRowV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn result_data_mapping(value : Json) -> ResultDataMappingV1 raise {
@@ -183,7 +187,7 @@ pub fn result_data_table_v1(
 ) -> ResultDataTableV1 raise {
   let mapping = result_data_mapping(mapping_value)
   let table = result_data_selected_rows(projections, mapping)
-  let decoded : Map[String, (Json, String, Int)] = {}
+  let decoded : Map[String, (Json, String, Int32)] = Map([])
   let mut total_bytes = 0
   for artifact_ref in result_data_sources_v1(projections, mapping_value) {
     guard artifacts.get(artifact_ref) is Some(bytes) else {
@@ -196,7 +200,7 @@ pub fn result_data_table_v1(
     guard total_bytes <= 67108864 else {
       fail("selected result outputs exceed 64 MiB")
     }
-    let value = @json.parse(@utf8.decode(bytes), max_nesting_depth=64) catch {
+    let value = @json.parse(@utf8.decode(bytes)) catch {
       err => fail("invalid result output JSON at \{artifact_ref}: \{err}")
     }
     decoded[artifact_ref] = (
@@ -208,7 +212,7 @@ pub fn result_data_table_v1(
   let rows : Array[ResultDataRowV1] = []
   for source in table.rows {
     let run = projections.filter(p => p.run_id == source.run_id)[0]
-    let values : Map[String, Json] = {}
+    let values : Map[String, Json] = Map([])
     let (
       data_status,
       result_event_id,
@@ -259,7 +263,7 @@ pub fn result_data_table_v1(
     mapping,
     mapping_digest: "sha256:" +
     @crypto.bytes_to_hex_string(
-      @crypto.sha256(@utf8.encode(mapping.to_json().stringify())),
+      @crypto.sha256(@utf8.encode(ToJson::to_json(mapping).stringify())),
     ),
     runs: table.runs,
     rows,

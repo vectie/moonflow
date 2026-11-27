@@ -732,6 +732,7 @@ fn decode_committed_cancellation_governance_receipt_at_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn decode_committed_cancellation_governance_receipt_v22(
   expected_ref : @contracts.RecordRef,
   bytes : Bytes,

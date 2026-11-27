@@ -329,7 +329,7 @@ fn phase1b3_de_require_memory_consistency(
   try terminal.work_store.commit(changed_same_key) catch {
     @storage.IdempotencyConflict(key~) =>
       assert_eq(key, terminal.terminal_request.command_idempotency_key())
-    error => fail("unexpected changed-body conflict: \{to_repr(error)}")
+    error => fail("unexpected changed-body conflict: \{Repr(error)}")
   } noraise {
     _ => fail("same command key accepted changed body: " + terminal.label)
   }
@@ -346,7 +346,7 @@ fn phase1b3_de_require_memory_consistency(
   )
   try terminal.work_store.commit(stale) catch {
     @storage.OptimisticRevisionConflict(..) => ()
-    error => fail("unexpected stale-head conflict: \{to_repr(error)}")
+    error => fail("unexpected stale-head conflict: \{Repr(error)}")
   } noraise {
     _ => fail("stale terminal head committed: " + terminal.label)
   }
@@ -385,7 +385,7 @@ fn phase1b3_de_require_memory_consistency(
 fn phase1b3_de_require_late_kind_rejected(
   terminal : Phase1b3DETerminalFixture,
   kind : String,
-  index : Int,
+  index : Int32,
 ) -> Unit raise {
   let store = phase1b_clone_replay_to_memory(
     terminal.work_store.replay(terminal.workflow),
@@ -431,7 +431,7 @@ fn phase1b3_de_require_late_kind_rejected(
       ()
     error =>
       fail(
-        "unexpected late-event rejection: \{terminal.label}:\{kind}:\{to_repr(error)}",
+        "unexpected late-event rejection: \{terminal.label}:\{kind}:\{Repr(error)}",
       )
   } noraise {
     _ => fail("late event survived terminal: \{terminal.label}:\{kind}")
@@ -528,10 +528,10 @@ fn phase1b3_de_require_terminal_cancellation_race(
       assert_eq(
         actual,
         terminal.terminal_request.expected_revision() +
-        Int64::from_int(terminal.terminal_request.events().length()),
+        terminal.terminal_request.events().length().to_int64(),
       )
     }
-    error => fail("unexpected terminal-winner race error: \{to_repr(error)}")
+    error => fail("unexpected terminal-winner race error: \{Repr(error)}")
   } noraise {
     _ => fail("stale cancellation survived terminal winner: " + suffix)
   }
@@ -553,8 +553,7 @@ fn phase1b3_de_require_terminal_cancellation_race(
       assert_eq(expected, terminal.terminal_request.expected_revision())
       assert_eq(actual, terminal.terminal_request.expected_revision() + 1L)
     }
-    error =>
-      fail("unexpected cancellation-winner race error: \{to_repr(error)}")
+    error => fail("unexpected cancellation-winner race error: \{Repr(error)}")
   } noraise {
     _ => fail("stale terminal survived cancellation winner: " + suffix)
   }
@@ -707,8 +706,7 @@ fn phase1b3_de_require_terminal_replay_rejected(
       assert_eq(expected_kind, "ReplayBindingViolation")
       assert_eq(field, expected_field)
     }
-    error =>
-      fail("unexpected terminal tamper error: \{suffix}:\{to_repr(error)}")
+    error => fail("unexpected terminal tamper error: \{suffix}:\{Repr(error)}")
   } noraise {
     _ => fail("canonical terminal tamper survived: " + suffix)
   }
@@ -828,7 +826,7 @@ test "FLOW-7 Phase1B.3-E canonical wrappers composites and batches reject tamper
     )
   catch {
     ReplayBindingViolation(field="work_batch_boundary_shape") => ()
-    error => fail("unexpected safe omission error: \{to_repr(error)}")
+    error => fail("unexpected safe omission error: \{Repr(error)}")
   } noraise {
     _ => fail("safe composite omission survived replay")
   }
@@ -870,7 +868,7 @@ test "FLOW-7 Phase1B.3-E canonical wrappers composites and batches reject tamper
   catch {
     CancellationPrecedenceViolation(field="late_event_after_work_terminal") =>
       ()
-    error => fail("unexpected persisted reorder error: \{to_repr(error)}")
+    error => fail("unexpected persisted reorder error: \{Repr(error)}")
   } noraise {
     _ => fail("persisted safe composite reorder survived replay")
   }
@@ -927,8 +925,7 @@ test "FLOW-7 Phase1B.3-E canonical wrappers composites and batches reject tamper
   catch {
     CancellationPrecedenceViolation(field="late_event_after_work_terminal") =>
       ()
-    error =>
-      fail("unexpected malformed-terminal suffix error: \{to_repr(error)}")
+    error => fail("unexpected malformed-terminal suffix error: \{Repr(error)}")
   } noraise {
     _ => fail("malformed terminal marker allowed a suffix")
   }

@@ -32,16 +32,16 @@ pub fn compose_declared_graph_v1(request : Json) -> Json raise {
   let identity = plan_digest(request)
   let aliases : Array[String] = []
   let items : Array[Json] = []
-  let by_id : Map[String, Json] = {}
-  let owners : Map[String, String] = {}
+  let by_id : Map[String, Json] = Map([])
+  let owners : Map[String, String] = Map([])
   let provenance : Array[Json] = []
   for source_value in sources {
     let source = wire_object(source_value, "composition source")
-    let alias = wire_string(source, "alias")
-    guard composition_safe_id(alias) && !aliases.contains(alias) else {
-      fail("composition source alias must be safe and unique: \{alias}")
+    let source_alias = wire_string(source, "alias")
+    guard composition_safe_id(source_alias) && !aliases.contains(source_alias) else {
+      fail("composition source alias must be safe and unique: \{source_alias}")
     }
-    aliases.push(alias)
+    aliases.push(source_alias)
     let graph = match source.get("graph") {
       Some(value) => @json.parse(value.stringify())
       None => fail("composition source requires graph")
@@ -57,36 +57,42 @@ pub fn compose_declared_graph_v1(request : Json) -> Json raise {
     }
     // Reuse the complete existing plan validation, including artifact references,
     // integer timeouts, required editable fields and dependency cycles.
-    ignore(start_declared_plan_v1(graph, alias, "existing-graph", recorded_at))
+    ignore(
+      start_declared_plan_v1(graph, source_alias, "existing-graph", recorded_at),
+    )
     let mappings : Array[Json] = []
     for value in source_items {
       let item = wire_object(value, "composition item")
       let old_id = wire_string(item, "work_item_id")
-      let new_id = alias + "." + old_id
+      let new_id = source_alias + "." + old_id
       guard composition_safe_id(new_id) && !by_id.contains(new_id) else {
         fail("composed work_item_id must be safe and unique: \{new_id}")
       }
       mappings.push({
-        "source_work_item_id": old_id.to_json(),
+        "source_work_item_id": ToJson::to_json(old_id),
         "source_declaration_id": item["declaration_id"],
-        "work_item_id": new_id.to_json(),
+        "work_item_id": ToJson::to_json(new_id),
       })
-      item["work_item_id"] = new_id.to_json()
-      item["declaration_id"] = ("composition:" + identity + ":" + new_id).to_json()
-      item["depends_on"] = wire_strings(item, "depends_on", required=false)
-        .map(id => alias + "." + id)
-        .to_json()
+      item["work_item_id"] = ToJson::to_json(new_id)
+      item["declaration_id"] = ToJson::to_json(
+        "composition:" + identity + ":" + new_id,
+      )
+      item["depends_on"] = wire_strings(item, "depends_on", required=false).map(id => {
+            source_alias + "." + id
+          },
+        )
+        |> ToJson::to_json
       items.push(value)
       by_id[new_id] = value
-      owners[new_id] = alias
+      owners[new_id] = source_alias
     }
     provenance.push({
-      "alias": alias.to_json(),
-      "source_graph_id": source_id.to_json(),
+      "alias": ToJson::to_json(source_alias),
+      "source_graph_id": ToJson::to_json(source_id),
       "source_book_id": original["book_id"],
       "source_declaration_revision": original["declaration_revision"],
-      "source_graph_digest": plan_digest(source["graph"]).to_json(),
-      "items": mappings.to_json(),
+      "source_graph_digest": ToJson::to_json(plan_digest(source["graph"])),
+      "items": ToJson::to_json(mappings),
     })
   }
   let added_links : Array[Json] = []
@@ -107,27 +113,27 @@ pub fn compose_declared_graph_v1(request : Json) -> Json raise {
     let item = wire_object(by_id[dependent], "dependent item")
     let dependencies = wire_strings(item, "depends_on", required=false)
     dependencies.push(prerequisite)
-    item["depends_on"] = dependencies.to_json()
+    item["depends_on"] = ToJson::to_json(dependencies)
     added_links.push({
-      "prerequisite": prerequisite.to_json(),
-      "dependent": dependent.to_json(),
+      "prerequisite": ToJson::to_json(prerequisite),
+      "dependent": ToJson::to_json(dependent),
     })
   }
   let graph : Json = {
-    "contract_id": protocol_id().to_json(),
-    "graph_id": graph_id.to_json(),
-    "book_id": book_id.to_json(),
+    "contract_id": ToJson::to_json(protocol_id()),
+    "graph_id": ToJson::to_json(graph_id),
+    "book_id": ToJson::to_json(book_id),
     "declaration_revision": "composition-v1",
-    "source_digest": identity.to_json(),
-    "recorded_at": recorded_at.to_json(),
-    "items": items.to_json(),
+    "source_digest": ToJson::to_json(identity),
+    "recorded_at": ToJson::to_json(recorded_at),
+    "items": ToJson::to_json(items),
   }
   ignore(start_declared_plan_v1(graph, graph_id, "existing-graph", recorded_at))
   {
     "contract_id": "moonflow.graph-composition-result.v1",
-    "composition_digest": identity.to_json(),
-    "sources": provenance.to_json(),
-    "links": added_links.to_json(),
+    "composition_digest": ToJson::to_json(identity),
+    "sources": ToJson::to_json(provenance),
+    "links": ToJson::to_json(added_links),
     "graph": graph,
     "dispatched": false,
   }

@@ -14,7 +14,7 @@ pub fn is_authorized_at(Int64, Int64, Int64?) -> Bool
 
 pub fn loss_for_winner(LifecycleBatchKind) -> LifecycleLossKind
 
-pub fn recorded_order_key(Int64, Int) -> Int64
+pub fn recorded_order_key(Int64, Int32) -> Int64
 
 pub fn recovery_deadline(Int64, Int64) -> RecoveryTimingResult
 
@@ -25,6 +25,7 @@ pub fn retry_nominal_delay(Int64, Int64, Int64, Int64, Int64) -> RetryBackoffRes
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum LifecycleBatchKind {
   CancellationRequest
   LeaseClaim
@@ -40,8 +41,9 @@ pub(all) enum LifecycleBatchKind {
   LeaseExpiry
   LeaseReclaim
   OtherDurableAdvance
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LifecycleLossKind {
   CancellationCommitted
   ClaimCommitted
@@ -57,23 +59,25 @@ pub(all) enum LifecycleLossKind {
   LeaseExpiryCommitted
   LeaseReclaimCommitted
   OtherDurableAdvanceCommitted
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RecoveryTimingResult {
   RecoveryDueAt(Int64)
   RecoveryTimingInvalidInput
   RecoveryTimingDelayOverflow
   RecoveryTimingJitterOverflow
   RecoveryTimingInstantOverflow
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RetryBackoffResult {
   NominalDelay(Int64)
   InvalidInput
   NumeratorOverflow
   DenominatorOverflow
   OrdinalOverflow
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

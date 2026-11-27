@@ -10,7 +10,7 @@ fn wire_object(value : Json, label : String) -> Map[String, Json] raise {
 fn wire_string(
   fields : Map[String, Json],
   key : String,
-  allow_empty? : Bool = false,
+  allow_empty~ : Bool = false,
 ) -> String raise {
   match fields.get(key) {
     Some(String(value)) if allow_empty || !value.trim().is_empty() => value
@@ -19,7 +19,7 @@ fn wire_string(
 }
 
 ///|
-fn wire_int(fields : Map[String, Json], key : String) -> Int raise {
+fn wire_int(fields : Map[String, Json], key : String) -> Int32 raise {
   match fields.get(key) {
     Some(Number(value, ..)) => value.to_int()
     _ => fail("missing or invalid integer field: \{key}")
@@ -30,7 +30,7 @@ fn wire_int(fields : Map[String, Json], key : String) -> Int raise {
 fn wire_bool(
   fields : Map[String, Json],
   key : String,
-  default? : Bool = false,
+  default~ : Bool = false,
 ) -> Bool raise {
   match fields.get(key) {
     Some(True) => true
@@ -44,7 +44,7 @@ fn wire_bool(
 fn wire_strings(
   fields : Map[String, Json],
   key : String,
-  required? : Bool = true,
+  required~ : Bool = true,
 ) -> Array[String] raise {
   match fields.get(key) {
     Some(Array(values)) =>
@@ -171,12 +171,12 @@ pub fn runtime_event_json(event : RuntimeEvent) -> Json {
     "declaration_revision": event.declaration_revision,
     "source_digest": event.source_digest,
     "requested_authority": event.requested_authority,
-    "acceptance_criteria": event.acceptance_criteria.to_json(),
+    "acceptance_criteria": ToJson::to_json(event.acceptance_criteria),
     "operation": event.operation,
-    "input_contracts": event.input_contracts.to_json(),
-    "output_contracts": event.output_contracts.to_json(),
+    "input_contracts": ToJson::to_json(event.input_contracts),
+    "output_contracts": ToJson::to_json(event.output_contracts),
     "required_claim": event.required_claim,
-    "input_artifacts": event.input_artifacts.to_json(),
+    "input_artifacts": ToJson::to_json(event.input_artifacts),
     "timeout_ms": event.timeout_ms,
     "request_id": event.request_id,
     "result_id": event.result_id,
@@ -186,10 +186,10 @@ pub fn runtime_event_json(event : RuntimeEvent) -> Json {
     "attempt_status": event.attempt_status,
     "input_digest": event.input_digest,
     "output_digest": event.output_digest,
-    "output_artifacts": event.output_artifacts.to_json(),
+    "output_artifacts": ToJson::to_json(event.output_artifacts),
     "error_kind": event.error_kind,
     "compensable": event.compensable,
-    "depends_on": event.depends_on.to_json(),
+    "depends_on": ToJson::to_json(event.depends_on),
     "detail": event.detail,
     "artifact_id": event.artifact_id,
     "authority_id": event.authority_id,
@@ -218,20 +218,20 @@ pub fn projection_json(projection : RunProjection) -> Json {
         "work_item_id": item.work_item_id,
         "responsibility": match
           responsibility_v1(projection, item.work_item_id) {
-          Some(change) => change.to_json()
+          Some(change) => ToJson::to_json(change)
           None => Json::null()
         },
         "declaration_id": item.declaration_id,
         "product_id": item.product_id,
         "requested_authority": item.requested_authority,
-        "acceptance_criteria": item.acceptance_criteria.to_json(),
+        "acceptance_criteria": ToJson::to_json(item.acceptance_criteria),
         "operation": item.operation,
-        "input_contracts": item.input_contracts.to_json(),
-        "output_contracts": item.output_contracts.to_json(),
+        "input_contracts": ToJson::to_json(item.input_contracts),
+        "output_contracts": ToJson::to_json(item.output_contracts),
         "required_claim": item.required_claim,
-        "input_artifacts": item.input_artifacts.to_json(),
+        "input_artifacts": ToJson::to_json(item.input_artifacts),
         "timeout_ms": item.timeout_ms,
-        "depends_on": item.depends_on.to_json(),
+        "depends_on": ToJson::to_json(item.depends_on),
         "status": item.status.id(),
         "attempt_count": item.attempt_count,
         "request_id": item.request_id,
@@ -248,8 +248,8 @@ pub fn projection_json(projection : RunProjection) -> Json {
         "acceptance_review_id": item.acceptance_review_id,
         "acceptance_review_artifact": item.acceptance_review_artifact,
         "acceptance_reviewer_id": item.acceptance_reviewer_id,
-        "artifacts": item.artifacts.to_json(),
-        "approvals": item.approvals.to_json(),
+        "artifacts": ToJson::to_json(item.artifacts),
+        "approvals": ToJson::to_json(item.approvals),
       } : Json)
   })
   {
@@ -260,9 +260,9 @@ pub fn projection_json(projection : RunProjection) -> Json {
     "source_digest": projection.source_digest,
     "last_sequence": projection.last_sequence,
     "outcome": projection.outcome,
-    "runnable_item_ids": projection.runnable_item_ids().to_json(),
+    "runnable_item_ids": ToJson::to_json(projection.runnable_item_ids()),
     "items": items,
-    "owner_summary": owner_summary_v1(projection).to_json(),
+    "owner_summary": ToJson::to_json(owner_summary_v1(projection)),
   }
 }
 

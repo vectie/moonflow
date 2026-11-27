@@ -12,7 +12,7 @@ async fn read_comparison_graph(
   let digest = "sha256:" +
     @crypto.bytes_to_hex_string(@crypto.sha256(data.binary()))
   (
-    @json.parse(data.text(), max_nesting_depth=64),
+    @json.parse(data.text()),
     {
       "artifact_ref": artifact_ref,
       "sha256": digest,
@@ -39,10 +39,10 @@ async fn show_graph_comparison(
     println("After file: " + after_file.stringify())
     println(@moonflow.declared_graph_comparison_text_v1(report))
   } else {
-    guard report.to_json() is Object(fields) else {
+    guard ToJson::to_json(report) is Object(fields) else {
       fail("Invalid comparison report")
     }
     fields["input_files"] = { "before": before_file, "after": after_file }
-    println(fields.to_json().stringify(indent=2))
+    println(ToJson::to_json(fields).stringify(indent=2))
   }
 }

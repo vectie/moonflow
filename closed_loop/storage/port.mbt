@@ -1,5 +1,6 @@
 ///|
 /// Verified head and cardinality for one exact workflow identity.
+#derive(Eq, Debug)
 pub struct WorkflowHead {
   workflow : @contracts.RecordRef
   sequence : Int64
@@ -7,7 +8,7 @@ pub struct WorkflowHead {
   last_event_digest : @contracts.ContentDigest?
   event_count : Int64
   intent_count : Int64
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn WorkflowHead::workflow(self : WorkflowHead) -> @contracts.RecordRef {

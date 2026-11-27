@@ -1,5 +1,7 @@
 ///|
-fn comparison_other_run(events : Array[RuntimeEvent]) -> Array[RuntimeEvent] {
+fn comparison_other_run(
+  events : Array[@moonflow.RuntimeEvent],
+) -> Array[@moonflow.RuntimeEvent] {
   events.map(e => {
     ..e,
     run_id: "flow-selene-r2",
@@ -10,8 +12,8 @@ fn comparison_other_run(events : Array[RuntimeEvent]) -> Array[RuntimeEvent] {
 
 ///|
 fn comparison_report(
-  before : Array[RuntimeEvent],
-  after : Array[RuntimeEvent],
+  before : Array[@moonflow.RuntimeEvent],
+  after : Array[@moonflow.RuntimeEvent],
 ) -> @moonflow.RunComparisonV1 raise {
   @moonflow.compare_run_events_v1(
     "flow-selene-r1", before, "flow-selene-r2", after,
@@ -93,8 +95,8 @@ test "comparison uses declaration identity and before order followed by after-on
   ])
   assert_eq(report.added_count, 2)
   assert_eq(report.removed_count, 2)
-  assert_true(report.rows[0].to_json() is { "after": Null, .. })
-  assert_true(report.rows[3].to_json() is { "before": Null, .. })
+  assert_true(ToJson::to_json(report.rows[0]) is { "after": Null, .. })
+  assert_true(ToJson::to_json(report.rows[3]) is { "before": Null, .. })
   assert_eq(report.rows[0].changed_fields, [])
   let reverse = @moonflow.compare_run_events_v1(
     "flow-selene-r2", after, "flow-selene-r1", before,
@@ -204,11 +206,11 @@ test "comparison snapshots cannot be changed through caller arrays or other side
   let before = history_accepted_events()
   let after = comparison_other_run(before)
   let report = comparison_report(before, after)
-  let json = report.to_json().stringify()
+  let json = ToJson::to_json(report).stringify()
   before[1].input_artifacts.push("later-input")
   before[1].acceptance_criteria.push("later-criterion")
   before[5].output_artifacts.push("later-output")
-  assert_eq(report.to_json().stringify(), json)
+  assert_eq(ToJson::to_json(report).stringify(), json)
   guard report.rows[0].before is Some(Object(fields)) else {
     fail("missing before")
   }
@@ -226,18 +228,30 @@ test "comparison rejects unrelated empty ambiguous and corrupt histories on eith
   let before = history_accepted_events()
   let after = comparison_other_run(before)
   assert_true(
-    (try? @moonflow.compare_run_events_v1(
-      "flow-selene-r1", before, "flow-selene-r1", before,
-    ))
+    (Ok(
+      @moonflow.compare_run_events_v1(
+        "flow-selene-r1", before, "flow-selene-r1", before,
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
-  assert_true((try? comparison_report([], after)) is Err(_))
-  assert_true((try? comparison_report(before, [])) is Err(_))
   assert_true(
-    (try? comparison_report(
-      before,
-      after.map(e => { ..e, book_id: "another-book", }),
-    ))
+    (Ok(comparison_report([], after)) catch { e => Err(e) }) is Err(_),
+  )
+  assert_true(
+    (Ok(comparison_report(before, [])) catch { e => Err(e) }) is Err(_),
+  )
+  assert_true(
+    (Ok(
+      comparison_report(
+        before,
+        after.map(e => { ..e, book_id: "another-book", }),
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   for
@@ -259,11 +273,17 @@ test "comparison rejects unrelated empty ambiguous and corrupt histories on eith
     ] {
     let invalid = after.copy()
     invalid.push(bad)
-    assert_true((try? comparison_report(before, invalid)) is Err(_))
     assert_true(
-      (try? @moonflow.compare_run_events_v1(
-        "flow-selene-r2", invalid, "flow-selene-r1", before,
-      ))
+      (Ok(comparison_report(before, invalid)) catch { e => Err(e) }) is Err(_),
+    )
+    assert_true(
+      (Ok(
+        @moonflow.compare_run_events_v1(
+          "flow-selene-r2", invalid, "flow-selene-r1", before,
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -277,7 +297,9 @@ test "comparison supports empty declared runs and bounds duplicate events and it
   let duplicates = Array::make(4096, before[0])
   assert_eq(comparison_report(duplicates, after).rows, [])
   duplicates.push(before[0])
-  assert_true((try? comparison_report(duplicates, after)) is Err(_))
+  assert_true(
+    (Ok(comparison_report(duplicates, after)) catch { e => Err(e) }) is Err(_),
+  )
   for i in 0..<256 {
     before.push(
       event(i + 1, "register-\{i}", ItemRegistered, work_item_id="item-\{i}"),
@@ -285,7 +307,9 @@ test "comparison supports empty declared runs and bounds duplicate events and it
   }
   assert_eq(comparison_report(before, after).removed_count, 256)
   before.push(event(257, "too-many", ItemRegistered, work_item_id="too-many"))
-  assert_true((try? comparison_report(before, after)) is Err(_))
+  assert_true(
+    (Ok(comparison_report(before, after)) catch { e => Err(e) }) is Err(_),
+  )
 }
 
 ///|

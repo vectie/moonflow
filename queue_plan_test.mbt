@@ -21,7 +21,7 @@ fn queue_text() -> String {
 ///|
 fn queue_import(
   text : String,
-  mapping? : Json = queue_mapping(),
+  mapping~ : Json = queue_mapping(),
 ) -> @moonflow.QueuePlanImportV1 raise {
   @moonflow.declared_plan_from_queue_v1(
     plan_diamond_graph(),
@@ -65,7 +65,7 @@ test "JSONL queue preserves mixed template defaults physical lines and forward d
   ])
   assert_eq(imported.draft.edits[0].timeout_ms, 60000)
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(imported.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(imported.draft)),
     imported.draft,
   )
   let catalog = @moonflow.compile_capability_catalog_v1(
@@ -172,7 +172,7 @@ test "JSONL queue repeats deterministically and separates raw bytes from materia
   assert_eq(first.queue_digest.length(), 71)
   assert_eq(first.mapping_digest.length(), 71)
   guard queue_mapping() is Object(fields) else { fail("mapping") }
-  let reordered : Map[String, Json] = {}
+  let reordered : Map[String, Json] = Map([])
   for key in fields.keys().to_array().rev() {
     reordered[key] = fields[key]
   }
@@ -218,10 +218,14 @@ test "JSONL queue applies explicit typed criteria and timeout overrides" {
   assert_eq(imported.draft.edits[0].timeout_ms, 86400000)
   for replacement in ["0", "1.5", "86400001", "null", "\"60000\""] {
     assert_true(
-      (try? queue_import(
-        text.replace(old="86400000", new=replacement),
-        mapping=Json::object(fields),
-      ))
+      (Ok(
+        queue_import(
+          text.replace(old="86400000", new=replacement),
+          mapping=Json::object(fields),
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -241,7 +245,7 @@ test "JSONL queue refuses blank malformed nonobject BOM and late invalid lines w
       (queue_text() + "\n{}", "line 4"),
       ("\u{FEFF}" + queue_text(), "line 1"),
       (
-        queue_text() + "\n" + queue_text().split("\n").to_array()[0].to_string(),
+        queue_text() + "\n" + queue_text().split("\n").to_array()[0].to_owned(),
         "line 4",
       ),
       (queue_text().replace(old="\"right\"", new="\"unknown\""), "line 3"),
@@ -266,7 +270,7 @@ test "JSONL queue retains complete batch graph validation and strict mapping" {
       queue_text().replace(old="[\"requests/blue.json\"]", new="[123]"),
       queue_text().replace(old="[\"requests/blue.json\"]", new="null"),
     ] {
-    assert_true((try? queue_import(text)) is Err(_))
+    assert_true((Ok(queue_import(text)) catch { e => Err(e) }) is Err(_))
   }
   for
     (key, value) in [
@@ -278,9 +282,12 @@ test "JSONL queue retains complete batch graph validation and strict mapping" {
       ("input_artifacts_pointer", "/absent"),
     ] {
     guard queue_mapping() is Object(fields) else { fail("mapping") }
-    fields[key] = value.to_json()
+    fields[key] = ToJson::to_json(value)
     assert_true(
-      (try? queue_import(queue_text(), mapping=Json::object(fields))) is Err(_),
+      (Ok(queue_import(queue_text(), mapping=Json::object(fields))) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
 }
@@ -301,14 +308,24 @@ test "JSONL queue enforces 256 line byte and nesting bounds" {
   }
   assert_eq(queue_import(lines.join("\n") + "\n").entries.length(), 256)
   lines.push(lines[0])
-  assert_true((try? queue_import(lines.join("\n"))) is Err(_))
-  let small = lines[0]
-  assert_true((try? queue_import(" ".repeat(1048577))) is Err(_))
   assert_true(
-    (try? queue_import(small + " ".repeat(1048576 - small.length()))) is Ok(_),
+    (Ok(queue_import(lines.join("\n"))) catch { e => Err(e) }) is Err(_),
+  )
+  let small = lines[0]
+  assert_true(
+    (Ok(queue_import(" ".repeat(1048577))) catch { e => Err(e) }) is Err(_),
   )
   assert_true(
-    (try? queue_import(small + " ".repeat(1048577 - small.length()))) is Err(_),
+    (Ok(queue_import(small + " ".repeat(1048576 - small.length()))) catch {
+      e => Err(e)
+    })
+    is Ok(_),
+  )
+  assert_true(
+    (Ok(queue_import(small + " ".repeat(1048577 - small.length()))) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
   let unicode = "{\"unused\":\"" + "茶".repeat(349526) + "\"}"
   assert_true(unicode.length() < 1048576)

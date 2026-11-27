@@ -573,12 +573,13 @@ fn require_recovery_policy_prefix_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryPolicyBindingResultV3 {
   RecoveryPolicyBindingFreshV3
   RecoveryPolicyBindingAlreadyCommittedV3
   RecoveryPolicyBindingRaceLostV3
   RecoveryPolicyBindingStaleGovernanceV3
-} derive(Eq, Debug)
+}
 
 ///|
 /// Bind policy before the first reconciliation claim. A pending cancellation

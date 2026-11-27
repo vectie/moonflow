@@ -1,16 +1,18 @@
 ///|
 /// One generated JSON request. The digest covers the exact UTF-8 json_text,
 /// including its trailing newline; the ordinary plan references these bytes.
+#derive(Debug, Eq, ToJson)
 pub(all) struct PayloadPlanArtifactV1 {
   work_item_id : String
   artifact_ref : String
   sha256 : String
   json_text : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Typed record values applied to an explicit request template, alongside the
 /// ordinary editable plan. This pure result performs no filesystem writes.
+#derive(Debug, Eq, ToJson)
 pub(all) struct PayloadPlanImportV1 {
   contract_id : String
   records_digest : String
@@ -18,7 +20,7 @@ pub(all) struct PayloadPlanImportV1 {
   template_digest : String
   artifacts : Array[PayloadPlanArtifactV1]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn payload_pointer_field(
@@ -144,7 +146,7 @@ pub fn declared_plan_from_payloads_v1(
     target_tokens.push(tokens)
     selectors.push(selector)
   }
-  let selected_options : Map[String, String] = {}
+  let selected_options : Map[String, String] = Map([])
   for name in optional {
     match fields.get(name) {
       None | Some(Null) => ()
@@ -170,7 +172,7 @@ pub fn declared_plan_from_payloads_v1(
     guard records_plan_select(record, id_pointer, label) is String(id) else {
       fail("\{label} work_item_id must select a string")
     }
-    let payload = @json.parse(template_text, max_nesting_depth=64)
+    let payload = @json.parse(template_text)
     for binding_index, target in targets {
       let selected = records_plan_select(
         record,
@@ -197,8 +199,8 @@ pub fn declared_plan_from_payloads_v1(
       )
     }
     let row : Map[String, Json] = {
-      "id": id.to_json(),
-      "inputs": inputs.to_json(),
+      "id": ToJson::to_json(id),
+      "inputs": ToJson::to_json(inputs),
     }
     for name, pointer in selected_options {
       if name != "additional_input_artifacts_pointer" {
@@ -216,19 +218,19 @@ pub fn declared_plan_from_payloads_v1(
   let record_mapping : Map[String, Json] = {
     "contract_id": "moonflow.records-plan-mapping.v1",
     "records_pointer": "",
-    "template_work_item_id": template_id.to_json(),
+    "template_work_item_id": ToJson::to_json(template_id),
     "work_item_id_pointer": "/id",
     "input_artifacts_pointer": "/inputs",
   }
   for name, _ in selected_options {
     if name != "additional_input_artifacts_pointer" {
-      record_mapping[name] = ("/" + name).to_json()
+      record_mapping[name] = ToJson::to_json("/" + name)
     }
   }
   let imported = declared_plan_from_records_v1(
     source_graph,
     Json::object(record_mapping),
-    normalized.to_json().stringify(),
+    ToJson::to_json(normalized).stringify(),
     draft_id,
     recorded_at,
   )

@@ -1,11 +1,13 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum OperatorActionKindV1 {
   OperatorActionCommandV1
   OperatorActionScheduleRegistrationV1
   OperatorActionFinalLearningPersistV1
-} derive(Eq, Debug)
+}
 
 ///|
+#warnings("-unused_value")
 fn OperatorActionKindV1::wire(self : OperatorActionKindV1) -> String {
   match self {
     OperatorActionCommandV1 => "operator-command"

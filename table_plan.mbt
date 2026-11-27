@@ -1,27 +1,30 @@
 ///|
 /// One original step's artifact and review text templates. Exact operations,
 /// schemas, authority, timeouts and dependency topology remain source-owned.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TablePlanBindingV1 {
   template_work_item_id : String
   input_artifacts : Array[String]
   acceptance_criteria : Array[String]?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TablePlanTemplateV1 {
   contract_id : String
   item_bindings : Array[TablePlanBindingV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct TablePlanExpansionV1 {
   contract_id : String
   csv_digest : String
   template_digest : String
   row_keys : Array[String]
-  items_per_row : Int
+  items_per_row : Int32
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn table_plan_column_name(value : String) -> Bool {
@@ -44,11 +47,11 @@ fn table_plan_expand_text(
   cells : Map[String, String],
 ) -> String raise {
   let chars = template.to_array()
-  let output = StringBuilder::new()
+  let output = StringBuilder()
   let mut i = 0
   while i < chars.length() {
     if chars[i] == '{' && chars.get(i + 1) == Some('{') {
-      let column = StringBuilder::new()
+      let column = StringBuilder()
       i += 2
       while i < chars.length() &&
             !(chars[i] == '}' && chars.get(i + 1) == Some('}')) {
@@ -96,7 +99,7 @@ pub fn declared_plan_from_table_v1(
   guard template.contract_id == "moonflow.table-plan-template.v1" else {
     fail("unsupported table plan template contract")
   }
-  let bindings : Map[String, TablePlanBindingV1] = {}
+  let bindings : Map[String, TablePlanBindingV1] = Map([])
   for binding in template.item_bindings {
     let id = binding.template_work_item_id
     guard !bindings.contains(id) &&
@@ -124,7 +127,7 @@ pub fn declared_plan_from_table_v1(
   guard (records.length() - 1) * original.edits.length() <= 256 else {
     fail("expanded table plan exceeds 256 work items")
   }
-  let headers = records[0].map(value => value.trim().to_string())
+  let headers = records[0].map(value => value.trim().to_owned())
   plan_unique_strings(headers, "table header", nonempty=true)
   guard headers.contains("key") && headers.all(table_plan_column_name) else {
     fail(
@@ -133,7 +136,7 @@ pub fn declared_plan_from_table_v1(
   }
   let row_keys : Array[String] = []
   let edits : Array[PlanItemEditV1] = []
-  let added_templates : Map[String, String] = {}
+  let added_templates : Map[String, String] = Map([])
   for record_index in 1..<records.length() {
     let row = records[record_index]
     guard row.length() == headers.length() else {
@@ -141,9 +144,9 @@ pub fn declared_plan_from_table_v1(
         "table record \{record_index + 1} has \{row.length()} cells; expected \{headers.length()}",
       )
     }
-    let cells : Map[String, String] = {}
+    let cells : Map[String, String] = Map([])
     for index, header in headers {
-      cells[header] = row[index].trim().to_string()
+      cells[header] = row[index].trim().to_owned()
     }
     let key = cells["key"]
     guard catalog_safe_identifier(key) &&
@@ -183,8 +186,8 @@ pub fn declared_plan_from_table_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": added_templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(added_templates),
     },
     draft_id,
     recorded_at,

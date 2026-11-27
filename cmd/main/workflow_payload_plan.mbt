@@ -17,8 +17,8 @@ async fn plan_workflow_payloads_command(
     fail("workflow payload CLI inputs exceed 4 MiB total")
   }
   let imported = @moonflow.declared_plan_from_workflow_payloads_v1(
-    @json.parse(@utf8.decode(source_bytes), max_nesting_depth=64),
-    @json.parse(@utf8.decode(workflow_bytes), max_nesting_depth=64),
+    @json.parse(@utf8.decode(source_bytes)),
+    @json.parse(@utf8.decode(workflow_bytes)),
     @utf8.decode(records_bytes),
     draft_id,
     recorded_at,
@@ -39,9 +39,9 @@ async fn plan_workflow_payloads_command(
         "records_ref": records_ref,
         "workflow_digest": imported.workflow_digest,
         "records_digest": imported.records_digest,
-        "record_ids": imported.record_ids.to_json(),
-        "items_per_record": imported.items_per_record.to_json(),
-        "artifacts": imported.artifacts.to_json(),
+        "record_ids": ToJson::to_json(imported.record_ids),
+        "items_per_record": ToJson::to_json(imported.items_per_record),
+        "artifacts": ToJson::to_json(imported.artifacts),
         "saved": save,
         "form": @moonflow.declared_plan_form_v1(imported.draft),
         "next_action": if save {

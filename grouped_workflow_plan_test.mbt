@@ -41,7 +41,7 @@ test "grouped workflow keeps unmatched jobs as explicit empty groups" {
   assert_eq(result.unmatched_primary_rows, [1, 2])
   assert_eq(result.workflow.draft.edits.length(), 8)
   guard result.joined_records[0] is Object(record) else { fail("record") }
-  assert_eq(record["lookup"], ([] : Array[Json]).to_json())
+  assert_eq(record["lookup"], ToJson::to_json(([] : Array[Json])))
   joined_refuses(
     "{\"jobs\":[{\"id\":\"one\",\"model\":\"none\"}]}",
     "{\"models\":[]}",
@@ -75,7 +75,7 @@ test "grouped workflow preserves exact numeric tokens and typed keys" {
 test "grouped workflow opens edits and prepares through ordinary plan APIs" {
   let result = joined_import(spec=grouped_spec())
   let reopened = @moonflow.decode_declared_plan_draft_v1(
-    result.workflow.draft.to_json(),
+    ToJson::to_json(result.workflow.draft),
   )
   let original = reopened.edits[0]
   let edited = @moonflow.edit_declared_plan_item_v1(reopened, {

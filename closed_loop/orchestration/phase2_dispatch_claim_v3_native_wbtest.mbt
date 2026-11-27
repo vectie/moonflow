@@ -82,7 +82,7 @@ priv struct Phase2NativeProviderSpyV3 {
   empty_effects : @effects.EffectsProjection
   workflow : @contracts.RecordRef
   governance : @contracts.RecordRef
-  calls : Ref[Int]
+  calls : Ref[Int32]
   durable_at_entry : Ref[Bool]
 }
 

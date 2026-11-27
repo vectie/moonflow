@@ -1,5 +1,4 @@
 import {
   "vectie/moonflow",
   "moonbitlang/core/json",
-  "moonbitlang/core/test",
 } for "test"

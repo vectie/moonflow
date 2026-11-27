@@ -3,7 +3,7 @@ fn steps_form(graph : Json) -> Json raise {
   let draft = @moonflow.start_declared_plan_v1(
     graph, "steps", "existing-graph", "2026-07-31T00:00:00Z",
   )
-  guard draft.to_json() is Object(fields) else { fail("draft") }
+  guard ToJson::to_json(draft) is Object(fields) else { fail("draft") }
   {
     "contract_id": "moonflow.declared-plan-form-input.v2",
     "source_kind": "existing-graph",
@@ -34,10 +34,10 @@ fn steps_add(
   }
   let item = @json.parse(original.stringify())
   guard item is Object(fields) else { fail("item") }
-  fields["work_item_id"] = id.to_json()
+  fields["work_item_id"] = ToJson::to_json(id)
   fields["input_artifacts"] = [input]
   edits.push(item)
-  templates[id] = template.to_json()
+  templates[id] = ToJson::to_json(template)
 }
 
 ///|
@@ -50,13 +50,16 @@ test "v2 declared steps duplicate two operations remove leaf and preserve exact 
   guard form is Object(fields) && fields["edits"] is Array(edits) else {
     fail("form")
   }
-  fields["edits"] = edits
-    .filter(edit => !(edit is { "work_item_id": "join", .. }))
-    .to_json()
+  fields["edits"] = ToJson::to_json(
+    edits.filter(edit => !(edit is { "work_item_id": "join", .. })),
+  )
   let draft = @moonflow.declared_plan_from_form_v1(
     form, "steps", "2026-07-31T00:00:00Z",
   )
-  assert_eq(@moonflow.decode_declared_plan_draft_v1(draft.to_json()), draft)
+  assert_eq(
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(draft)),
+    draft,
+  )
   let prepared = @moonflow.prepare_declared_plan_v1(
     draft,
     @moonflow.compile_capability_catalog_v1(conformance_source_bundle()),
@@ -109,9 +112,9 @@ test "v2 steps reject dangling removed dependency cycles unsafe duplicate unknow
     }
     match scenario {
       "dangling" =>
-        fields["edits"] = edits
-          .filter(edit => !(edit is { "work_item_id": "root", .. }))
-          .to_json()
+        fields["edits"] = ToJson::to_json(
+          edits.filter(edit => !(edit is { "work_item_id": "root", .. })),
+        )
       "cycle" => {
         guard edits[0] is Object(item) else { fail("item") }
         item["depends_on"] = ["join"]
@@ -123,7 +126,7 @@ test "v2 steps reject dangling removed dependency cycles unsafe duplicate unknow
         steps_add(form, "new", "left", "requests/other.json")
         templates["new"] = "absent"
       }
-      "empty" => fields["edits"] = ([] : Array[Json]).to_json()
+      "empty" => fields["edits"] = ToJson::to_json(([] : Array[Json]))
       "remap-source" => templates["left"] = "root"
       "unused-template" => templates["unused"] = "left"
       _ => {
@@ -194,9 +197,9 @@ test "v2 duplicate declaration never inherits same-operation checkpoint while or
   guard authored is { "items": Array(items), .. } && source is Object(fields) else {
     fail("graph")
   }
-  fields["items"] = items.to_json()
+  fields["items"] = ToJson::to_json(items)
   let parent = accepted_parent_projection()
-  let before = parent.to_json().stringify()
+  let before = ToJson::to_json(parent).stringify()
   let revised = @moonflow.revise_run(
     parent, source, "duplicate-revision", "proposal.json", "2026-07-31T00:00:00Z",
   )
@@ -216,13 +219,13 @@ test "v2 duplicate declaration never inherits same-operation checkpoint while or
   )
   assert_eq(child.find_item("research-copy").unwrap().attempt_count, 0)
   assert_true(child.find_item("research-copy").unwrap().approvals.is_empty())
-  assert_eq(parent.to_json().stringify(), before)
+  assert_eq(ToJson::to_json(parent).stringify(), before)
 }
 
 ///|
 test "legacy saved draft without extension field decodes with original preparation identity" {
   let draft = plan_draft()
-  let value = draft.to_json()
+  let value = ToJson::to_json(draft)
   guard value is Object(fields) else { fail("draft") }
   fields.remove("added_templates")
   assert_eq(@moonflow.decode_declared_plan_draft_v1(value), draft)

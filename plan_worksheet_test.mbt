@@ -28,9 +28,9 @@ fn worksheet_rows(
         edit.work_item_id,
         item.product_id,
         item.operation,
-        edit.input_artifacts.to_json().stringify(),
-        edit.depends_on.to_json().stringify(),
-        edit.acceptance_criteria.to_json().stringify(),
+        ToJson::to_json(edit.input_artifacts).stringify(),
+        ToJson::to_json(edit.depends_on).stringify(),
+        ToJson::to_json(edit.acceptance_criteria).stringify(),
         edit.timeout_ms.to_string(),
       ]
       .map(worksheet_cell)
@@ -58,10 +58,10 @@ test "worksheet lossless export and import preserve every declared field" {
     items[1] is Object(left) else {
     fail("fixture")
   }
-  left["acceptance_criteria"] = [
+  left["acceptance_criteria"] = ToJson::to_json([
     "  Check café, \"☾\" and \\ paths\r\nsecond line  ",
-  ].to_json()
-  left["input_artifacts"] = ["requests/逗号, quote\".json"].to_json()
+  ])
+  left["input_artifacts"] = ToJson::to_json(["requests/逗号, quote\".json"])
   let before = graph.stringify()
   let csv = @moonflow.declared_plan_worksheet_csv_v1(graph)
   let imported = worksheet_import(graph, csv)
@@ -99,7 +99,10 @@ test "worksheet atomic rewiring edits inputs criteria timeout and prepares exist
     }
   })
   assert_true(
-    (try? @moonflow.edit_declared_plan_item_v1(original, edits[0])) is Err(_),
+    (Ok(@moonflow.edit_declared_plan_item_v1(original, edits[0])) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
   let imported = worksheet_import(graph, worksheet_rows(graph, edits))
   assert_eq(imported.changed_item_ids, ["root", "left"])
@@ -127,7 +130,7 @@ test "worksheet atomic rewiring edits inputs criteria timeout and prepares exist
     assert_eq(item.declaration_id, item.work_item_id)
   }
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(imported.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(imported.draft)),
     imported.draft,
   )
 }
@@ -156,7 +159,7 @@ test "worksheet sorted rows and reordered columns BOM CRLF normalize to source o
   // Move the digest column to the end; all data rows start with one quoted digest.
   let lines = csv
     .trim_end()
-    .to_string()
+    .to_owned()
     .split("\n")
     .map(line => {
       let parts = line.split(",").collect()
@@ -181,8 +184,8 @@ test "worksheet heterogeneous operations are retained without catalog access" {
   }
   join["product_id"] = "local-export"
   join["operation"] = "local-export/package@1.0.0"
-  join["input_contracts"] = ["local-export/request@1.0.0"].to_json()
-  join["output_contracts"] = ["local-export/result@1.0.0"].to_json()
+  join["input_contracts"] = ToJson::to_json(["local-export/request@1.0.0"])
+  join["output_contracts"] = ToJson::to_json(["local-export/result@1.0.0"])
   let imported = worksheet_import(
     graph,
     @moonflow.declared_plan_worksheet_csv_v1(graph),
@@ -208,11 +211,15 @@ test "worksheet rejects changed source immutable columns and incomplete item set
       worksheet_rows(graph, [edits[0], edits[1], edits[2]]),
       worksheet_rows(graph, [edits[0], edits[1], edits[2], edits[2]]),
     ] {
-    assert_true((try? worksheet_import(graph, bad)) is Err(_))
+    assert_true(
+      (Ok(worksheet_import(graph, bad)) catch { e => Err(e) }) is Err(_),
+    )
   }
   guard graph is Object(fields) else { fail("graph") }
   fields["source_digest"] = "sha256:changed"
-  assert_true((try? worksheet_import(graph, csv)) is Err(_))
+  assert_true(
+    (Ok(worksheet_import(graph, csv)) catch { e => Err(e) }) is Err(_),
+  )
 }
 
 ///|
@@ -236,7 +243,10 @@ test "worksheet validates complete dependency edits and typed array cells" {
       original.edits[3],
     ]
     assert_true(
-      (try? worksheet_import(graph, worksheet_rows(graph, edits))) is Err(_),
+      (Ok(worksheet_import(graph, worksheet_rows(graph, edits))) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
   let csv = @moonflow.declared_plan_worksheet_csv_v1(graph)
@@ -245,14 +255,20 @@ test "worksheet validates complete dependency edits and typed array cells" {
       "", "null", "{}", "[1]", "[\"unterminated]", "[true]", "[[\"nested\"]]",
     ] {
     let bad = csv.replace_all(old="\"[]\"", new=worksheet_cell(replacement))
-    assert_true((try? worksheet_import(graph, bad)) is Err(_))
+    assert_true(
+      (Ok(worksheet_import(graph, bad)) catch { e => Err(e) }) is Err(_),
+    )
   }
   for timeout in ["-1", "1.5", "1e3", "", "999999999999999999999"] {
     assert_true(
-      (try? worksheet_import(
-        graph,
-        csv.replace_all(old="\"60000\"", new=worksheet_cell(timeout)),
-      ))
+      (Ok(
+        worksheet_import(
+          graph,
+          csv.replace_all(old="\"60000\"", new=worksheet_cell(timeout)),
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -272,7 +288,9 @@ test "worksheet malformed headers records and over-limit CSV fail entirely" {
       csv.replace_all(old="\"60000\"", new="\"60000\",extra"),
       "x".repeat(1048577),
     ] {
-    assert_true((try? worksheet_import(graph, bad)) is Err(_))
+    assert_true(
+      (Ok(worksheet_import(graph, bad)) catch { e => Err(e) }) is Err(_),
+    )
   }
 }
 
@@ -287,11 +305,11 @@ test "worksheet supports 256 source items and refuses a larger graph" {
   for index in 0..<256 {
     let item = @json.parse(template)
     guard item is Object(row) else { fail("row") }
-    row["work_item_id"] = ("item-" + index.to_string()).to_json()
-    row["declaration_id"] = ("declaration-" + index.to_string()).to_json()
+    row["work_item_id"] = ToJson::to_json("item-" + index.to_string())
+    row["declaration_id"] = ToJson::to_json("declaration-" + index.to_string())
     many.push(item)
   }
-  fields["items"] = many.to_json()
+  fields["items"] = ToJson::to_json(many)
   let csv = @moonflow.declared_plan_worksheet_csv_v1(graph)
   let imported = worksheet_import(graph, csv)
   assert_eq(imported.row_count, 256)
@@ -301,9 +319,14 @@ test "worksheet supports 256 source items and refuses a larger graph" {
   row["work_item_id"] = "extra"
   row["declaration_id"] = "extra"
   many.push(extra)
-  fields["items"] = many.to_json()
-  assert_true((try? @moonflow.declared_plan_worksheet_csv_v1(graph)) is Err(_))
-  assert_true((try? worksheet_import(graph, csv)) is Err(_))
+  fields["items"] = ToJson::to_json(many)
+  assert_true(
+    (Ok(@moonflow.declared_plan_worksheet_csv_v1(graph)) catch { e => Err(e) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(worksheet_import(graph, csv)) catch { e => Err(e) }) is Err(_),
+  )
 }
 
 ///|
@@ -312,14 +335,14 @@ test "worksheet imported draft is detached from caller graph and repeated import
   let csv = @moonflow.declared_plan_worksheet_csv_v1(source)
   let first = worksheet_import(source, csv)
   assert_eq(worksheet_import(source, csv), first)
-  let retained = first.draft.to_json().stringify()
+  let retained = ToJson::to_json(first.draft).stringify()
   guard source is Object(fields) &&
     fields["items"] is Array(items) &&
     items[0] is Object(root) else {
     fail("fixture")
   }
   root["timeout_ms"] = 70000
-  assert_eq(first.draft.to_json().stringify(), retained)
+  assert_eq(ToJson::to_json(first.draft).stringify(), retained)
 }
 
 ///|

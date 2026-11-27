@@ -52,7 +52,7 @@ async fn plan_worksheet_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        imported.draft.to_json().stringify(indent=2),
+        ToJson::to_json(imported.draft).stringify(indent=2),
       )
     }
   }

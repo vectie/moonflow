@@ -16,7 +16,7 @@ fn GovernanceWriter::write_byte(self : GovernanceWriter, value : Byte) -> Unit {
 ///|
 fn GovernanceWriter::write_count(
   self : GovernanceWriter,
-  value : Int,
+  value : Int32,
 ) -> Unit raise GovernanceError {
   if value < 0 {
     raise MalformedPayload(field="negative_length")
@@ -38,7 +38,7 @@ fn GovernanceWriter::write_bytes(
   value : Bytes,
 ) -> Unit raise GovernanceError {
   self.write_count(value.length())
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|
@@ -93,7 +93,7 @@ fn GovernanceWriter::finish(self : GovernanceWriter) -> Bytes {
 ///|
 priv struct GovernanceReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -102,7 +102,7 @@ fn GovernanceReader::new(data : Bytes) -> GovernanceReader {
 }
 
 ///|
-fn GovernanceReader::remaining(self : GovernanceReader) -> Int {
+fn GovernanceReader::remaining(self : GovernanceReader) -> Int32 {
   self.data.length() - self.offset
 }
 
@@ -121,7 +121,7 @@ fn GovernanceReader::read_byte(
 ///|
 fn GovernanceReader::read_count(
   self : GovernanceReader,
-) -> Int raise GovernanceError {
+) -> Int32 raise GovernanceError {
   if self.remaining() < 4 {
     raise MalformedPayload(field="truncated_length")
   }

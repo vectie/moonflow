@@ -19,7 +19,7 @@ async fn show_graph_capacity(
     if format == "--csv" {
       @moonflow.graph_capacity_csv_v1(report)
     } else {
-      report.to_json().stringify(indent=2)
+      ToJson::to_json(report).stringify(indent=2)
     },
   )
 }

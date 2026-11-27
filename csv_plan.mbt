@@ -1,13 +1,14 @@
 ///|
 /// A sheet expanded into a normal editable declared-plan draft. The raw CSV
 /// digest identifies the input, while the draft retains the selected graph.
+#derive(Debug, Eq, ToJson)
 pub(all) struct CsvPlanImportV1 {
   contract_id : String
   template_work_item_id : String
   csv_digest : String
-  row_count : Int
+  row_count : Int32
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// CSV records use commas, doubled quotes and LF/CRLF. Quoted cells may span
@@ -16,7 +17,7 @@ pub(all) struct CsvPlanImportV1 {
 /// existing batch importers retain their original CRLF-to-LF normalization.
 fn plan_csv_records(
   csv : String,
-  preserve_quoted_cr? : Bool = false,
+  preserve_quoted_cr~ : Bool = false,
 ) -> Array[Array[String]] raise {
   guard csv.length() <= 1048576 else {
     fail("CSV exceeds 1,048,576 characters")
@@ -24,7 +25,7 @@ fn plan_csv_records(
   let chars = csv.to_array()
   let records : Array[Array[String]] = []
   let mut row : Array[String] = []
-  let mut cell = StringBuilder::new()
+  let mut cell = StringBuilder()
   let mut quoted = false
   let mut closed_quote = false
   let mut started = false
@@ -51,7 +52,7 @@ fn plan_csv_records(
       }
     } else if c == ',' || c == '\n' || c == '\r' {
       row.push(cell.to_string())
-      cell = StringBuilder::new()
+      cell = StringBuilder()
       closed_quote = false
       started = false
       if c != ',' {
@@ -99,7 +100,7 @@ fn plan_csv_list(cell : String, label : String) -> Array[String] raise {
   if cell.trim().is_empty() {
     return []
   }
-  let values = cell.split("\n").map(value => value.trim().to_string()).collect()
+  let values = cell.split("\n").map(value => value.trim().to_owned()).collect()
   plan_unique_strings(values, label, nonempty=true)
   values
 }
@@ -127,7 +128,7 @@ pub fn declared_plan_from_csv_v1(
     )
   }
   let records = plan_csv_records(csv)
-  let headers = records[0].map(value => value.trim().to_string())
+  let headers = records[0].map(value => value.trim().to_owned())
   plan_unique_strings(headers, "CSV header", nonempty=true)
   let known = [
     "work_item_id", "input_artifacts", "depends_on", "acceptance_criteria", "timeout_ms",
@@ -139,7 +140,7 @@ pub fn declared_plan_from_csv_v1(
     fail("CSV requires work_item_id and input_artifacts columns")
   }
   let edits : Array[PlanItemEditV1] = []
-  let templates : Map[String, String] = {}
+  let templates : Map[String, String] = Map([])
   for record_index in 1..<records.length() {
     let row = records[record_index]
     guard row.length() == headers.length() else {
@@ -147,9 +148,9 @@ pub fn declared_plan_from_csv_v1(
         "CSV record \{record_index + 1} has \{row.length()} cells; expected \{headers.length()}",
       )
     }
-    let cells : Map[String, String] = {}
+    let cells : Map[String, String] = Map([])
     for index, header in headers {
-      cells[header] = row[index].trim().to_string()
+      cells[header] = row[index].trim().to_owned()
     }
     let id = cells["work_item_id"]
     guard !original.edits.any(edit => edit.work_item_id == id) else {
@@ -192,8 +193,8 @@ pub fn declared_plan_from_csv_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(templates),
     },
     draft_id,
     recorded_at,

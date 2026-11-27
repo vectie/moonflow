@@ -364,7 +364,7 @@ test "FLOW-7 Phase1C-B filesystem historical loss survives later append" {
   try first_loss.validate_current(replay) catch {
     RecoveryViolation(field="lifecycle_race_receipt_not_current") => ()
     error =>
-      fail("unexpected filesystem historical currentness: \{to_repr(error)}")
+      fail("unexpected filesystem historical currentness: \{Repr(error)}")
   } noraise {
     _ => fail("filesystem historical loss remained current")
   }

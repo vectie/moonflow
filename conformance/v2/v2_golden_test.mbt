@@ -70,7 +70,9 @@ async test "FLOW-2 golden v2 exact duplicate is a no-op and changed content conf
   let conflicting = { ..events[9], detail: "changed duplicate content", }
   try projection.apply(conflicting) catch {
     error =>
-      assert_true("\{error.to_repr()}".contains("ConflictingDuplicateEvent"))
+      assert_true(
+        "\{Debug::to_repr(error)}".contains("ConflictingDuplicateEvent"),
+      )
   } noraise {
     _ => fail("expected same-identity changed-content conflict")
   }
@@ -110,7 +112,7 @@ async test "FLOW-2 golden adapter reconciliation is exact idempotent and stops i
   let changed = { ..result, output_digest: "sha256:changed-output", }
   try @moonflow.adapter_reconciliation_event(reconciled, changed) catch {
     error =>
-      assert_true("\{error.to_repr()}".contains("AdapterReceiptConflict"))
+      assert_true("\{Debug::to_repr(error)}".contains("AdapterReceiptConflict"))
   } noraise {
     _ => fail("expected changed adapter result conflict")
   }
@@ -134,7 +136,7 @@ async test "FLOW-2 golden acceptance receipt remains exact-bound and cannot be s
   )
   let changed_digest = { ..review, output_digest: "sha256:changed-output", }
   try @moonflow.acceptance_review_event(projection, changed_digest) catch {
-    error => assert_true("\{error.to_repr()}".contains("output_digest"))
+    error => assert_true("\{Debug::to_repr(error)}".contains("output_digest"))
   } noraise {
     _ => fail("expected review output binding failure")
   }
@@ -145,14 +147,16 @@ async test "FLOW-2 golden acceptance receipt remains exact-bound and cannot be s
     ],
   }
   try @moonflow.acceptance_review_event(projection, changed_evidence) catch {
-    error => assert_true("\{error.to_repr()}".contains("not attached"))
+    error => assert_true("\{Debug::to_repr(error)}".contains("not attached"))
   } noraise {
     _ => fail("expected review evidence binding failure")
   }
   let skipped = { ..events[6], detail: "", artifact_id: "", authority_id: "", }
   try projection.apply(skipped) catch {
     error =>
-      assert_true("\{error.to_repr()}".contains("MissingAcceptanceReviewField"))
+      assert_true(
+        "\{Debug::to_repr(error)}".contains("MissingAcceptanceReviewField"),
+      )
   } noraise {
     _ => fail("expected direct acceptance without review receipt to fail")
   }

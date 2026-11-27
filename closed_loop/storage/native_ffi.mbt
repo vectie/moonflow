@@ -7,7 +7,7 @@ extern "c" fn native_acquire(
   workspace : Bytes,
   relative : Bytes,
   exclusive : Bool,
-  status : Ref[Int],
+  status : Ref[Int32],
 ) -> NativeStorageSession = "moonflow_storage_native_acquire"
 
 ///|
@@ -19,21 +19,21 @@ extern "c" fn native_close(session : NativeStorageSession) -> Unit = "moonflow_s
 extern "c" fn native_open_related(
   parent : NativeStorageSession,
   relative : Bytes,
-  status : Ref[Int],
+  status : Ref[Int32],
 ) -> NativeStorageSession = "moonflow_storage_native_open_related"
 
 ///|
 #borrow(session, status)
 extern "c" fn native_root_identity(
   session : NativeStorageSession,
-  status : Ref[Int],
+  status : Ref[Int32],
 ) -> Bytes = "moonflow_storage_native_root_identity"
 
 ///|
 #borrow(session, status)
 extern "c" fn native_list(
   session : NativeStorageSession,
-  status : Ref[Int],
+  status : Ref[Int32],
 ) -> Bytes = "moonflow_storage_native_list"
 
 ///|
@@ -41,7 +41,7 @@ extern "c" fn native_list(
 extern "c" fn native_read(
   session : NativeStorageSession,
   name : Bytes,
-  status : Ref[Int],
+  status : Ref[Int32],
 ) -> Bytes = "moonflow_storage_native_read"
 
 ///|
@@ -50,17 +50,17 @@ extern "c" fn native_atomic_store(
   session : NativeStorageSession,
   committed_name : Bytes,
   contents : Bytes,
-  fault_point : Int,
-) -> Int = "moonflow_storage_native_atomic_store"
+  fault_point : Int32,
+) -> Int32 = "moonflow_storage_native_atomic_store"
 
 ///|
-let native_fault_point : Ref[Int] = Ref(0)
+let native_fault_point : Ref[Int32] = Ref(0)
 
 ///|
 fn native_status_error(
   operation : String,
   path : String,
-  status : Int,
+  status : Int32,
 ) -> StorageError {
   if status == 100001 {
     UnsafePath(path~)

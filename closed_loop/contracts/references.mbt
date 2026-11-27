@@ -1,11 +1,12 @@
 ///|
 /// Exact immutable identity of a versioned record and its content digest.
+#derive(Eq, Debug)
 pub struct RecordRef {
   kind : String
   id : String
   version : Version
   digest : ContentDigest
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn RecordRef::new(
@@ -58,13 +59,14 @@ fn record_identity_text(value : RecordRef) -> String {
 
 ///|
 /// Exact immutable identity of a schema and its owning contract.
+#derive(Eq, Debug)
 pub struct SchemaRef {
   contract_id : String
   contract_version : Version
   schema_id : String
   schema_version : Version
   schema_digest : ContentDigest
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn SchemaRef::new(
@@ -116,6 +118,7 @@ pub fn SchemaRef::schema_digest(self : SchemaRef) -> ContentDigest {
 /// Immutable neutral artifact metadata. The locator cannot contain query,
 /// fragment, user-information, traversal, control characters, or key-shaped
 /// credential material.
+#derive(Eq, Debug)
 pub struct ArtifactRef {
   record : RecordRef
   locator : String
@@ -126,7 +129,7 @@ pub struct ArtifactRef {
   provenance_ref : RecordRef
   observed_digest : ContentDigest
   confidentiality : String?
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn ArtifactRef::new(
@@ -204,13 +207,14 @@ pub fn ArtifactRef::confidentiality(self : ArtifactRef) -> String? {
 ///|
 /// Immutable neutral evidence metadata. Locator and media type are optional;
 /// opaque evidence content remains outside this value.
+#derive(Eq, Debug)
 pub struct EvidenceRef {
   record : RecordRef
   provenance_ref : RecordRef
   observed_digest : ContentDigest
   locator : String?
   media_type : String?
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn EvidenceRef::new(

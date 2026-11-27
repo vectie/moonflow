@@ -829,7 +829,7 @@ pub fn add_anchored_comment_v1(
   mutation_id : String,
   expected_head : @capability.DigestRefV1,
   recorded_at : String,
-  mentions? : Array[@capability.PrincipalRefV1] = [],
+  mentions~ : Array[@capability.PrincipalRefV1] = [],
 ) -> CollaborationMutationResultV1 {
   let mention_text = mentions.map(value => value.canonical_text()).join(",")
   let detail = "\{comment_id}|\{subject_digest.text()}|\{anchor_ref}|\{body.evidence_ref()}|\{body.evidence_digest()}|\{mention_text}"

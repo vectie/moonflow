@@ -234,6 +234,7 @@ pub impl Eq for ScheduleIntent with fn equal(left, right) {
 
 ///|
 /// Frozen scheduler state vocabulary. Effect facts remain explicitly distinct.
+#derive(Eq, Debug)
 pub(all) enum ScheduleState {
   ScheduleAbsent
   RegisteredWaiting
@@ -253,7 +254,7 @@ pub(all) enum ScheduleState {
   CancelledBeforeWork
   CancellationRequestedOutcomeUnresolved
   Terminal
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct DueProof {

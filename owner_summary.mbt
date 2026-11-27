@@ -1,13 +1,14 @@
 ///|
 /// A read-only observation of one exact run revision and event head.
 /// It is not a live-status guarantee or an execution/retry permission.
+#derive(Debug, Eq, ToJson)
 pub(all) struct OwnerSummaryV1 {
   contract_id : String
   run_id : String
   book_id : String
   declaration_revision : String
   source_digest : String
-  last_sequence : Int
+  last_sequence : Int32
   last_event_id : String?
   recorded_at : String?
   outcome : String
@@ -18,9 +19,10 @@ pub(all) struct OwnerSummaryV1 {
   actions : Array[OwnerActionV1]
   evidence : Array[OwnerEvidenceV1]
   acceptance_boundary : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct OwnerActionV1 {
   work_item_id : String
   product_id : String
@@ -30,9 +32,10 @@ pub(all) struct OwnerActionV1 {
   next_role : String?
   reasons : Array[String]
   depends_on : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct OwnerEvidenceV1 {
   work_item_id : String
   attempt_id : String
@@ -42,7 +45,7 @@ pub(all) struct OwnerEvidenceV1 {
   review_id : String
   review_artifact : String
   reviewer_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn owner_action_v1(

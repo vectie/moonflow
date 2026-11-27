@@ -1,17 +1,19 @@
 ///|
 /// Closed external-application result used by the recovery protocol. `StillUnknownV3`
 /// is deliberately nonterminal and must never be interpreted as a failure.
+#derive(Eq, Debug)
 pub(all) enum ExternalRecoveryOutcomeV3 {
   RecoveryKnownSucceededV3
   RecoveryKnownFailedV3
   RecoveryConfirmedNotAppliedV3
   RecoveryStillUnknownV3
-} derive(Eq, Debug)
+}
 
 ///|
 /// Domain-neutral recovery states. The complete vocabulary is frozen before
 /// provider dispatch is added so later slices can only move through reviewed
 /// transitions instead of inventing ad-hoc retry states.
+#derive(Eq, Debug)
 pub(all) enum EffectRecoveryStateV3 {
   RecoveryDispatchEligibleV3
   RecoveryDispatchClaimedV3
@@ -26,7 +28,7 @@ pub(all) enum EffectRecoveryStateV3 {
   RecoveryBackoffPendingV3
   RecoveryExhaustedV3
   RecoveryManualInterventionV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ExternalRecoveryOutcomeV3::wire(self : ExternalRecoveryOutcomeV3) -> String {

@@ -354,7 +354,7 @@ fn hex_digit(value : Int32) -> Char {
 ///|
 fn sha256_hex(bytes : Bytes) -> String {
   let digest = @crypto.sha256(bytes)
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   for byte in digest {
     let value = byte.to_int()
     builder.write_char(hex_digit(value / 16))
@@ -408,7 +408,7 @@ async fn revise_run_command(
   }
   if @fs.exists(migration_path) {
     if read_json(migration_path).stringify() !=
-      result.receipt.to_json().stringify() {
+      ToJson::to_json(result.receipt).stringify() {
       fail("migration identity already exists with different content")
     }
   }
@@ -418,15 +418,13 @@ async fn revise_run_command(
     events_to_persist,
   )
   if !@fs.exists(migration_path) {
-    write_json(migration_path, result.receipt.to_json())
+    write_json(migration_path, ToJson::to_json(result.receipt))
   }
   println(
-    {
+    Json::object({
       "projection": @moonflow.projection_json(projection),
-      "migration": result.receipt.to_json(),
-    }
-    .to_json()
-    .stringify(indent=2),
+      "migration": ToJson::to_json(result.receipt),
+    }).stringify(indent=2),
   )
 }
 
@@ -447,7 +445,7 @@ async fn select_adapter_command(
       read_json(root + "/" + requirement_ref),
     ),
   )
-  println(decision.to_json().stringify(indent=2))
+  println(ToJson::to_json(decision).stringify(indent=2))
 }
 
 ///|
@@ -492,12 +490,12 @@ async fn prepare_next(
       "/" +
       requirement.requirement_id +
       ".decision.json"
-    write_json(decision_path, decision.to_json())
+    write_json(decision_path, ToJson::to_json(decision))
     if !decision.accepted {
       prepared.push({
         "work_item_id": item.work_item_id,
         "prepared": false,
-        "decision": decision.to_json(),
+        "decision": ToJson::to_json(decision),
       })
       continue
     }
@@ -510,7 +508,7 @@ async fn prepare_next(
     )
     let request_path = dispatch_dir + "/" + request.request_id + ".request.json"
     let request_ref = dispatch_ref + "/" + request.request_id + ".request.json"
-    write_json(request_path, request.to_json())
+    write_json(request_path, ToJson::to_json(request))
     let event = @moonflow.adapter_submission_event(projection, request)
     events.push(event)
     projection = @moonflow.replay(run_id, events)
@@ -592,7 +590,7 @@ async fn complete_artifacts(
     @fs.realpath(@moonflow.normalize_workspace_path(workspace)) +
     "/" +
     result_ref,
-    result.to_json(),
+    ToJson::to_json(result),
   )
   events.push(@moonflow.adapter_reconciliation_event(projection, result))
   let updated = persist_run(workspace, run_id, events)
@@ -601,7 +599,7 @@ async fn complete_artifacts(
       {
         "contract_id": "moonflow.artifact-completion.v1",
         "result_artifact": result_ref,
-        "result": result.to_json(),
+        "result": ToJson::to_json(result),
         "projection": @moonflow.projection_json(updated),
       } : Json).stringify(indent=2),
   )
@@ -655,7 +653,8 @@ async fn bundle_evidence(
   )
   let manifest_path = bundle_dir + "/bundle.json"
   if @fs.exists(manifest_path) {
-    if read_json(manifest_path).stringify() != manifest.to_json().stringify() {
+    if read_json(manifest_path).stringify() !=
+      ToJson::to_json(manifest).stringify() {
       fail("evidence bundle identity already exists with different content")
     }
   }
@@ -683,12 +682,12 @@ async fn bundle_evidence(
     }
   }
   if !@fs.exists(manifest_path) {
-    write_json(manifest_path, manifest.to_json())
+    write_json(manifest_path, ToJson::to_json(manifest))
   }
   if !@moonflow.path_is_within_workspace(root, @fs.realpath(manifest_path)) {
     fail("evidence manifest escaped workspace after mutation")
   }
-  println(manifest.to_json().stringify(indent=2))
+  println(ToJson::to_json(manifest).stringify(indent=2))
 }
 
 ///|
@@ -737,7 +736,7 @@ async fn show_owner_summary(
     if text {
       @moonflow.owner_summary_text_v1(summary)
     } else {
-      summary.to_json().stringify(indent=2)
+      ToJson::to_json(summary).stringify(indent=2)
     },
   )
 }
@@ -971,7 +970,7 @@ async fn validate_capability(capability_path : String) -> Unit {
   let capability = @moonflow.validate_adapter_capability(
     read_json(capability_path),
   )
-  println(capability.to_json().stringify(indent=2))
+  println(ToJson::to_json(capability).stringify(indent=2))
 }
 
 ///|
@@ -994,7 +993,7 @@ async fn validate_work_graph_capabilities(
     catalog,
     evaluated_at,
   )
-  println(report.to_json().stringify(indent=2))
+  println(ToJson::to_json(report).stringify(indent=2))
 }
 
 ///|
@@ -1048,7 +1047,7 @@ async fn activate_capability(
   let projection = @moonflow.activate_capability_v1(
     request,
     activation_id~,
-    activated_at=@json.from_json(activated_at.to_json()),
+    activated_at=@json.from_json(ToJson::to_json(activated_at)),
   )
   let path = capability_projection_path(workspace, projection.scope_id)
   guard !@fs.exists(path) else {
@@ -1057,8 +1056,8 @@ async fn activate_capability(
     )
   }
   ensure_directory(capability_projection_dir(workspace))
-  write_json(path, projection.to_json())
-  println(projection.to_json().stringify(indent=2))
+  write_json(path, ToJson::to_json(projection))
+  println(ToJson::to_json(projection).stringify(indent=2))
 }
 
 ///|
@@ -1075,7 +1074,7 @@ async fn resolve_capability(
     scope_id~,
     participant_id~,
   )
-  println(resolution.to_json().stringify(indent=2))
+  println(ToJson::to_json(resolution).stringify(indent=2))
 }
 
 ///|
@@ -1092,8 +1091,8 @@ async fn observe_capability(
     read_json(observation_path),
   )
   let updated = projection.record_observation(observation)
-  write_json(path, updated.to_json())
-  println(updated.to_json().stringify(indent=2))
+  write_json(path, ToJson::to_json(updated))
+  println(ToJson::to_json(updated).stringify(indent=2))
 }
 
 ///|
@@ -1110,8 +1109,8 @@ async fn settle_capability(
     read_json(settlement_path),
   )
   let updated = projection.settle(settlement)
-  write_json(path, updated.to_json())
-  println(updated.to_json().stringify(indent=2))
+  write_json(path, ToJson::to_json(updated))
+  println(ToJson::to_json(updated).stringify(indent=2))
 }
 
 ///|
@@ -1321,7 +1320,7 @@ async fn main {
         workspace, run_id, item_id, request_id, config_ref, recorded_at, true,
       )
     ["plan", "impact", workspace, source_ref, .. changed_ids] =>
-      plan_change_impact_command(workspace, source_ref, changed_ids.to_array())
+      plan_change_impact_command(workspace, source_ref, changed_ids.to_owned())
     ["plan", "start", workspace, source_ref, draft_id, source_kind, recorded_at] =>
       plan_start_command(
         workspace, source_ref, draft_id, source_kind, recorded_at,
@@ -1670,7 +1669,7 @@ async fn main {
         source_ref,
         draft_id,
         recorded_at,
-        targets.to_array(),
+        targets.to_owned(),
         false,
       )
     [
@@ -1687,7 +1686,7 @@ async fn main {
         source_ref,
         draft_id,
         recorded_at,
-        targets.to_array(),
+        targets.to_owned(),
         true,
       )
     ["plan", "prepare", workspace, draft_id, catalog_ref, evaluated_at] =>

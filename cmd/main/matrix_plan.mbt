@@ -26,8 +26,8 @@ async fn plan_matrix_command(
         "template_ref": template_ref,
         "matrix_digest": imported.matrix_digest,
         "template_digest": imported.payloads.template_digest,
-        "combinations": imported.combinations.to_json(),
-        "artifacts": imported.payloads.artifacts.to_json(),
+        "combinations": ToJson::to_json(imported.combinations),
+        "artifacts": ToJson::to_json(imported.payloads.artifacts),
         "saved": save,
         "form": @moonflow.declared_plan_form_v1(imported.payloads.draft),
         "next_action": if save {

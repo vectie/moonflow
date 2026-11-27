@@ -31,20 +31,20 @@ async test "generic receiver handoff accepts, unlocks, denies, and recovers with
   @fs.write_file(
     workspace + "/requests/build.json",
     @utf8.encode("{\"request\":\"build\"}\n"),
-    create=0o644,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o644,
   )
   @fs.write_file(
     workspace + "/evidence/output.json",
     @utf8.encode("{\"result\":\"built\"}\n"),
-    create=0o644,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o644,
   )
   @fs.write_file(
     workspace + "/evidence/authority.json",
     @utf8.encode("{\"decision\":\"granted\"}\n"),
-    create=0o644,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o644,
   )
   let events = @moonflow.events_from_work_graph({
     "contract_id": "moonsuite.work-model.v1",

@@ -291,12 +291,13 @@ pub fn FinalDeliverableCandidateV1::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum FinalDeliverableDispositionV1 {
   DeliverableAcceptedV1
   DeliverableRejectedV1
   DeliverableRevisionRequestedV1
   DeliverableEscalatedV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn FinalDeliverableDispositionV1::wire(

@@ -554,7 +554,7 @@ async fn persist_operator_capability_catalog(
   }
   write_json(
     directory + "/" + operator_capability_snapshot_name(),
-    catalog.to_json(),
+    ToJson::to_json(catalog),
   )
 }
 

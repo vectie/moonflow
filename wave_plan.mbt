@@ -1,13 +1,14 @@
 ///|
 /// Static execution waves. Every item in a later wave waits for the complete
 /// preceding wave using ordinary declared dependencies, including review gates.
+#derive(Debug, Eq, ToJson)
 pub(all) struct WavePlanV1 {
   contract_id : String
-  max_parallel : Int
+  max_parallel : Int32
   waves : Array[Array[String]]
   added_edges : Array[DeclaredRouteEdgeV1]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Bound a graph's ready frontier without changing operations or authority.
@@ -16,7 +17,7 @@ pub(all) struct WavePlanV1 {
 /// for an inspectable static bound; this is not a runtime scheduler or rate limit.
 pub fn declared_plan_from_waves_v1(
   source_graph : Json,
-  max_parallel : Int,
+  max_parallel : Int32,
   draft_id : String,
   recorded_at : String,
 ) -> WavePlanV1 raise {
@@ -29,9 +30,9 @@ pub fn declared_plan_from_waves_v1(
   guard original.edits.length() <= 256 else {
     fail("wave source must contain at most 256 work items")
   }
-  let completed : Map[String, Bool] = {}
+  let completed : Map[String, Bool] = Map([])
   let waves : Array[Array[String]] = []
-  let additions : Map[String, Array[String]] = {}
+  let additions : Map[String, Array[String]] = Map([])
   let edges : Array[DeclaredRouteEdgeV1] = []
   let mut previous : Array[String] = []
   while completed.length() < original.edits.length() {
@@ -69,7 +70,7 @@ pub fn declared_plan_from_waves_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
+      "edits": ToJson::to_json(edits),
       "added_templates": {},
     },
     draft_id,

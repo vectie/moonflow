@@ -5,12 +5,13 @@ let quarantine_disposition_event_kind_v1 = "effect.recovery.quarantine-dispositi
 let quarantine_disposition_record_magic_v1 = b"FLOW7/QUARANTINE-DISPOSITION-RECORD-V1/1.0.0"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum QuarantineDispositionKindV1 {
   QuarantineReleaseToReconciliationV1
   QuarantineRetainV1
   QuarantineEscalateToManualV1
   QuarantineManuallyResolvedV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn QuarantineDispositionKindV1::wire(
@@ -230,7 +231,7 @@ fn decode_quarantine_disposition_record_v1(
   reader.require_end()
   require_text(disposition_id, "quarantine_disposition_id_v1")
   require_text(reason, "quarantine_disposition_reason_v1")
-  let canonical = bytes.copy()
+  let canonical = bytes
   let digest = @contracts.sha256_digest(canonical)
   let record = {
     record_ref: self_ref_v3(
@@ -410,7 +411,7 @@ fn require_quarantine_disposition_event_v1(
 fn quarantine_disposition_event_consumption_v1(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   let record = decode_quarantine_disposition_record_v1(
     event.payload().payload(),
   )
@@ -703,12 +704,13 @@ pub fn prepare_quarantine_disposition_v1(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum QuarantineDispositionCommitResultV1 {
   QuarantineDispositionFreshV1
   QuarantineDispositionAlreadyCommittedV1
   QuarantineDispositionRaceLostV1
   QuarantineDispositionGuardStaleV1
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] commit_quarantine_disposition_v1(

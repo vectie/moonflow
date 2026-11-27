@@ -2,8 +2,7 @@
 fn plan_prepared_ref(preparation_id : String) -> String raise {
   guard preparation_id.has_prefix("plan-") &&
     preparation_id.length() == 69 &&
-    preparation_id
-    .substring(start=5)
+    preparation_id[5:]
     .iter()
     .all(ch => ch.is_ascii_digit() || (ch >= 'a' && ch <= 'f')) else {
     fail("preparation_id must identify a saved content-addressed plan")
@@ -12,7 +11,7 @@ fn plan_prepared_ref(preparation_id : String) -> String raise {
 }
 
 ///|
-async fn plan_writer_lock(root : String) -> Int {
+async fn plan_writer_lock(root : String) -> Int32 {
   let directory = plan_directory(root, ".moonsuite/products/moonflow/planning")
   if @fs.exists(directory + "/.writer.lock") {
     ignore(
@@ -135,7 +134,7 @@ async fn plan_prepare_form_result(
     policies~,
   )
   let capture_digest = "sha256:" +
-    sha256_hex(@utf8.encode(captures.to_json().stringify()))
+    sha256_hex(@utf8.encode(ToJson::to_json(captures).stringify()))
   let draft = @moonflow.declared_plan_from_form_v1(
     captured_form, id, recorded_at,
   )
@@ -170,21 +169,21 @@ async fn plan_prepare_form_result(
   }
   let receipt : Json = {
     "contract_id": "moonflow.declared-plan-preparation-receipt.v1",
-    "prepared": prepared.to_json(),
+    "prepared": ToJson::to_json(prepared),
     "graph_ref": graph_ref,
     "proposal_ref": proposal_ref,
     "receipt_ref": prepared_ref + "/receipt.json",
     "catalog_ref": catalog_ref,
     "evaluated_at": recorded_at,
     "migration_preview": match migration {
-      Some(value) => value.to_json()
+      Some(value) => ToJson::to_json(value)
       None => Json::null()
     },
     "source_ref": source_ref,
     "source_sha256": "sha256:" + sha256_hex(source_bytes),
     "catalog_sha256": "sha256:" + sha256_hex(catalog_bytes),
     "input_capture_digest": capture_digest,
-    "input_captures": captures.to_json(),
+    "input_captures": ToJson::to_json(captures),
     "capture_scope": "declared-input-bytes-and-explicit-spatial-reference-evidence",
     "capture_limitations": "Runtime/product state is not frozen. Opaque contracts keep original references and their selected bytes are revalidated at apply; unknown nested dependencies are not captured.",
     "original_reference_bindings": captures
@@ -199,16 +198,16 @@ async fn plan_prepare_form_result(
   }
   let state : Json = {
     "contract_id": "moonflow.saved-plan-preparation.v1",
-    "draft": draft.to_json(),
+    "draft": ToJson::to_json(draft),
     "form_ref": form_ref,
     "form_sha256": "sha256:" + sha256_hex(form_bytes),
     "source_ref": source_ref,
     "source_sha256": "sha256:" + sha256_hex(source_bytes),
     "catalog_sha256": "sha256:" + sha256_hex(catalog_bytes),
     "recorded_at": recorded_at,
-    "input_captures": captures.to_json(),
+    "input_captures": ToJson::to_json(captures),
     "input_capture_digest": capture_digest,
-    "input_digests": input_digests.to_json(),
+    "input_digests": ToJson::to_json(input_digests),
     "parent_events_digest": plan_bytes_digest(parent_bytes),
     "receipt_sha256": "sha256:" +
     sha256_hex(@utf8.encode(receipt.stringify(indent=2) + "\n")),
@@ -225,7 +224,7 @@ async fn plan_prepare_form_result(
       root,
       ".moonsuite/products/moonflow/plan-drafts",
       id + ".json",
-      original.to_json(),
+      ToJson::to_json(original),
     ),
   )
   ignore(
@@ -289,7 +288,7 @@ async fn plan_apply_prepared_result(
     input_capture_digest=capture_digest,
   )
   guard prepared.preparation_id == preparation_id &&
-    prepared.to_json() == plan_value(receipt, "prepared") &&
+    ToJson::to_json(prepared) == plan_value(receipt, "prepared") &&
     plan_read_bytes(root, prepared_ref + "/graph.json") ==
     @utf8.encode(prepared.graph.stringify(indent=2) + "\n") &&
     plan_read_bytes(root, prepared_ref + "/proposal.json") ==
@@ -322,10 +321,11 @@ async fn plan_apply_prepared_result(
         plan_string(state, "recorded_at"),
         input_digests~,
       )
-      guard result.receipt.to_json() == plan_value(receipt, "migration_preview") else {
+      guard ToJson::to_json(result.receipt) ==
+        plan_value(receipt, "migration_preview") else {
         fail("migration preview changed; review a new child revision")
       }
-      (result.events, result.receipt.to_json())
+      (result.events, ToJson::to_json(result.receipt))
     }
     None => {
       guard plan_value(receipt, "migration_preview") is Null else {
@@ -420,6 +420,7 @@ async fn plan_apply_prepared_result(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 async fn plan_prepare_form_command(
   workspace : String,
   form_ref : String,
@@ -439,6 +440,7 @@ async fn plan_prepare_form_command(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 async fn plan_apply_prepared_command(
   workspace : String,
   preparation_id : String,

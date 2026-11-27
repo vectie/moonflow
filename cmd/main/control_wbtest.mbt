@@ -184,8 +184,8 @@ async test "product finals are snapshotted immutably before review" {
   @fs.write_file(
     workspace + "/" + source_ref,
     @utf8.encode("{\"version\":1}"),
-    create=0o644,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o644,
   )
   let snapshots = snapshot_unattended_outputs(
     workspace,
@@ -197,8 +197,8 @@ async test "product finals are snapshotted immutably before review" {
   @fs.write_file(
     workspace + "/" + source_ref,
     @utf8.encode("{\"version\":2}"),
-    create=0o644,
-    truncate=true,
+    create_mode=CreateOrTruncate,
+    permission=0o644,
   )
   assert_true(
     @fs.read_file(workspace + "/" + snapshots[0]).text().contains("version\":1"),

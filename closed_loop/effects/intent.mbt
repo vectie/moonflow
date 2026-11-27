@@ -240,6 +240,7 @@ pub fn PreparedEffectCommit::commit_request(
 
 ///|
 /// Prepare the mandatory one-event/one-request-only-outbox atomic batch.
+#warnings("-unused_value")
 fn prepare_effect_commit(
   projection : EffectsProjection,
   event_id : String,

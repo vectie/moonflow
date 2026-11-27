@@ -2,9 +2,9 @@
 test "declared plan migration invalidates changed execution contracts and retains exact checkpoint" {
   let baseline = revised_graph()
   let parent = accepted_parent_projection()
-  let before = parent.to_json().stringify()
+  let before = ToJson::to_json(parent).stringify()
   assert_eq(
-    revise_run(
+    @moonflow.revise_run(
       parent, baseline, "baseline", "proposal.json", "2026-07-31T00:00:00Z",
     ).receipt.reused_count,
     1,
@@ -23,12 +23,12 @@ test "declared plan migration invalidates changed execution contracts and retain
     guard fields["items"] is Array(items) else { fail("expected items") }
     guard items[0] is Object(item) else { fail("expected item") }
     item[pair.0] = pair.1
-    let result = revise_run(
+    let result = @moonflow.revise_run(
       parent, graph, "changed", "proposal.json", "2026-07-31T00:00:00Z",
     )
     assert_eq(result.receipt.reused_count, 0)
   }
-  assert_eq(parent.to_json().stringify(), before)
+  assert_eq(ToJson::to_json(parent).stringify(), before)
 }
 
 ///|
@@ -38,10 +38,12 @@ test "declared plan migration invalidates removed dependency instead of reusing 
   guard graph is Object(fields) else { fail("expected graph") }
   guard fields["items"] is Array(items) else { fail("expected items") }
   guard items[1] is Object(design) else { fail("expected design") }
-  design["acceptance_criteria"] = parent.items[1].acceptance_criteria.to_json()
-  design["required_claim"] = parent.items[1].required_claim.to_json()
-  design["depends_on"] = ([] : Array[String]).to_json()
-  let result = revise_run(
+  design["acceptance_criteria"] = ToJson::to_json(
+    parent.items[1].acceptance_criteria,
+  )
+  design["required_claim"] = ToJson::to_json(parent.items[1].required_claim)
+  design["depends_on"] = ToJson::to_json(([] : Array[String]))
+  let result = @moonflow.revise_run(
     parent, graph, "changed-deps", "proposal.json", "2026-07-31T00:00:00Z",
   )
   assert_eq(result.receipt.reused_count, 1)
@@ -52,7 +54,7 @@ test "declared plan migration invalidates removed dependency instead of reusing 
 test "captured opaque inputs retain checkpoints only when accepted input bytes still match" {
   let parent = accepted_parent_projection()
   let graph = revised_graph()
-  let unchanged = revise_run(
+  let unchanged = @moonflow.revise_run(
     parent,
     graph,
     "captured-same",
@@ -61,7 +63,7 @@ test "captured opaque inputs retain checkpoints only when accepted input bytes s
     input_digests={ "research-r2": parent.items[0].input_digest },
   )
   assert_eq(unchanged.receipt.reused_count, 1)
-  let changed = revise_run(
+  let changed = @moonflow.revise_run(
     parent,
     graph,
     "captured-change",

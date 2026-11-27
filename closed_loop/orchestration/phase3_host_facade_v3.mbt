@@ -311,7 +311,12 @@ pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] phase3_host_claim
     evidence,
   )
   let outcome = commit_scheduler_claim_v3(store, plan)
-  let scheduler = fold_scheduler_v3(store.replay(current.scheduler_workflow))
+  let scheduler = fold_scheduler_v3(
+    @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+      store,
+      current.scheduler_workflow,
+    ),
+  )
   match outcome {
     @storage.FreshlyApplied(_) | @storage.AlreadyCommitted(_) =>
       if !scheduler
@@ -361,7 +366,12 @@ pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] phase3_host_recor
     result_digest?,
   )
   let outcome = commit_scheduler_receipt_v3(store, plan)
-  let scheduler = fold_scheduler_v3(store.replay(current.scheduler_workflow))
+  let scheduler = fold_scheduler_v3(
+    @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+      store,
+      current.scheduler_workflow,
+    ),
+  )
   match outcome {
     @storage.FreshlyApplied(_) | @storage.AlreadyCommitted(_) =>
       if !scheduler

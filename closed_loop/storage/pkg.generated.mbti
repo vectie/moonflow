@@ -14,6 +14,7 @@ pub fn default_guard_profile_name() -> String
 pub fn empty_replay_digest(@contracts.RecordRef) -> @contracts.ContentDigest
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror StorageError {
   ValidationFailure(field~ : String)
   UnsupportedVersion(record_kind~ : String, version~ : String)
@@ -31,8 +32,8 @@ pub(all) suberror StorageError {
   CorruptCommittedData(name~ : String)
   UnsafePath(path~ : String)
   SymlinkRejected(path~ : String)
-  IoFailure(operation~ : String, status~ : Int)
-} derive(Eq, @debug.Debug)
+  IoFailure(operation~ : String, status~ : Int32)
+}
 
 // Types and methods
 pub struct CheckpointRecord {
@@ -87,6 +88,7 @@ pub fn CommitRequest::schema_version(Self) -> @contracts.Version
 pub fn CommitRequest::workflow(Self) -> @contracts.RecordRef
 pub impl Eq for CommitRequest
 
+#derive(Eq, @debug.Debug)
 pub struct CommitResult {
   record_version : @contracts.Version
   schema_version : @contracts.Version
@@ -99,7 +101,7 @@ pub struct CommitResult {
   intent_count : Int64
   last_event_digest : @contracts.ContentDigest
   batch_digest : @contracts.ContentDigest
-} derive(Eq, @debug.Debug)
+}
 pub fn CommitResult::batch_digest(Self) -> @contracts.ContentDigest
 pub fn CommitResult::command_idempotency_key(Self) -> String
 pub fn CommitResult::event_count(Self) -> Int64
@@ -468,6 +470,7 @@ pub fn WorkflowEvent::sequence(Self) -> Int64
 pub fn WorkflowEvent::workflow(Self) -> @contracts.RecordRef
 pub impl Eq for WorkflowEvent
 
+#derive(Eq, @debug.Debug)
 pub struct WorkflowHead {
   workflow : @contracts.RecordRef
   sequence : Int64
@@ -475,7 +478,7 @@ pub struct WorkflowHead {
   last_event_digest : @contracts.ContentDigest?
   event_count : Int64
   intent_count : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn WorkflowHead::event_count(Self) -> Int64
 pub fn WorkflowHead::intent_count(Self) -> Int64
 pub fn WorkflowHead::last_event_digest(Self) -> @contracts.ContentDigest?

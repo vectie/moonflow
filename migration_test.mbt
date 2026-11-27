@@ -4,7 +4,7 @@ fn accepted_checkpoint(
   declaration_id : String,
   depends_on : Array[String],
   criterion : String,
-) -> RuntimeItem {
+) -> @moonflow.RuntimeItem {
   {
     work_item_id,
     declaration_id,
@@ -48,7 +48,7 @@ fn accepted_checkpoint(
 }
 
 ///|
-fn accepted_parent_projection() -> RunProjection {
+fn accepted_parent_projection() -> @moonflow.RunProjection {
   {
     run_id: "robot-r1",
     book_id: "robot-book",
@@ -131,7 +131,7 @@ fn revised_graph() -> Json {
 ///|
 test "native revision reuses exact checkpoints and invalidates changed work" {
   let parent = accepted_parent_projection()
-  let result = revise_run(
+  let result = @moonflow.revise_run(
     parent,
     revised_graph(),
     "migration-robot-r1-r2",
@@ -141,7 +141,7 @@ test "native revision reuses exact checkpoints and invalidates changed work" {
   assert_eq(result.receipt.reused_count, 1)
   assert_eq(result.receipt.invalidated_count, 1)
   assert_eq(result.receipt.new_count, 1)
-  let child = replay("robot-r2", result.events)
+  let child = @moonflow.replay("robot-r2", result.events)
   guard child.find_item("research-r2") is Some(research) else {
     fail("expected migrated research")
   }
@@ -165,7 +165,7 @@ test "revision cannot rewrite the same run or revision" {
   guard same_run is Object(fields) else { fail("expected graph") }
   fields["graph_id"] = Json::string("robot-r1")
   try
-    revise_run(
+    @moonflow.revise_run(
       parent, same_run, "migration-invalid", ".moonsuite/revision.json", "2026-07-12T10:01:00+08:00",
     )
   catch {

@@ -39,7 +39,7 @@ async fn compose_graph_command(
       "graph": @json.parse(graph_bytes.text()),
     })
   }
-  fields["sources"] = loaded.to_json()
+  fields["sources"] = ToJson::to_json(loaded)
   fields["contract_id"] = "moonflow.graph-composition-input.v1"
   let result = @moonflow.compose_declared_graph_v1(request)
   println(

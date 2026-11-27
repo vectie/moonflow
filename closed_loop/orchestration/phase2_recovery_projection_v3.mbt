@@ -451,7 +451,7 @@ fn require_dispatch_claim_transaction_v3(
 fn recovery_event_consumption_v3(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   let kind = event.payload().envelope_kind()
   let payload = event.payload().payload()
   match kind {
@@ -1359,6 +1359,7 @@ pub fn CurrentGovernedRecoveryProjectionV3::current_reconciliation_result_v3(
 }
 
 ///|
+#warnings("-unused_value")
 fn CurrentGovernedRecoveryProjectionV3::current_reconciliation_settlement_v3(
   self : CurrentGovernedRecoveryProjectionV3,
   intent_ref : @contracts.RecordRef,

@@ -16,7 +16,7 @@ priv struct DispatchClaimCommitCandidateV3 {
 /// the existing strict effects projection; V3 retries are reconstructed from
 /// the exact retry-intent + schedule + outbox transaction. Neither branch is
 /// caller-created authority.
-struct DispatchSourceTargetV3 {
+priv struct DispatchSourceTargetV3 {
   intent_ref : @contracts.RecordRef
   attempt_ref : @contracts.RecordRef
   governed_subject : @contracts.RecordRef
@@ -336,6 +336,7 @@ fn CurrentGovernedRecoveryProjectionV3::prepare_dispatch_claim_v3(
 }
 
 ///|
+#warnings("-unused_value")
 fn DispatchClaimCommitCandidateV3::claim(
   self : DispatchClaimCommitCandidateV3,
 ) -> DispatchClaimRecordV3 {
@@ -343,6 +344,7 @@ fn DispatchClaimCommitCandidateV3::claim(
 }
 
 ///|
+#warnings("-unused_value")
 fn DispatchClaimCommitCandidateV3::canonical_bytes(
   self : DispatchClaimCommitCandidateV3,
 ) -> Bytes {
@@ -350,6 +352,7 @@ fn DispatchClaimCommitCandidateV3::canonical_bytes(
 }
 
 ///|
+#warnings("-unused_value")
 fn DispatchClaimCommitCandidateV3::digest(
   self : DispatchClaimCommitCandidateV3,
 ) -> @contracts.ContentDigest {
@@ -399,6 +402,7 @@ pub struct StaleGovernanceDispatchClaimReceiptV3 {
 
 ///|
 /// Freshness is diagnostic and intentionally carries no invocation token.
+#warnings("-unused_field")
 priv enum DispatchClaimCommitOutcomeV3 {
   DispatchClaimFreshlyCommittedV3(CommittedDispatchClaimReceiptV3)
   DispatchClaimAlreadyCommittedV3(CommittedDispatchClaimReceiptV3)
@@ -432,7 +436,10 @@ fn mint_committed_dispatch_claim_receipt_v3(
   result : @storage.CommitResult,
 ) -> CommittedDispatchClaimReceiptV3 raise {
   require_dispatch_claim_result_binding_v3(candidate, result)
-  let work_replay = store.replay(candidate.claim.workflow)
+  let work_replay = @storage.StoragePort::replay(
+    store,
+    candidate.claim.workflow,
+  )
   // The exact governance replay is part of the opaque joint projection that
   // prepared the candidate. The atomic guard checks this exact digest at the
   // publication linearization point. A filesystem mutation capability cannot
@@ -619,7 +626,10 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] commit_dispatch_claim
       DispatchClaimLostV3(
         dispatch_claim_race_loss_receipt_v3(
           candidate,
-          store.replay(candidate.claim.workflow),
+          @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+            store,
+            candidate.claim.workflow,
+          ),
         ),
       )
     error => raise error

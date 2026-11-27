@@ -23,6 +23,7 @@ priv struct OperatorReceiverReview {
 }
 
 ///|
+#warnings("-unused_field")
 priv struct OperatorReceiverReceiptInput {
   receipt_id : String
   handoff_token : String
@@ -66,7 +67,7 @@ fn receiver_strict_object(
 fn receiver_string(
   fields : Map[String, Json],
   key : String,
-  allow_empty? : Bool = false,
+  allow_empty~ : Bool = false,
 ) -> String raise {
   guard fields.get(key) is Some(String(value)) else {
     fail("receiver field must be text: \{key}")

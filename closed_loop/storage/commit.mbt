@@ -226,6 +226,7 @@ fn decode_commit_request(bytes : Bytes) -> CommitRequest raise StorageError {
 
 ///|
 /// Stable acknowledgement of one committed batch. It contains no opaque data.
+#derive(Eq, Debug)
 pub struct CommitResult {
   record_version : @contracts.Version
   schema_version : @contracts.Version
@@ -238,7 +239,7 @@ pub struct CommitResult {
   intent_count : Int64
   last_event_digest : @contracts.ContentDigest
   batch_digest : @contracts.ContentDigest
-} derive(Eq, Debug)
+}
 
 ///|
 fn result_signing_bytes(value : CommitResult) -> Bytes {

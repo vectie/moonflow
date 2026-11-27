@@ -16,7 +16,7 @@ fn CanonWriter::write_byte(self : CanonWriter, value : Byte) -> Unit {
 ///|
 fn CanonWriter::write_count(
   self : CanonWriter,
-  value : Int,
+  value : Int32,
 ) -> Unit raise ContractError {
   if value < 0 {
     raise CanonicalizationError("negative length")
@@ -30,7 +30,7 @@ fn CanonWriter::write_bytes(
   value : Bytes,
 ) -> Unit raise ContractError {
   self.write_count(value.length())
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|
@@ -63,7 +63,7 @@ fn CanonWriter::finish(self : CanonWriter) -> Bytes {
 ///|
 priv struct CanonReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -72,7 +72,7 @@ fn CanonReader::new(data : Bytes) -> CanonReader {
 }
 
 ///|
-fn CanonReader::remaining(self : CanonReader) -> Int {
+fn CanonReader::remaining(self : CanonReader) -> Int32 {
   self.data.length() - self.offset
 }
 
@@ -87,7 +87,7 @@ fn CanonReader::read_byte(self : CanonReader) -> Byte raise ContractError {
 }
 
 ///|
-fn CanonReader::read_count(self : CanonReader) -> Int raise ContractError {
+fn CanonReader::read_count(self : CanonReader) -> Int32 raise ContractError {
   if self.remaining() < 4 {
     raise DecodeError("truncated length prefix")
   }

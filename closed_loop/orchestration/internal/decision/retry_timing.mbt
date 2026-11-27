@@ -1,13 +1,14 @@
 ///|
 /// Closed internal result translated by the public facade into its stable
 /// `OrchestrationError` variants and field names.
+#derive(Eq, Debug)
 pub(all) enum RetryBackoffResult {
   NominalDelay(Int64)
   InvalidInput
   NumeratorOverflow
   DenominatorOverflow
   OrdinalOverflow
-} derive(Eq, Debug)
+}
 
 ///|
 /// Compute the exponential retry delay before deterministic jitter.

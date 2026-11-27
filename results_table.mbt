@@ -1,24 +1,26 @@
 ///|
 /// Detached event-head identity. Each run is observed separately.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultsRunV1 {
   run_id : String
   book_id : String
   declaration_revision : String
   source_digest : String
-  last_sequence : Int
+  last_sequence : Int32
   last_event_id : String
   recorded_at : String
   run_outcome : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Recorded current item state; retained artifacts may belong to earlier attempts.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultsRowV1 {
   run_id : String
   book_id : String
   declaration_revision : String
   source_digest : String
-  last_sequence : Int
+  last_sequence : Int32
   last_event_id : String
   recorded_at : String
   run_outcome : String
@@ -30,7 +32,7 @@ pub(all) struct ResultsRowV1 {
   depends_on : Array[String]
   status : String
   attempt_status : String
-  attempt_count : Int
+  attempt_count : Int32
   attempt_id : String
   input_digest : String
   result_id : String
@@ -41,14 +43,15 @@ pub(all) struct ResultsRowV1 {
   reviewer_id : String
   blocker : String
   error_kind : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResultsTableV1 {
   contract_id : String
   runs : Array[ResultsRunV1]
   rows : Array[ResultsRowV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Preserve caller run and item ordering, including accepted and unfinished work.
@@ -141,8 +144,8 @@ pub fn results_table_csv_v1(table : ResultsTableV1) -> String {
       row.declaration_id,
       row.product_id,
       row.operation,
-      row.input_artifacts.to_json().stringify(),
-      row.depends_on.to_json().stringify(),
+      ToJson::to_json(row.input_artifacts).stringify(),
+      ToJson::to_json(row.depends_on).stringify(),
       row.status,
       row.attempt_status,
       row.attempt_count.to_string(),
@@ -150,7 +153,7 @@ pub fn results_table_csv_v1(table : ResultsTableV1) -> String {
       row.input_digest,
       row.result_id,
       row.output_digest,
-      row.retained_artifacts.to_json().stringify(),
+      ToJson::to_json(row.retained_artifacts).stringify(),
       row.review_id,
       row.review_artifact,
       row.reviewer_id,

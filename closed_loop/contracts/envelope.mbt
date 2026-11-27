@@ -226,7 +226,7 @@ pub fn WireEnvelope::new(
   causation_ref? : String,
   idempotency_ref? : String,
   previous_digest? : ContentDigest,
-  extensions? : Array[OpaqueExtension] = [],
+  extensions~ : Array[OpaqueExtension] = [],
 ) -> WireEnvelope raise ContractError {
   build_envelope(
     canonical_envelope_version,
@@ -512,10 +512,11 @@ pub impl Eq for WireEnvelope with fn equal(left, right) {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReplayDecision {
   ExactDuplicate
   NewIdentity
-} derive(Eq, Debug)
+}
 
 ///|
 /// Pure replay classification. Same envelope identity with different canonical

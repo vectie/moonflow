@@ -1,12 +1,12 @@
 ///|
 #borrow(status)
-extern "c" fn native_temporary_root(status : Ref[Int]) -> Bytes = "moonflow_storage_native_temporary_root"
+extern "c" fn native_temporary_root(status : Ref[Int32]) -> Bytes = "moonflow_storage_native_temporary_root"
 
 ///|
 extern "c" fn native_unique_suffix() -> Bytes = "moonflow_storage_native_unique_suffix"
 
 ///|
-fn set_native_fault_point(value : Int) -> Unit {
+fn set_native_fault_point(value : Int32) -> Unit {
   native_fault_point.val = value
 }
 
@@ -28,7 +28,7 @@ fn native_fixture_relative() -> String {
 ///|
 fn native_fixture_store() -> FileSystemStore {
   FileSystemStore::open(native_fixture_root(), native_fixture_relative()) catch {
-    error => abort("native fixture store unavailable: \{to_repr(error)}")
+    error => abort("native fixture store unavailable: \{Repr(error)}")
   }
 }
 
@@ -69,11 +69,11 @@ fn store_raw(store : FileSystemStore, name : String, bytes : Bytes) -> Unit {
 
 ///|
 #borrow(path)
-extern "c" fn native_fixture_unlink(path : Bytes) -> Int = "unlink"
+extern "c" fn native_fixture_unlink(path : Bytes) -> Int32 = "unlink"
 
 ///|
 #borrow(target, path)
-extern "c" fn native_fixture_symlink(target : Bytes, path : Bytes) -> Int = "symlink"
+extern "c" fn native_fixture_symlink(target : Bytes, path : Bytes) -> Int32 = "symlink"
 
 ///|
 test "FLOW-4A filesystem restart preserves one atomic batch" {
@@ -774,7 +774,7 @@ test "FLOW-4A guarded filesystem publication faults recover atomically" {
     try capability.guarded_commit(request) catch {
       IoFailure(operation="fault_injection", status~) =>
         assert_eq(status, point)
-      error => fail("unexpected guarded fault error: \{to_repr(error)}")
+      error => fail("unexpected guarded fault error: \{Repr(error)}")
     } noraise {
       _ => fail("expected guarded publication fault")
     }
@@ -827,9 +827,9 @@ test "FLOW-4A filesystem registry blocks raw bypass and survives restart" {
     GuardedCommitRequired(
       workflow_id="native-registry-work",
       key="native-registry-work-command",
-      binding_digest~
+      binding_digest~,
     ) => assert_eq(binding_digest, activation.registry_digest().text())
-    error => fail("unexpected filesystem raw rejection: \{to_repr(error)}")
+    error => fail("unexpected filesystem raw rejection: \{Repr(error)}")
   } noraise {
     _ => fail("registered filesystem root accepted raw mutation")
   }
@@ -904,7 +904,7 @@ test "FLOW-4A filesystem registry rejects shadow root and stale real guard" {
   let substituted = try! FileSystemGuardedStore::new(work, [shadow])
   try substituted.guarded_commit(guarded) catch {
     GuardedBindingConflict(field="guard_set", ..) => ()
-    error => fail("unexpected shadow-root rejection: \{to_repr(error)}")
+    error => fail("unexpected shadow-root rejection: \{Repr(error)}")
   } noraise {
     _ => fail("shadow governance root satisfied authoritative registry")
   }
@@ -912,7 +912,7 @@ test "FLOW-4A filesystem registry rejects shadow root and stale real guard" {
     work.activate_guarded_workflow(work_ref, [shadow], [governance_ref])
   catch {
     GuardedBindingConflict(field="binding_configuration", ..) => ()
-    error => fail("unexpected filesystem rebind rejection: \{to_repr(error)}")
+    error => fail("unexpected filesystem rebind rejection: \{Repr(error)}")
   } noraise {
     _ => fail("active filesystem binding was silently rebound")
   }
@@ -1024,14 +1024,13 @@ test "FLOW-4A filesystem registry missing and corrupt markers fail closed" {
   assert_eq(native_fixture_unlink(@utf8.encode(marker_path)), 0)
   try ignore(work.commit(mutation)) catch {
     GuardedRegistryMissing(name~) => assert_eq(name, marker)
-    error => fail("unexpected missing-marker raw error: \{to_repr(error)}")
+    error => fail("unexpected missing-marker raw error: \{Repr(error)}")
   } noraise {
     _ => fail("missing registry marker reopened raw mutation")
   }
   try RegistryBoundFileSystemStore::new(work, activation) catch {
     GuardedRegistryMissing(name~) => assert_eq(name, marker)
-    error =>
-      fail("unexpected missing-marker capability error: \{to_repr(error)}")
+    error => fail("unexpected missing-marker capability error: \{Repr(error)}")
   } noraise {
     _ => fail("missing registry marker constructed official capability")
   }
@@ -1043,14 +1042,13 @@ test "FLOW-4A filesystem registry missing and corrupt markers fail closed" {
   store_raw(work, marker, b"truncated")
   try ignore(work.commit(mutation)) catch {
     GuardedRegistryCorrupt(name~) => assert_eq(name, marker)
-    error => fail("unexpected corrupt-marker raw error: \{to_repr(error)}")
+    error => fail("unexpected corrupt-marker raw error: \{Repr(error)}")
   } noraise {
     _ => fail("corrupt registry marker reopened raw mutation")
   }
   try RegistryBoundFileSystemStore::new(work, activation) catch {
     GuardedRegistryCorrupt(name~) => assert_eq(name, marker)
-    error =>
-      fail("unexpected corrupt-marker capability error: \{to_repr(error)}")
+    error => fail("unexpected corrupt-marker capability error: \{Repr(error)}")
   } noraise {
     _ => fail("corrupt registry marker constructed official capability")
   }
@@ -1084,8 +1082,7 @@ test "FLOW-4A filesystem registry migrates existing root and rejects relocated c
   assert_eq(activation.activation_revision(), 1L)
   try ignore(work.commit(first_request)) catch {
     GuardedCommitRequired(key="native-registry-migration-command-1", ..) => ()
-    error =>
-      fail("unexpected migrated filesystem retry error: \{to_repr(error)}")
+    error => fail("unexpected migrated filesystem retry error: \{Repr(error)}")
   } noraise {
     _ => fail("migrated filesystem accepted exact raw retry")
   }
@@ -1112,13 +1109,13 @@ test "FLOW-4A filesystem registry migrates existing root and rejects relocated c
   let copied = try! FileSystemStore::open(root, copied_root)
   try ignore(copied.commit(second_request)) catch {
     GuardedBindingConflict(field="filesystem_root_identity", ..) => ()
-    error => fail("unexpected relocated raw error: \{to_repr(error)}")
+    error => fail("unexpected relocated raw error: \{Repr(error)}")
   } noraise {
     _ => fail("relocated authoritative root silently accepted raw mutation")
   }
   try RegistryBoundFileSystemStore::new(copied, activation) catch {
     GuardedBindingConflict(field="activation_receipt_store", ..) => ()
-    error => fail("unexpected relocated receipt error: \{to_repr(error)}")
+    error => fail("unexpected relocated receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("relocated authoritative root accepted old activation receipt")
   }

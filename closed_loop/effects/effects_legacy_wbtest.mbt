@@ -34,7 +34,7 @@ fn test_envelope(
   kind : String,
   subject : @contracts.RecordRef,
   payload : Bytes,
-  evidence? : Array[@contracts.EvidenceRef] = [],
+  evidence~ : Array[@contracts.EvidenceRef] = [],
 ) -> @contracts.WireEnvelope {
   try! @contracts.WireEnvelope::new(
     "neutral.fixture",
@@ -205,8 +205,8 @@ struct AcceptedFixture {
 ///|
 fn accepted_fixture(
   suffix : String,
-  outcome? : @governance.ReviewOutcome = Approved,
-  expires_at? : Int64 = 100L,
+  outcome~ : @governance.ReviewOutcome = Approved,
+  expires_at~ : Int64 = 100L,
 ) -> AcceptedFixture raise {
   let policy = @governance.GovernancePolicy::new(
     "policy-\{suffix}",
@@ -911,7 +911,7 @@ test "FLOW-6A unknown blocks retry until exact reconciliation" {
     )
   catch {
     EffectsError::RetryEligibilityViolation(
-      field="retry_attempt_receipt_missing"
+      field="retry_attempt_receipt_missing",
     ) => ()
     _ => fail("expected exact missing retry receipt rejection")
   } noraise {

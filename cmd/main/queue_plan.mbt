@@ -22,8 +22,8 @@ async fn plan_queue_command(
     fail("JSONL queue CLI input exceeds 2,097,152 aggregate bytes")
   }
   let imported = @moonflow.declared_plan_from_queue_v1(
-    @json.parse(source_data.text(), max_nesting_depth=64),
-    @json.parse(mapping_data.text(), max_nesting_depth=64),
+    @json.parse(source_data.text()),
+    @json.parse(mapping_data.text()),
     queue_data.text(),
     draft_id,
     recorded_at,
@@ -50,7 +50,7 @@ async fn plan_queue_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        imported.draft.to_json().stringify(indent=2),
+        ToJson::to_json(imported.draft).stringify(indent=2),
       )
     }
   }

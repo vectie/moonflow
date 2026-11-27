@@ -77,14 +77,20 @@ test "results CSV preserves quoted Unicode multiline cells and JSON arrays" {
   )
   assert_true(csv.contains("\"[]\""))
   assert_eq(table.rows[0].input_artifacts, run.items[0].input_artifacts)
-  assert_true(table.to_json().stringify().contains("moonflow.results-table.v1"))
+  assert_true(
+    ToJson::to_json(table).stringify().contains("moonflow.results-table.v1"),
+  )
 }
 
 ///|
 test "results rejects duplicate and empty selections but keeps zero-item run identity" {
   let run = @moonflow.empty_projection("empty")
-  assert_true((try? @moonflow.results_table_v1([])) is Err(_))
-  assert_true((try? @moonflow.results_table_v1([run, run])) is Err(_))
+  assert_true(
+    (Ok(@moonflow.results_table_v1([])) catch { e => Err(e) }) is Err(_),
+  )
+  assert_true(
+    (Ok(@moonflow.results_table_v1([run, run])) catch { e => Err(e) }) is Err(_),
+  )
   let table = @moonflow.results_table_v1([run])
   assert_eq(table.runs.length(), 1)
   assert_eq(table.rows.length(), 0)

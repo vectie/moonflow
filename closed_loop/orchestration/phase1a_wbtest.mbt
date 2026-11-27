@@ -16,7 +16,7 @@ fn phase1a_wb_ref(
 fn phase1a_replace_occurrence(
   source : Bytes,
   needle : Bytes,
-  occurrence : Int,
+  occurrence : Int32,
   replacement : Byte,
 ) -> Bytes {
   let changed = source.to_array()
@@ -47,6 +47,7 @@ fn phase1a_replace_occurrence(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct Phase1aWbInitial {
   authorization : InitialWorkAuthorizationV2
   registration : ScheduleRegisteredV2
@@ -98,7 +99,7 @@ fn phase1a_wb_policy() -> @governance.GovernancePolicy {
 
 ///|
 fn phase1a_wb_admission(
-  proof_suffix? : String = "",
+  proof_suffix~ : String = "",
 ) -> AdmissionV2 raise OrchestrationError {
   let producer_ref = phase1a_wb_ref(
     "producer", "proof-v2-producer", b"proof-v2-producer",
@@ -442,8 +443,8 @@ fn phase1a_wb_replay(
   e3_causation? : @contracts.RecordRef,
   e3_key? : String,
   command_key? : String,
-  swapped? : Bool = false,
-  extra? : Bool = false,
+  swapped~ : Bool = false,
+  extra~ : Bool = false,
 ) -> @storage.ReplayResult raise {
   let authorization = fixture.authorization
   let registration = registration.unwrap_or(fixture.registration)

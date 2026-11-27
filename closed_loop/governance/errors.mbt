@@ -1,5 +1,6 @@
 ///|
 /// Typed fail-closed validation errors for the governance state machine.
+#derive(Eq, Debug)
 pub(all) suberror GovernanceError {
   InvalidState(field~ : String)
   IdentityMismatch(field~ : String)
@@ -15,7 +16,7 @@ pub(all) suberror GovernanceError {
   InvalidEventKind(String)
   CausationMismatch(field~ : String)
   MalformedPayload(field~ : String)
-} derive(Eq, Debug)
+}
 
 ///|
 fn require_text(value : String, field : String) -> Unit raise GovernanceError {

@@ -34,7 +34,7 @@ fn OrchestrationWriter::byte(self : OrchestrationWriter, value : Byte) -> Unit {
 ///|
 fn OrchestrationWriter::count(
   self : OrchestrationWriter,
-  value : Int,
+  value : Int32,
 ) -> Unit raise OrchestrationError {
   if value < 0 {
     raise MalformedInput(field="negative_length")
@@ -56,7 +56,7 @@ fn OrchestrationWriter::bytes(
   value : Bytes,
 ) -> Unit raise OrchestrationError {
   self.count(value.length())
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|
@@ -103,20 +103,16 @@ fn OrchestrationWriter::finish(self : OrchestrationWriter) -> Bytes {
 ///|
 priv struct OrchestrationReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
-fn OrchestrationReader::new(
-  data : Bytes,
-) -> OrchestrationReader raise OrchestrationError {
+fn OrchestrationReader::new(data : Bytes) -> OrchestrationReader {
   { data, offset: 0, }
 }
 
 ///|
-fn OrchestrationReader::remaining(
-  self : OrchestrationReader,
-) -> Int raise OrchestrationError {
+fn OrchestrationReader::remaining(self : OrchestrationReader) -> Int32 {
   self.data.length() - self.offset
 }
 
@@ -135,7 +131,7 @@ fn OrchestrationReader::read_byte(
 ///|
 fn OrchestrationReader::read_count(
   self : OrchestrationReader,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   if self.remaining() < 4 {
     raise MalformedInput(field="unexpected_end")
   }
@@ -263,7 +259,7 @@ fn OrchestrationReader::read_evidence(
   if count > 10000 {
     raise MalformedInput(field="evidence_count")
   }
-  let evidence : Array[@contracts.EvidenceRef] = Array::new(capacity=count)
+  let evidence : Array[@contracts.EvidenceRef] = Array(capacity=count)
   for index = 0; index < count; index = index + 1 {
     let record = self.read_ref()
     let provenance = self.read_ref()

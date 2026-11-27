@@ -1,4 +1,5 @@
 ///|
+#warnings("-unused_field")
 priv struct DecodedObservationRecord {
   observation_ref : @contracts.RecordRef
   intent_ref : @contracts.RecordRef
@@ -85,6 +86,7 @@ fn decode_outcome_strict(value : String) -> ExternalOutcome raise EffectsError {
 }
 
 ///|
+#warnings("-unused_field")
 priv struct DecodedReceiptRecord {
   receipt_ref : @contracts.RecordRef
   intent_ref : @contracts.RecordRef
@@ -189,6 +191,7 @@ fn decode_receipt_record_strict(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct DecodedReconciliationRequestRecord {
   request_ref : @contracts.RecordRef
   intent_ref : @contracts.RecordRef

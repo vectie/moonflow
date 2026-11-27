@@ -1,6 +1,6 @@
 ///|
 #borrow(status)
-extern "c" fn effects_native_temporary_root(status : Ref[Int]) -> Bytes = "moonflow_storage_native_temporary_root"
+extern "c" fn effects_native_temporary_root(status : Ref[Int32]) -> Bytes = "moonflow_storage_native_temporary_root"
 
 ///|
 extern "c" fn effects_native_unique_suffix() -> Bytes = "moonflow_storage_native_unique_suffix"

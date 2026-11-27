@@ -39,7 +39,9 @@ test "table expands diamond branches with stable IDs local joins and editable ou
       source, template, csv, "study", "2026-07-31T00:00:00Z",
     ),
   )
-  let reopened = @moonflow.decode_declared_plan_draft_v1(first.draft.to_json())
+  let reopened = @moonflow.decode_declared_plan_draft_v1(
+    ToJson::to_json(first.draft),
+  )
   assert_eq(reopened, first.draft)
   let catalog = @moonflow.compile_capability_catalog_v1(
     conformance_source_bundle(),
@@ -80,11 +82,15 @@ test "table expands diamond branches with stable IDs local joins and editable ou
   ])
   assert_eq(source.stringify(), before)
   assert_true(
-    (try? @moonflow.prepare_declared_plan_v1(
-      first.draft,
-      catalog,
-      "2026-08-02T00:00:00Z",
-    ))
+    (Ok(
+      @moonflow.prepare_declared_plan_v1(
+        first.draft,
+        catalog,
+        "2026-08-02T00:00:00Z",
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
 }
@@ -159,25 +165,33 @@ test "table rejects ambiguous rows unsafe substituted paths and graph size overf
       "key,key\na,b\n", "key,bad-label\na,b\n", "label\na\n",
     ] {
     assert_true(
-      (try? @moonflow.declared_plan_from_table_v1(
-        plan_diamond_graph(),
-        table_plan_template(),
-        csv,
-        "invalid",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_table_v1(
+          plan_diamond_graph(),
+          table_plan_template(),
+          csv,
+          "invalid",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
   let csv = "key,label\n" + Array::makei(65, i => "r\{i},Label\n").join("")
   assert_true(
-    (try? @moonflow.declared_plan_from_table_v1(
-      plan_diamond_graph(),
-      table_plan_template(),
-      csv,
-      "oversize",
-      "2026-07-31T00:00:00Z",
-    ))
+    (Ok(
+      @moonflow.declared_plan_from_table_v1(
+        plan_diamond_graph(),
+        table_plan_template(),
+        csv,
+        "oversize",
+        "2026-07-31T00:00:00Z",
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   for
@@ -192,13 +206,17 @@ test "table rejects ambiguous rows unsafe substituted paths and graph size overf
     }
     fields["input_artifacts"] = [artifact]
     assert_true(
-      (try? @moonflow.declared_plan_from_table_v1(
-        plan_diamond_graph(),
-        template,
-        "key,label\na,Label\n",
-        "bad",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_table_v1(
+          plan_diamond_graph(),
+          template,
+          "key,label\na,Label\n",
+          "bad",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -220,13 +238,17 @@ test "table requires one complete original step binding and refuses colliding so
       fields["template_work_item_id"] = "unknown"
     }
     assert_true(
-      (try? @moonflow.declared_plan_from_table_v1(
-        plan_diamond_graph(),
-        template,
-        "key,label\na,Label\n",
-        "bad",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_table_v1(
+          plan_diamond_graph(),
+          template,
+          "key,label\na,Label\n",
+          "bad",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -242,9 +264,13 @@ test "table requires one complete original step binding and refuses colliding so
   }
   binding["template_work_item_id"] = "a--root"
   assert_true(
-    (try? @moonflow.declared_plan_from_table_v1(
-      source, template, "key,label\na,Label\n", "collision", "2026-07-31T00:00:00Z",
-    ))
+    (Ok(
+      @moonflow.declared_plan_from_table_v1(
+        source, template, "key,label\na,Label\n", "collision", "2026-07-31T00:00:00Z",
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
 }
@@ -280,13 +306,17 @@ test "table row reorder keeps keyed branch identity and accepts the exact item l
   fields["input_artifacts"] = ["{{file}}"]
   for path in ["../secret.json", "/absolute.json", "requests/../secret.json"] {
     assert_true(
-      (try? @moonflow.declared_plan_from_table_v1(
-        source,
-        template,
-        "key,label,file\na,Label," + path + "\n",
-        "path",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_table_v1(
+          source,
+          template,
+          "key,label,file\na,Label," + path + "\n",
+          "path",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }

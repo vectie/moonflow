@@ -73,7 +73,7 @@ fn flow7_lifecycle_operation_admission(
   sequence : Int64,
   revision : Int64,
   clock : Int64,
-  mutation? : Flow7LifecycleAdmissionMutation = LifecycleAdmissionExact,
+  mutation~ : Flow7LifecycleAdmissionMutation = LifecycleAdmissionExact,
 ) -> AdmissionV2 raise OrchestrationError {
   let producer_ref = flow7_v2_ref(
     "producer",
@@ -669,7 +669,7 @@ test "FLOW-7 V2 lifecycle rejects foreign registration proof reuse stale head ba
     )
   catch {
     ReplayBindingViolation(
-      field="lease_lifecycle_operation_v2_authoritative_head"
+      field="lease_lifecycle_operation_v2_authoritative_head",
     ) => ()
     _ => fail("expected stale authoritative head rejection")
   } noraise {
@@ -1153,7 +1153,7 @@ test "FLOW-7 V2 reclaim is terminal-only monotonic and CAS single-winner" {
 ///|
 fn flow7_lifecycle_append_byte(bytes : Bytes, value : Byte) -> Bytes {
   let buffer = @buffer.Buffer()
-  buffer.write_bytes(bytes)
+  buffer.write_bytesview(bytes)
   buffer.write_byte(value)
   buffer.to_bytes()
 }
@@ -1161,7 +1161,7 @@ fn flow7_lifecycle_append_byte(bytes : Bytes, value : Byte) -> Bytes {
 ///|
 fn flow7_lifecycle_replace_last(bytes : Bytes, value : Byte) -> Bytes {
   let buffer = @buffer.Buffer()
-  buffer.write_bytes(bytes[0:bytes.length() - 1])
+  buffer.write_bytesview(bytes[0:bytes.length() - 1])
   buffer.write_byte(value)
   buffer.to_bytes()
 }
@@ -1169,7 +1169,7 @@ fn flow7_lifecycle_replace_last(bytes : Bytes, value : Byte) -> Bytes {
 ///|
 fn flow7_lifecycle_reject_raw_transport_evidence(
   prefix : String,
-  mode : Int,
+  mode : Int32,
 ) -> Unit raise {
   let fixture = flow7_lifecycle_fixture(prefix)
   let (store, projection, receipt) = flow7_lifecycle_claimed(fixture, prefix)

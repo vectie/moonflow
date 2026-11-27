@@ -1,13 +1,14 @@
 ///|
 /// A complete worksheet edit, ready for the ordinary plan inspection and
 /// preparation path. Changed IDs and edits follow the original graph order.
+#derive(Debug, Eq, ToJson)
 pub(all) struct PlanWorksheetImportV1 {
   contract_id : String
   csv_digest : String
-  row_count : Int
+  row_count : Int32
   changed_item_ids : Array[String]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn plan_worksheet_headers() -> Array[String] {
@@ -42,9 +43,9 @@ pub fn declared_plan_worksheet_csv_v1(source_graph : Json) -> String raise {
         item.work_item_id,
         item.product_id,
         item.operation,
-        item.input_artifacts.to_json().stringify(),
-        item.depends_on.to_json().stringify(),
-        item.acceptance_criteria.to_json().stringify(),
+        ToJson::to_json(item.input_artifacts).stringify(),
+        ToJson::to_json(item.depends_on).stringify(),
+        ToJson::to_json(item.acceptance_criteria).stringify(),
         item.timeout_ms.to_string(),
       ]
       .map(results_csv_cell)
@@ -94,7 +95,7 @@ pub fn declared_plan_from_worksheet_v1(
     event.kind == ItemRegistered
   })
   let records = plan_csv_records(csv, preserve_quoted_cr=true)
-  let headers = records[0].map(value => value.trim().to_string())
+  let headers = records[0].map(value => value.trim().to_owned())
   plan_unique_strings(headers, "worksheet header", nonempty=true)
   let expected_headers = plan_worksheet_headers()
   guard headers.length() == expected_headers.length() &&
@@ -103,13 +104,13 @@ pub fn declared_plan_from_worksheet_v1(
       "worksheet requires exactly these columns: " + expected_headers.join(","),
     )
   }
-  let edits : Map[String, PlanItemEditV1] = {}
+  let edits : Map[String, PlanItemEditV1] = Map([])
   for index in 1..<records.length() {
     let row = records[index]
     guard row.length() == headers.length() else {
       fail("worksheet record \{index + 1} has the wrong number of cells")
     }
-    let cells : Map[String, String] = {}
+    let cells : Map[String, String] = Map([])
     for column, header in headers {
       cells[header] = row[column]
     }
@@ -127,7 +128,7 @@ pub fn declared_plan_from_worksheet_v1(
       cells["operation"] == item.operation else {
       fail("worksheet product_id and operation are read-only for \{id}")
     }
-    let timeout = cells["timeout_ms"].trim().to_string()
+    let timeout = cells["timeout_ms"].trim().to_owned()
     guard !timeout.is_empty() &&
       timeout.to_array().all(c => c >= '0' && c <= '9') else {
       fail("worksheet timeout_ms for \{id} must be a whole number")
@@ -158,7 +159,7 @@ pub fn declared_plan_from_worksheet_v1(
       "contract_id": "moonflow.declared-plan-form-input.v1",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": ordered.to_json(),
+      "edits": ToJson::to_json(ordered),
     },
     draft_id,
     recorded_at,

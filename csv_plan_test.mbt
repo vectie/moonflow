@@ -25,7 +25,9 @@ test "CSV batch expands exact operation inputs and dependencies into an editable
   )
   assert_eq(imported.row_count, 3)
   assert_eq(imported.csv_digest.length(), 71)
-  let draft = @moonflow.decode_declared_plan_draft_v1(imported.draft.to_json())
+  let draft = @moonflow.decode_declared_plan_draft_v1(
+    ToJson::to_json(imported.draft),
+  )
   assert_eq(draft, imported.draft)
   assert_eq(draft.edits[1].timeout_ms, 60000)
   assert_eq(draft.edits[1].acceptance_criteria, [
@@ -137,13 +139,17 @@ test "CSV malformed table and invalid complete batches are rejected before a dra
       "work_item_id,input_artifacts\na,../escape.json\n",
     ] {
     assert_true(
-      (try? @moonflow.declared_plan_from_csv_v1(
-        plan_diamond_graph(),
-        "left",
-        csv,
-        "invalid",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_csv_v1(
+          plan_diamond_graph(),
+          "left",
+          csv,
+          "invalid",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }

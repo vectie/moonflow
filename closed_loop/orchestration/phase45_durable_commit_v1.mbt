@@ -343,9 +343,16 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_final_learnin
   require_final_learning_selected_profile_v1(
     store, expected_profile_id, binding,
   )
-  let stream_replay = store.replay(binding.stream_workflow)
-  let source_replay = store.replay_registered_guard(binding.source_workflow)
-  let governance_replay = store.replay_registered_guard(
+  let stream_replay = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+    store,
+    binding.stream_workflow,
+  )
+  let source_replay = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+    store,
+    binding.source_workflow,
+  )
+  let governance_replay = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+    store,
     binding.governance_workflow,
   )
   let current = fold_final_learning_stream_v1(
@@ -373,11 +380,16 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_final_learnin
   try {
     match store.classified_guarded_commit(prepared.guarded_request) {
       @storage.FreshlyApplied(_) => {
-        let replayed_stream = store.replay(binding.stream_workflow)
-        let replayed_source = store.replay_registered_guard(
+        let replayed_stream = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+          store,
+          binding.stream_workflow,
+        )
+        let replayed_source = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+          store,
           binding.source_workflow,
         )
-        let replayed_governance = store.replay_registered_guard(
+        let replayed_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+          store,
           binding.governance_workflow,
         )
         let replayed = fold_final_learning_stream_v1(
@@ -397,9 +409,18 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_final_learnin
       @storage.AlreadyCommitted(_) => {
         let replayed = fold_final_learning_stream_v1(
           binding,
-          store.replay(binding.stream_workflow),
-          store.replay_registered_guard(binding.source_workflow),
-          store.replay_registered_guard(binding.governance_workflow),
+          @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+            store,
+            binding.stream_workflow,
+          ),
+          @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+            store,
+            binding.source_workflow,
+          ),
+          @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+            store,
+            binding.governance_workflow,
+          ),
         )
         guard final_learning_entry_by_primary_v1(
             replayed.entries,
@@ -864,7 +885,10 @@ pub fn[S : @storage.RegistryBoundGuardedStoragePort] replay_current_final_learni
 ) -> CurrentFinalLearningProjectionV1 raise {
   fold_final_learning_stream_v1(
     binding,
-    store.replay(binding.stream_workflow),
+    @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+      store,
+      binding.stream_workflow,
+    ),
     store.replay_registered_guard(binding.source_workflow),
     store.replay_registered_guard(binding.governance_workflow),
   )

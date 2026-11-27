@@ -1,15 +1,16 @@
 ///|
 /// A complete declared workflow repeated per explicit record, with one real
 /// JSON request for every step. Dependencies are cloned within each record.
+#derive(Debug, Eq, ToJson)
 pub(all) struct WorkflowPayloadPlanImportV1 {
   contract_id : String
   records_digest : String
   workflow_digest : String
   record_ids : Array[String]
-  items_per_record : Int
+  items_per_record : Int32
   artifacts : Array[PayloadPlanArtifactV1]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Materialize typed per-step request templates without inventing operations
@@ -30,7 +31,7 @@ pub fn declared_plan_from_workflow_payloads_v1(
   guard workflow_text.length() <= 1048576 else {
     fail("workflow request specification exceeds 1,048,576 characters")
   }
-  let workflow = @json.parse(workflow_text, max_nesting_depth=64)
+  let workflow = @json.parse(workflow_text)
   let fields = wire_object(workflow, "workflow payload specification")
   let known = ["contract_id", "records_pointer", "record_id_pointer", "steps"]
   for key, _ in fields {
@@ -114,9 +115,9 @@ pub fn declared_plan_from_workflow_payloads_v1(
     for index, record in records {
       contexts.push({
         "record": record,
-        "record_id": record_ids[index].to_json(),
-        "step_id": step_id.to_json(),
-        "work_item_id": (record_ids[index] + "." + step_id).to_json(),
+        "record_id": ToJson::to_json(record_ids[index]),
+        "step_id": ToJson::to_json(step_id),
+        "work_item_id": ToJson::to_json(record_ids[index] + "." + step_id),
       })
     }
     guard step.get("bindings") is Some(bindings) else {
@@ -125,7 +126,7 @@ pub fn declared_plan_from_workflow_payloads_v1(
     let mapping : Map[String, Json] = {
       "contract_id": "moonflow.payload-plan-mapping.v1",
       "records_pointer": "",
-      "template_work_item_id": step_id.to_json(),
+      "template_work_item_id": ToJson::to_json(step_id),
       "work_item_id_pointer": "/work_item_id",
       "bindings": bindings,
     }
@@ -142,7 +143,7 @@ pub fn declared_plan_from_workflow_payloads_v1(
       source_graph,
       Json::object(mapping),
       template,
-      contexts.to_json().stringify(),
+      ToJson::to_json(contexts).stringify(),
       draft_id,
       recorded_at,
     ) catch {
@@ -181,8 +182,8 @@ pub fn declared_plan_from_workflow_payloads_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": added_templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(added_templates),
     },
     draft_id,
     recorded_at,

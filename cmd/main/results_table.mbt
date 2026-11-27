@@ -27,7 +27,7 @@ async fn show_results_table(
     if format == "--csv" {
       @moonflow.results_table_csv_v1(table)
     } else {
-      table.to_json().stringify(indent=2)
+      ToJson::to_json(table).stringify(indent=2)
     },
   )
 }

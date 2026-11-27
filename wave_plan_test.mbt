@@ -11,7 +11,7 @@ test "waves serialize diamond branches and prepare a conformant immutable plan" 
   assert_eq(selected.added_edges[0].consumer_id, "right")
   assert_eq(selected.draft.edits[2].depends_on, ["root", "left"])
   let reopened = @moonflow.decode_declared_plan_draft_v1(
-    selected.draft.to_json(),
+    ToJson::to_json(selected.draft),
   )
   let catalog = @moonflow.compile_capability_catalog_v1(
     conformance_source_bundle(),
@@ -48,7 +48,7 @@ test "waves keep already bounded graph unchanged and handle unsorted source" {
   guard source is Object(fields) && fields["items"] is Array(items) else {
     fail("fixture")
   }
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let reversed = @moonflow.declared_plan_from_waves_v1(
     source, 1, "reverse", "2026-07-31T00:00:00Z",
   )
@@ -58,9 +58,13 @@ test "waves keep already bounded graph unchanged and handle unsorted source" {
   ])
   for width in [0, -1, 257] {
     assert_true(
-      (try? @moonflow.declared_plan_from_waves_v1(
-        source, width, "bad", "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_waves_v1(
+          source, width, "bad", "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -85,7 +89,7 @@ test "waves bound every reachable ready frontier across all four item DAGs" {
         bit *= 2
       }
       guard items[i] is Object(item) else { fail("fixture") }
-      item["depends_on"] = deps.to_json()
+      item["depends_on"] = ToJson::to_json(deps)
     }
     for width in 1..<5 {
       let plan = @moonflow.declared_plan_from_waves_v1(
@@ -126,12 +130,16 @@ test "waves refuse cycles and unknown dependencies without editing source" {
       items[0] is Object(root) else {
       fail("fixture")
     }
-    root["depends_on"] = deps.to_json()
+    root["depends_on"] = ToJson::to_json(deps)
     let before = source.stringify()
     assert_true(
-      (try? @moonflow.declared_plan_from_waves_v1(
-        source, 2, "bad", "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_waves_v1(
+          source, 2, "bad", "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
     assert_eq(source.stringify(), before)

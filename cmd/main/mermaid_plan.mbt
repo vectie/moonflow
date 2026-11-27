@@ -91,7 +91,7 @@ async fn plan_mermaid_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        imported.draft.to_json().stringify(indent=2),
+        ToJson::to_json(imported.draft).stringify(indent=2),
       )
     }
   }
@@ -105,11 +105,11 @@ async fn plan_mermaid_command(
         "diagram_digest": imported.diagram_digest,
         "bindings_digest": imported.bindings_digest,
         "direction": imported.direction,
-        "nodes": imported.nodes.to_json(),
-        "edges": imported.edges.to_json(),
+        "nodes": ToJson::to_json(imported.nodes),
+        "edges": ToJson::to_json(imported.edges),
         "saved": save,
         "source_receipt_ref": if save {
-          provenance_ref.to_json()
+          ToJson::to_json(provenance_ref)
         } else {
           Json::null()
         },

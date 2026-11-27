@@ -18,25 +18,30 @@ fn slice_a_wrong_digest() -> @contracts.ContentDigest {
 }
 
 ///|
-fn slice_a_head() -> ReplayPosition {
+fn slice_a_head() -> @effects_authorization.ReplayPosition {
   let event = slice_a_ref("event", "event-fixture", b"event-fixture")
-  ReplayPosition::new(event, 7L, 3L, event.digest()).unwrap()
+  @effects_authorization.ReplayPosition::new(event, 7L, 3L, event.digest()).unwrap()
 }
 
 ///|
-fn slice_a_producer() -> ProducerDescriptor {
+fn slice_a_producer() -> @effects_authorization.ProducerDescriptor {
   let record = slice_a_ref("producer", "producer-fixture", b"producer-fixture")
-  ProducerDescriptor::new("fixture.producer", "1.0.0", record, record.digest()).unwrap()
+  @effects_authorization.ProducerDescriptor::new(
+    "fixture.producer",
+    "1.0.0",
+    record,
+    record.digest(),
+  ).unwrap()
 }
 
 ///|
-fn slice_a_governance() -> AuthorizationGovernanceBinding {
+fn slice_a_governance() -> @effects_authorization.AuthorizationGovernanceBinding {
   let decision = slice_a_ref(
     "decision", "decision-fixture", b"decision-fixture",
   )
   let policy = slice_a_ref("policy", "policy-fixture", b"policy-fixture")
   let subject = slice_a_ref("subject", "subject-fixture", b"subject-fixture")
-  AuthorizationGovernanceBinding::new(
+  @effects_authorization.AuthorizationGovernanceBinding::new(
     decision,
     decision.digest(),
     policy,
@@ -49,10 +54,10 @@ fn slice_a_governance() -> AuthorizationGovernanceBinding {
 
 ///|
 fn slice_a_planned(
-  subject? : @contracts.RecordRef = slice_a_ref(
+  subject~ : @contracts.RecordRef = slice_a_ref(
     "subject", "subject-fixture", b"subject-fixture",
   ),
-) -> PlannedEffectTuple {
+) -> @effects_authorization.PlannedEffectTuple {
   let workflow = slice_a_ref(
     "workflow", "workflow-fixture", b"workflow-fixture",
   )
@@ -62,7 +67,7 @@ fn slice_a_planned(
   let effect = slice_a_ref(
     "effect-request", "effect-fixture", b"effect-fixture",
   )
-  PlannedEffectTuple::new(
+  @effects_authorization.PlannedEffectTuple::new(
     workflow,
     subject,
     "attempt",
@@ -80,30 +85,30 @@ fn slice_a_planned(
 }
 
 ///|
-fn slice_a_evidence(id : String) -> EvidenceBinding {
-  let evidence = slice_a_ref("evidence", id, id.to_bytes())
-  EvidenceBinding::new(evidence, evidence.digest()).unwrap()
+fn slice_a_evidence(id : String) -> @effects_authorization.EvidenceBinding {
+  let evidence = slice_a_ref("evidence", id, @utf8.encode(id))
+  @effects_authorization.EvidenceBinding::new(evidence, evidence.digest()).unwrap()
 }
 
 ///|
-fn slice_a_capability() -> CapabilityBinding {
+fn slice_a_capability() -> @effects_authorization.CapabilityBinding {
   let capability = slice_a_ref(
     "capability", "capability-fixture", b"capability-fixture",
   )
-  CapabilityBinding::new(capability, capability.digest()).unwrap()
+  @effects_authorization.CapabilityBinding::new(capability, capability.digest()).unwrap()
 }
 
 ///|
-fn slice_a_fencing() -> FencingBinding {
+fn slice_a_fencing() -> @effects_authorization.FencingBinding {
   let fencing = slice_a_ref("fencing", "fencing-fixture", b"fencing-fixture")
-  FencingBinding::new(fencing, 1L, 1L).unwrap()
+  @effects_authorization.FencingBinding::new(fencing, 1L, 1L).unwrap()
 }
 
 ///|
 fn slice_a_controls(
-  evidence? : Array[EvidenceBinding] = [],
-) -> AuthorizationControls {
-  AuthorizationControls::new(
+  evidence~ : Array[@effects_authorization.EvidenceBinding] = [],
+) -> @effects_authorization.AuthorizationControls {
+  @effects_authorization.AuthorizationControls::new(
     Some(slice_a_capability()),
     evidence,
     Some(slice_a_fencing()),
@@ -113,17 +118,19 @@ fn slice_a_controls(
 }
 
 ///|
-fn slice_a_eligibility(clock? : Int64 = 10L) -> EligibilityBinding {
-  EligibilityBinding::new(clock, slice_a_head()).unwrap()
+fn slice_a_eligibility(
+  clock~ : Int64 = 10L,
+) -> @effects_authorization.EligibilityBinding {
+  @effects_authorization.EligibilityBinding::new(clock, slice_a_head()).unwrap()
 }
 
 ///|
 fn slice_a_authorization(
-  id? : String = "authorization-fixture",
-  eligibility? : EligibilityBinding = slice_a_eligibility(),
-  planned? : PlannedEffectTuple = slice_a_planned(),
-) -> PreDispatchAuthorization {
-  PreDispatchAuthorization::new(
+  id~ : String = "authorization-fixture",
+  eligibility~ : @effects_authorization.EligibilityBinding = slice_a_eligibility(),
+  planned~ : @effects_authorization.PlannedEffectTuple = slice_a_planned(),
+) -> @effects_authorization.PreDispatchAuthorization {
+  @effects_authorization.PreDispatchAuthorization::new(
     id,
     slice_a_producer(),
     slice_a_governance(),
@@ -136,7 +143,7 @@ fn slice_a_authorization(
 ///|
 fn slice_a_replace_byte(
   bytes : Bytes,
-  index : Int,
+  index : Int32,
   replacement : Byte,
 ) -> Bytes {
   let copied : Array[Byte] = []
@@ -148,13 +155,18 @@ fn slice_a_replace_byte(
 }
 
 ///|
-fn slice_a_authorization_link() -> AuthorizationLink {
+fn slice_a_authorization_link() -> @effects_authorization.AuthorizationLink {
   let authorization = slice_a_authorization()
   let commit_ref = slice_a_ref(
     "commit-event", "commit-event-fixture", b"commit-event-fixture",
   )
-  let position = ReplayPosition::new(commit_ref, 8L, 4L, commit_ref.digest()).unwrap()
-  AuthorizationLink::new(
+  let position = @effects_authorization.ReplayPosition::new(
+    commit_ref,
+    8L,
+    4L,
+    commit_ref.digest(),
+  ).unwrap()
+  @effects_authorization.AuthorizationLink::new(
     authorization.record_ref(),
     authorization.record_digest(),
     position,
@@ -163,9 +175,9 @@ fn slice_a_authorization_link() -> AuthorizationLink {
 
 ///|
 fn slice_a_attempt(
-  id? : String = "attempt-fixture",
-) -> AuthorizedAttemptRegistration {
-  AuthorizedAttemptRegistration::new(
+  id~ : String = "attempt-fixture",
+) -> @effects_authorization.AuthorizedAttemptRegistration {
+  @effects_authorization.AuthorizedAttemptRegistration::new(
     id,
     slice_a_authorization_link(),
     slice_a_producer(),
@@ -177,18 +189,29 @@ fn slice_a_attempt(
 }
 
 ///|
-fn slice_a_attempt_link() -> AttemptLink {
+fn slice_a_attempt_link() -> @effects_authorization.AttemptLink {
   let attempt = slice_a_attempt()
   let commit_ref = slice_a_ref(
     "commit-event", "attempt-commit-event-fixture", b"attempt-commit-event-fixture",
   )
-  let position = ReplayPosition::new(commit_ref, 9L, 5L, commit_ref.digest()).unwrap()
-  AttemptLink::new(attempt.record_ref(), attempt.record_digest(), position).unwrap()
+  let position = @effects_authorization.ReplayPosition::new(
+    commit_ref,
+    9L,
+    5L,
+    commit_ref.digest(),
+  ).unwrap()
+  @effects_authorization.AttemptLink::new(
+    attempt.record_ref(),
+    attempt.record_digest(),
+    position,
+  ).unwrap()
 }
 
 ///|
-fn slice_a_intent(id? : String = "intent-fixture") -> AuthorizedEffectIntent {
-  AuthorizedEffectIntent::new(
+fn slice_a_intent(
+  id~ : String = "intent-fixture",
+) -> @effects_authorization.AuthorizedEffectIntent {
+  @effects_authorization.AuthorizedEffectIntent::new(
     id,
     slice_a_authorization_link(),
     slice_a_attempt_link(),
@@ -204,17 +227,20 @@ fn slice_a_intent(id? : String = "intent-fixture") -> AuthorizedEffectIntent {
 test "FLOW-6C Slice A public decoders fail closed" {
   let authorization_bytes = slice_a_authorization(id="authorization-fixture").canonical_bytes()
   assert_true(
-    decode_pre_dispatch_authorization("authorization-fixture", b"") is Err(_),
+    @effects_authorization.decode_pre_dispatch_authorization(
+      "authorization-fixture", b"",
+    )
+    is Err(_),
   )
   assert_true(
-    decode_pre_dispatch_authorization(
+    @effects_authorization.decode_pre_dispatch_authorization(
       "authorization-fixture",
       authorization_bytes + b"x",
     )
     is Err(_),
   )
   assert_true(
-    decode_pre_dispatch_authorization(
+    @effects_authorization.decode_pre_dispatch_authorization(
       "authorization-fixture",
       slice_a_replace_byte(authorization_bytes, 4, b'X'),
     )
@@ -222,7 +248,7 @@ test "FLOW-6C Slice A public decoders fail closed" {
   )
   for length = 0; length < authorization_bytes.length(); length = length + 1 {
     assert_true(
-      decode_pre_dispatch_authorization(
+      @effects_authorization.decode_pre_dispatch_authorization(
         "authorization-fixture",
         authorization_bytes[0:length].to_owned(),
       )
@@ -230,7 +256,7 @@ test "FLOW-6C Slice A public decoders fail closed" {
     )
   }
   assert_true(
-    decode_pre_dispatch_authorization(
+    @effects_authorization.decode_pre_dispatch_authorization(
       "authorization-fixture", authorization_bytes,
     )
     is Ok(_),
@@ -238,17 +264,20 @@ test "FLOW-6C Slice A public decoders fail closed" {
 
   let attempt_bytes = slice_a_attempt(id="attempt-fixture").canonical_bytes()
   assert_true(
-    decode_authorized_attempt_registration("attempt-fixture", b"") is Err(_),
+    @effects_authorization.decode_authorized_attempt_registration(
+      "attempt-fixture", b"",
+    )
+    is Err(_),
   )
   assert_true(
-    decode_authorized_attempt_registration(
+    @effects_authorization.decode_authorized_attempt_registration(
       "attempt-fixture",
       attempt_bytes + b"x",
     )
     is Err(_),
   )
   assert_true(
-    decode_authorized_attempt_registration(
+    @effects_authorization.decode_authorized_attempt_registration(
       "attempt-fixture",
       slice_a_replace_byte(attempt_bytes, 4, b'X'),
     )
@@ -256,7 +285,7 @@ test "FLOW-6C Slice A public decoders fail closed" {
   )
   for length = 0; length < attempt_bytes.length(); length = length + 1 {
     assert_true(
-      decode_authorized_attempt_registration(
+      @effects_authorization.decode_authorized_attempt_registration(
         "attempt-fixture",
         attempt_bytes[0:length].to_owned(),
       )
@@ -264,18 +293,28 @@ test "FLOW-6C Slice A public decoders fail closed" {
     )
   }
   assert_true(
-    decode_authorized_attempt_registration("attempt-fixture", attempt_bytes)
+    @effects_authorization.decode_authorized_attempt_registration(
+      "attempt-fixture", attempt_bytes,
+    )
     is Ok(_),
   )
 
   let intent_bytes = slice_a_intent(id="intent-fixture").canonical_bytes()
-  assert_true(decode_authorized_effect_intent("intent-fixture", b"") is Err(_))
   assert_true(
-    decode_authorized_effect_intent("intent-fixture", intent_bytes + b"x")
+    @effects_authorization.decode_authorized_effect_intent(
+      "intent-fixture", b"",
+    )
     is Err(_),
   )
   assert_true(
-    decode_authorized_effect_intent(
+    @effects_authorization.decode_authorized_effect_intent(
+      "intent-fixture",
+      intent_bytes + b"x",
+    )
+    is Err(_),
+  )
+  assert_true(
+    @effects_authorization.decode_authorized_effect_intent(
       "intent-fixture",
       slice_a_replace_byte(intent_bytes, 4, b'X'),
     )
@@ -283,7 +322,7 @@ test "FLOW-6C Slice A public decoders fail closed" {
   )
   for length = 0; length < intent_bytes.length(); length = length + 1 {
     assert_true(
-      decode_authorized_effect_intent(
+      @effects_authorization.decode_authorized_effect_intent(
         "intent-fixture",
         intent_bytes[0:length].to_owned(),
       )
@@ -291,7 +330,10 @@ test "FLOW-6C Slice A public decoders fail closed" {
     )
   }
   assert_true(
-    decode_authorized_effect_intent("intent-fixture", intent_bytes) is Ok(_),
+    @effects_authorization.decode_authorized_effect_intent(
+      "intent-fixture", intent_bytes,
+    )
+    is Ok(_),
   )
 }
 
@@ -301,9 +343,18 @@ test "FLOW-6C attempt link validates digest" {
   let commit_ref = slice_a_ref(
     "commit-event", "attempt-commit-event-fixture", b"attempt-commit-event-fixture",
   )
-  let position = ReplayPosition::new(commit_ref, 9L, 5L, commit_ref.digest()).unwrap()
+  let position = @effects_authorization.ReplayPosition::new(
+    commit_ref,
+    9L,
+    5L,
+    commit_ref.digest(),
+  ).unwrap()
   assert_true(
-    AttemptLink::new(attempt.record_ref(), slice_a_wrong_digest(), position)
+    @effects_authorization.AttemptLink::new(
+      attempt.record_ref(),
+      slice_a_wrong_digest(),
+      position,
+    )
     is Err(_),
   )
 }
@@ -311,7 +362,7 @@ test "FLOW-6C attempt link validates digest" {
 ///|
 test "FLOW-6C attempt and intent reject blank ids" {
   assert_true(
-    AuthorizedAttemptRegistration::new(
+    @effects_authorization.AuthorizedAttemptRegistration::new(
       "",
       slice_a_authorization_link(),
       slice_a_producer(),
@@ -323,7 +374,7 @@ test "FLOW-6C attempt and intent reject blank ids" {
     is Err(_),
   )
   assert_true(
-    AuthorizedEffectIntent::new(
+    @effects_authorization.AuthorizedEffectIntent::new(
       "",
       slice_a_authorization_link(),
       slice_a_attempt_link(),
@@ -354,7 +405,7 @@ test "FLOW-6C attempt and intent are canonical" {
 ///|
 test "FLOW-6C attempt and intent round trip" {
   let attempt = slice_a_attempt()
-  let decoded_attempt = decode_authorized_attempt_registration(
+  let decoded_attempt = @effects_authorization.decode_authorized_attempt_registration(
     "attempt-fixture",
     attempt.canonical_bytes(),
   ).unwrap()
@@ -365,7 +416,7 @@ test "FLOW-6C attempt and intent round trip" {
   assert_true(decoded_attempt.controls().fencing() is Some(_))
   assert_eq(decoded_attempt.controls().evidence().length(), 1)
   let intent = slice_a_intent()
-  let decoded_intent = decode_authorized_effect_intent(
+  let decoded_intent = @effects_authorization.decode_authorized_effect_intent(
     "intent-fixture",
     intent.canonical_bytes(),
   ).unwrap()
@@ -381,7 +432,7 @@ test "FLOW-6C attempt and intent round trip" {
 ///|
 test "FLOW-6C pre-dispatch authorization validation" {
   assert_true(
-    PreDispatchAuthorization::new(
+    @effects_authorization.PreDispatchAuthorization::new(
       "",
       slice_a_producer(),
       slice_a_governance(),
@@ -393,7 +444,7 @@ test "FLOW-6C pre-dispatch authorization validation" {
   )
   let foreign = slice_a_ref("subject", "foreign-subject", b"foreign-subject")
   assert_true(
-    PreDispatchAuthorization::new(
+    @effects_authorization.PreDispatchAuthorization::new(
       "authorization-foreign-subject",
       slice_a_producer(),
       slice_a_governance(),
@@ -406,7 +457,7 @@ test "FLOW-6C pre-dispatch authorization validation" {
   ignore(slice_a_authorization(eligibility=slice_a_eligibility(clock=10L)))
   ignore(slice_a_authorization(eligibility=slice_a_eligibility(clock=20L)))
   assert_true(
-    PreDispatchAuthorization::new(
+    @effects_authorization.PreDispatchAuthorization::new(
       "authorization-before-window",
       slice_a_producer(),
       slice_a_governance(),
@@ -417,7 +468,7 @@ test "FLOW-6C pre-dispatch authorization validation" {
     is Err(_),
   )
   assert_true(
-    PreDispatchAuthorization::new(
+    @effects_authorization.PreDispatchAuthorization::new(
       "authorization-after-window",
       slice_a_producer(),
       slice_a_governance(),
@@ -437,9 +488,14 @@ test "FLOW-6C authorization link validates digest" {
   let commit_ref = slice_a_ref(
     "commit-event", "commit-event-mismatch", b"commit-event-mismatch",
   )
-  let position = ReplayPosition::new(commit_ref, 8L, 4L, commit_ref.digest()).unwrap()
+  let position = @effects_authorization.ReplayPosition::new(
+    commit_ref,
+    8L,
+    4L,
+    commit_ref.digest(),
+  ).unwrap()
   assert_true(
-    AuthorizationLink::new(
+    @effects_authorization.AuthorizationLink::new(
       authorization.record_ref(),
       slice_a_wrong_digest(),
       position,
@@ -456,7 +512,7 @@ test "FLOW-6C authorization is canonical and round trips" {
   assert_true(first.record_digest() == second.record_digest())
   assert_true(first.record_ref() == second.record_ref())
   let bytes = first.canonical_bytes()
-  let decoded = decode_pre_dispatch_authorization(
+  let decoded = @effects_authorization.decode_pre_dispatch_authorization(
     "authorization-fixture", bytes,
   ).unwrap()
   assert_true(decoded == first)
@@ -468,7 +524,10 @@ test "FLOW-6C authorization is canonical and round trips" {
 
 ///|
 test "FLOW-6C Slice A tuple and eligibility validation" {
-  assert_true(EligibilityBinding::new(-1L, slice_a_head()) is Err(_))
+  assert_true(
+    @effects_authorization.EligibilityBinding::new(-1L, slice_a_head())
+    is Err(_),
+  )
   let workflow = slice_a_ref(
     "workflow", "workflow-validation", b"workflow-validation",
   )
@@ -483,7 +542,7 @@ test "FLOW-6C Slice A tuple and eligibility validation" {
   )
   let artifact = @contracts.sha256_digest(b"artifact-validation")
   let make = fn(a, b, c, d, ordinal, e, requested_digest, effect_digest) {
-    PlannedEffectTuple::new(
+    @effects_authorization.PlannedEffectTuple::new(
       workflow, subject, a, b, c, d, ordinal, e, requested, requested_digest, effect,
       effect_digest, artifact,
     )
@@ -542,19 +601,33 @@ test "FLOW-6C Slice A binding and controls validation" {
     "capability", "capability-validation", b"capability-validation",
   )
   assert_true(
-    CapabilityBinding::new(capability, slice_a_wrong_digest()) is Err(_),
+    @effects_authorization.CapabilityBinding::new(
+      capability,
+      slice_a_wrong_digest(),
+    )
+    is Err(_),
   )
   let evidence = slice_a_ref(
     "evidence", "evidence-validation", b"evidence-validation",
   )
-  assert_true(EvidenceBinding::new(evidence, slice_a_wrong_digest()) is Err(_))
+  assert_true(
+    @effects_authorization.EvidenceBinding::new(
+      evidence,
+      slice_a_wrong_digest(),
+    )
+    is Err(_),
+  )
   let fencing = slice_a_ref(
     "fencing", "fencing-validation", b"fencing-validation",
   )
-  assert_true(FencingBinding::new(fencing, -1L, 1L) is Err(_))
-  assert_true(FencingBinding::new(fencing, 1L, -1L) is Err(_))
   assert_true(
-    AuthorizationControls::new(
+    @effects_authorization.FencingBinding::new(fencing, -1L, 1L) is Err(_),
+  )
+  assert_true(
+    @effects_authorization.FencingBinding::new(fencing, 1L, -1L) is Err(_),
+  )
+  assert_true(
+    @effects_authorization.AuthorizationControls::new(
       Some(slice_a_capability()),
       [],
       Some(slice_a_fencing()),
@@ -564,7 +637,7 @@ test "FLOW-6C Slice A binding and controls validation" {
     is Err(_),
   )
   assert_true(
-    AuthorizationControls::new(
+    @effects_authorization.AuthorizationControls::new(
       Some(slice_a_capability()),
       [],
       Some(slice_a_fencing()),
@@ -574,7 +647,7 @@ test "FLOW-6C Slice A binding and controls validation" {
     is Err(_),
   )
   assert_true(
-    AuthorizationControls::new(
+    @effects_authorization.AuthorizationControls::new(
       Some(slice_a_capability()),
       [],
       Some(slice_a_fencing()),
@@ -585,7 +658,7 @@ test "FLOW-6C Slice A binding and controls validation" {
   )
   let duplicate = slice_a_evidence("duplicate")
   assert_true(
-    AuthorizationControls::new(
+    @effects_authorization.AuthorizationControls::new(
       Some(slice_a_capability()),
       [duplicate, duplicate],
       Some(slice_a_fencing()),
@@ -617,11 +690,25 @@ test "FLOW-6C Slice A controls interval and evidence snapshot" {
 ///|
 test "FLOW-6C ReplayPosition validates coordinates and authoritative digest" {
   let event = slice_a_ref("event", "event-1", b"event-1")
-  assert_true(ReplayPosition::new(event, 0L, 0L, event.digest()) is Ok(_))
-  assert_true(ReplayPosition::new(event, -1L, 0L, event.digest()) is Err(_))
-  assert_true(ReplayPosition::new(event, 0L, -1L, event.digest()) is Err(_))
   assert_true(
-    ReplayPosition::new(event, 0L, 0L, @contracts.sha256_digest(b"not-event-1"))
+    @effects_authorization.ReplayPosition::new(event, 0L, 0L, event.digest())
+    is Ok(_),
+  )
+  assert_true(
+    @effects_authorization.ReplayPosition::new(event, -1L, 0L, event.digest())
+    is Err(_),
+  )
+  assert_true(
+    @effects_authorization.ReplayPosition::new(event, 0L, -1L, event.digest())
+    is Err(_),
+  )
+  assert_true(
+    @effects_authorization.ReplayPosition::new(
+      event,
+      0L,
+      0L,
+      @contracts.sha256_digest(b"not-event-1"),
+    )
     is Err(_),
   )
 }
@@ -630,14 +717,25 @@ test "FLOW-6C ReplayPosition validates coordinates and authoritative digest" {
 test "FLOW-6C ProducerDescriptor rejects blank identity and mismatched content" {
   let producer = slice_a_ref("producer", "producer-1", b"producer-1")
   assert_true(
-    ProducerDescriptor::new("", "1.0.0", producer, producer.digest()) is Err(_),
-  )
-  assert_true(
-    ProducerDescriptor::new("producer", "", producer, producer.digest())
+    @effects_authorization.ProducerDescriptor::new(
+      "",
+      "1.0.0",
+      producer,
+      producer.digest(),
+    )
     is Err(_),
   )
   assert_true(
-    ProducerDescriptor::new(
+    @effects_authorization.ProducerDescriptor::new(
+      "producer",
+      "",
+      producer,
+      producer.digest(),
+    )
+    is Err(_),
+  )
+  assert_true(
+    @effects_authorization.ProducerDescriptor::new(
       "producer",
       "1.0.0",
       producer,
@@ -652,7 +750,7 @@ test "FLOW-6C governance interval is inclusive and content-addressed" {
   let decision = slice_a_ref("decision", "decision-1", b"decision-1")
   let policy = slice_a_ref("policy", "policy-1", b"policy-1")
   let subject = slice_a_ref("subject", "subject-1", b"subject-1")
-  let binding = AuthorizationGovernanceBinding::new(
+  let binding = @effects_authorization.AuthorizationGovernanceBinding::new(
     decision,
     decision.digest(),
     policy,
@@ -666,7 +764,7 @@ test "FLOW-6C governance interval is inclusive and content-addressed" {
   assert_true(binding.accepts(20L))
   assert_false(binding.accepts(21L))
   assert_true(
-    AuthorizationGovernanceBinding::new(
+    @effects_authorization.AuthorizationGovernanceBinding::new(
       decision,
       @contracts.sha256_digest(b"wrong-decision"),
       policy,
@@ -678,7 +776,7 @@ test "FLOW-6C governance interval is inclusive and content-addressed" {
     is Err(_),
   )
   assert_true(
-    AuthorizationGovernanceBinding::new(
+    @effects_authorization.AuthorizationGovernanceBinding::new(
       decision,
       decision.digest(),
       policy,
@@ -690,7 +788,7 @@ test "FLOW-6C governance interval is inclusive and content-addressed" {
     is Err(_),
   )
   assert_true(
-    AuthorizationGovernanceBinding::new(
+    @effects_authorization.AuthorizationGovernanceBinding::new(
       decision,
       decision.digest(),
       policy,

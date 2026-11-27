@@ -328,6 +328,7 @@ pub fn EffectsProjection::intents(
 }
 
 ///|
+#warnings("-unused_value")
 fn EffectsProjection::dispatch_eligible_intents(
   self : EffectsProjection,
 ) -> ReadOnlyArray[DispatchEligibleIntent] {

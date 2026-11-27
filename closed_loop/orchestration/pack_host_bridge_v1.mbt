@@ -156,9 +156,18 @@ pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] commit_pack_final
   command_idempotency_key : String,
 ) -> PackHostReceiptV1 raise {
   let kind = pack_final_learning_kind_v1(envelope.kind)
-  let stream = store.replay(binding.stream_workflow)
-  let source = store.replay_registered_guard(binding.source_workflow)
-  let governance = store.replay_registered_guard(binding.governance_workflow)
+  let stream = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+    store,
+    binding.stream_workflow,
+  )
+  let source = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+    store,
+    binding.source_workflow,
+  )
+  let governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+    store,
+    binding.governance_workflow,
+  )
   require_pack_head_current_v1(envelope, "stream", stream)
   require_pack_head_current_v1(envelope, "source", source)
   require_pack_head_current_v1(envelope, "governance", governance)

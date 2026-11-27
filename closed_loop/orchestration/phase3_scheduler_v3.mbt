@@ -127,6 +127,7 @@ pub fn ScheduledActionV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SchedulerActionStateV3 {
   SchedulerWaitingV3
   SchedulerDueV3
@@ -134,7 +135,7 @@ pub(all) enum SchedulerActionStateV3 {
   SchedulerExpiredV3
   SchedulerCompletedV3
   SchedulerFailedV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct SchedulerActionViewV3 {
@@ -322,12 +323,13 @@ fn scheduler_claim_signing_bytes_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SchedulerReceiptOutcomeV3 {
   SchedulerActionCompletedReceiptV3
   SchedulerActionFailedReceiptV3
   SchedulerClaimReleasedReceiptV3
   SchedulerClaimExpiredReceiptV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn SchedulerReceiptOutcomeV3::wire(self : SchedulerReceiptOutcomeV3) -> String {
@@ -673,7 +675,7 @@ fn scheduler_event_v3(
   subject_ref : @contracts.RecordRef,
   record_ref : @contracts.RecordRef,
   event_id : String,
-  command_idempotency_key : String,
+  _command_idempotency_key : String,
   expected_revision : Int64,
   expected_head_digest : @contracts.ContentDigest?,
   canonical : Bytes,
@@ -988,7 +990,7 @@ pub fn scheduler_action_views_v3(
     }
   })
   let views : Array[SchedulerActionViewV3] = []
-  for index, action in ordered {
+  for _index, action in ordered {
     if action.time_workflow != time.replay.workflow() ||
       ordered.filter(value => value.action_ref == action.action_ref).length() !=
       1 {

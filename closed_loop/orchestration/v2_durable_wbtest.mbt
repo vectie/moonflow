@@ -805,7 +805,7 @@ test "FLOW-7 V2 payload and event idempotency keys are exact-bound" {
 }
 
 ///|
-fn flow7_find_unique_bytes(haystack : Bytes, needle : Bytes) -> Int {
+fn flow7_find_unique_bytes(haystack : Bytes, needle : Bytes) -> Int32 {
   if needle.is_empty() || needle.length() > haystack.length() {
     abort("invalid FLOW-7 raw test needle")
   }
@@ -834,7 +834,7 @@ fn flow7_find_unique_bytes(haystack : Bytes, needle : Bytes) -> Int {
 ///|
 fn flow7_replace_equal_bytes(
   source : Bytes,
-  offset : Int,
+  offset : Int32,
   replacement : Bytes,
 ) -> Bytes {
   let mut result = source
@@ -847,8 +847,8 @@ fn flow7_replace_equal_bytes(
 ///|
 fn flow7_replace_small_positive_int64(
   source : Bytes,
-  offset : Int,
-  value : Int,
+  offset : Int32,
+  value : Int32,
 ) -> Bytes {
   if value <= 0 || value > 255 {
     abort("FLOW-7 raw test integer out of range")
@@ -866,8 +866,8 @@ fn flow7_raw_stale_claimed_payload(
   original_claim_key : String,
   claimed_id : String,
   claim_key : String,
-  next_epoch : Int,
-  next_fencing_token : Int,
+  next_epoch : Int32,
+  next_fencing_token : Int32,
 ) -> Bytes {
   let original_id = @utf8.encode(claimed.record_ref().id())
   let replacement_id = @utf8.encode(claimed_id)
@@ -949,8 +949,8 @@ fn flow7_commit_raw_stale_claim(
   previous : @storage.WorkflowEvent,
   claimed_id : String,
   claim_key : String,
-  next_epoch : Int,
-  next_fencing_token : Int,
+  next_epoch : Int32,
+  next_fencing_token : Int32,
 ) -> Unit raise {
   let head = store.head(schedule.workflow())
   let payload = flow7_raw_stale_claimed_payload(

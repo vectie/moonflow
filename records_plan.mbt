@@ -2,6 +2,7 @@
 /// JSON Pointers select an array from an export and typed fields from each
 /// record. Optional selectors omitted from the mapping use template defaults
 /// (or no dependencies); a configured selector must resolve in every record.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecordsPlanMappingV1 {
   contract_id : String
   records_pointer : String
@@ -11,11 +12,12 @@ pub(all) struct RecordsPlanMappingV1 {
   depends_on_pointer : String?
   acceptance_criteria_pointer : String?
   timeout_ms_pointer : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A JSON export expanded into the ordinary editable v2 plan draft. Digests
 /// identify the raw export text and canonical mapping used for this import.
+#derive(Debug, Eq, ToJson)
 pub(all) struct RecordsPlanImportV1 {
   contract_id : String
   records_digest : String
@@ -24,7 +26,7 @@ pub(all) struct RecordsPlanImportV1 {
   template_work_item_id : String
   record_ids : Array[String]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn records_plan_pointer_tokens(pointer : String) -> Array[String] raise {
@@ -35,7 +37,7 @@ fn records_plan_pointer_tokens(pointer : String) -> Array[String] raise {
     fail("JSON Pointer must be empty or start with '/': \{pointer}")
   }
   let tokens : Array[String] = []
-  for token in pointer.substring(start=1).split("/") {
+  for token in pointer[1:].split("/") {
     let chars = token.to_array()
     let decoded = StringBuilder()
     let mut i = 0
@@ -135,7 +137,7 @@ pub fn declared_plan_from_records_v1(
   let nullable = [
     "depends_on_pointer", "acceptance_criteria_pointer", "timeout_ms_pointer",
   ]
-  let normalized : Map[String, Json] = {}
+  let normalized : Map[String, Json] = Map([])
   for key, value in fields {
     guard known.contains(key) else {
       fail("unknown records plan mapping field: \{key}")
@@ -159,7 +161,7 @@ pub fn declared_plan_from_records_v1(
       "records template is not an original source item: \{mapping.template_work_item_id}",
     )
   }
-  let source = @json.parse(records_json, max_nesting_depth=64)
+  let source = @json.parse(records_json)
   guard records_plan_select(source, mapping.records_pointer, "records")
     is Array(records) else {
     fail("records_pointer must select a JSON array")
@@ -168,7 +170,7 @@ pub fn declared_plan_from_records_v1(
     fail("JSON records import requires 1..256 records")
   }
   let edits : Array[PlanItemEditV1] = []
-  let templates : Map[String, String] = {}
+  let templates : Map[String, String] = Map([])
   let record_ids : Array[String] = []
   for index, record in records {
     let label = "record \{index + 1}"
@@ -228,8 +230,8 @@ pub fn declared_plan_from_records_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(templates),
     },
     draft_id,
     recorded_at,

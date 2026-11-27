@@ -62,7 +62,7 @@ test "plan authoring edits diamond and prepares deterministic immutable child wi
   let original = @moonflow.start_declared_plan_v1(
     source, "diamond-edit", "existing-graph", "2026-07-31T00:00:00Z",
   )
-  let original_bytes = original.to_json().stringify()
+  let original_bytes = ToJson::to_json(original).stringify()
   let edit = plan_left_edit()
   let draft = @moonflow.edit_declared_plan_item_v1(original, edit)
   edit.input_artifacts.push("requests/caller-mutation.json")
@@ -77,7 +77,7 @@ test "plan authoring edits diamond and prepares deterministic immutable child wi
   )
   assert_eq(first, duplicate)
   assert_eq(source.stringify(), before)
-  assert_eq(original.to_json().stringify(), original_bytes)
+  assert_eq(ToJson::to_json(original).stringify(), original_bytes)
   let events = @moonflow.conformant_events_from_work_graph_at_v1(
     first.graph,
     catalog,
@@ -109,10 +109,10 @@ test "plan saved draft reopens exactly and source tamper rejects" {
     plan_left_edit(),
   )
   let reopened = @moonflow.decode_declared_plan_draft_v1(
-    @json.parse(draft.to_json().stringify()),
+    @json.parse(ToJson::to_json(draft).stringify()),
   )
   assert_eq(reopened, draft)
-  let value = draft.to_json()
+  let value = ToJson::to_json(draft)
   guard value is Object(fields) else { fail("expected draft") }
   fields["source_graph_digest"] = "sha256:wrong"
   try @moonflow.decode_declared_plan_draft_v1(value) catch {
@@ -184,7 +184,7 @@ test "plan preparation refuses incompatible operation schema and stale health ev
 ///|
 test "plan typed host form preserves source owner semantics and validates all edits" {
   let original = plan_draft()
-  let saved = original.to_json()
+  let saved = ToJson::to_json(original)
   guard saved is Object(fields) else { fail("expected draft") }
   let form : Json = {
     "contract_id": "moonflow.declared-plan-form-input.v1",
@@ -222,7 +222,7 @@ test "plan identity canonicalizes source object order" {
 
 ///|
 test "plan integer decoder refuses fractional timeout instead of truncating it" {
-  let value = plan_left_edit().to_json()
+  let value = ToJson::to_json(plan_left_edit())
   guard value is Object(fields) else { fail("expected edit") }
   fields["timeout_ms"] = 1.5
   try @moonflow.decode_plan_item_edit_v1(value) catch {

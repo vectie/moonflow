@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 priv struct MembershipWireV1 {
   membership_id : String
   principal : Json
@@ -6,9 +7,10 @@ priv struct MembershipWireV1 {
   status : String
   added_by : Json
   updated_at : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct AssignmentWireV1 {
   assignment_id : String
   assignee : Json
@@ -20,9 +22,10 @@ priv struct AssignmentWireV1 {
   submitted_artifact_digest : String?
   approval_review_id : String?
   updated_at : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct AssignmentClaimWireV1 {
   lease_id : String
   assignment_id : String
@@ -32,9 +35,10 @@ priv struct AssignmentClaimWireV1 {
   previous_lease_id : String?
   reclaimed_expired : Bool
   mutation_id : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct AnchoredCommentWireV1 {
   comment_id : String
   author : Json
@@ -44,9 +48,10 @@ priv struct AnchoredCommentWireV1 {
   body_digest : String
   mentions : Array[Json]
   created_at : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct ReviewInboxItemWireV1 {
   review_id : String
   subject_digest : String
@@ -57,9 +62,10 @@ priv struct ReviewInboxItemWireV1 {
   decision_evidence_ref : String?
   decision_evidence_digest : String?
   updated_at : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct CollaborationMutationEventWireV1 {
   mutation_id : String
   event_kind : String
@@ -68,9 +74,10 @@ priv struct CollaborationMutationEventWireV1 {
   payload_digest : String
   resulting_head : String
   recorded_at : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct CollaborationSnapshotPayloadWireV1 {
   workspace_ref : Json
   memberships : Array[MembershipWireV1]
@@ -80,14 +87,15 @@ priv struct CollaborationSnapshotPayloadWireV1 {
   reviews : Array[ReviewInboxItemWireV1]
   events : Array[CollaborationMutationEventWireV1]
   head_digest : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct CollaborationSnapshotWireV1 {
   contract_id : String
   payload : Json
   content_digest : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn membership_wire_v1(value : MembershipV1) -> MembershipWireV1 {
@@ -228,12 +236,12 @@ fn collaboration_snapshot_payload_v1(
 pub fn encode_collaboration_snapshot_v1(
   projection : CollaborationProjectionV1,
 ) -> Json {
-  let payload = collaboration_snapshot_payload_v1(projection).to_json()
-  CollaborationSnapshotWireV1::{
+  let payload = ToJson::to_json(collaboration_snapshot_payload_v1(projection))
+  ToJson::to_json(CollaborationSnapshotWireV1::{
     contract_id: "moonflow.collaboration-snapshot.v1",
     payload,
     content_digest: collaboration_digest_v1(payload.stringify()).text(),
-  }.to_json()
+  })
 }
 
 ///|

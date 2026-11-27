@@ -1,6 +1,7 @@
 ///|
 /// Pointers select typed fields from each JSONL queue object. Template IDs
 /// must name original source items; queue data cannot declare new operations.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QueuePlanMappingV1 {
   contract_id : String
   template_work_item_id_pointer : String
@@ -9,26 +10,28 @@ pub(all) struct QueuePlanMappingV1 {
   depends_on_pointer : String?
   acceptance_criteria_pointer : String?
   timeout_ms_pointer : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Physical line numbers are one-based and preserve the queue's input order.
+#derive(Debug, Eq, ToJson)
 pub(all) struct QueuePlanEntryV1 {
-  line_number : Int
+  line_number : Int32
   work_item_id : String
   template_work_item_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A heterogeneous JSONL queue materialized as an ordinary editable draft.
 /// Retain this receipt and the original queue separately for provenance.
+#derive(Debug, Eq, ToJson)
 pub(all) struct QueuePlanImportV1 {
   contract_id : String
   queue_digest : String
   mapping_digest : String
   entries : Array[QueuePlanEntryV1]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Import 1..256 JSON objects, one per physical line, as a mixed work queue.
@@ -61,7 +64,7 @@ pub fn declared_plan_from_queue_v1(
   let nullable = [
     "depends_on_pointer", "acceptance_criteria_pointer", "timeout_ms_pointer",
   ]
-  let normalized : Map[String, Json] = {}
+  let normalized : Map[String, Json] = Map([])
   for key, value in fields {
     guard known.contains(key) else {
       fail("unknown queue plan mapping field: \{key}")
@@ -84,15 +87,15 @@ pub fn declared_plan_from_queue_v1(
     fail("JSONL queue import requires 1..256 object lines")
   }
   let edits : Array[PlanItemEditV1] = []
-  let templates : Map[String, String] = {}
+  let templates : Map[String, String] = Map([])
   let entries : Array[QueuePlanEntryV1] = []
   for index in 0..<count {
     let label = "JSONL queue line \{index + 1}"
-    let line = lines[index].to_string()
+    let line = lines[index].to_owned()
     guard !line.trim().is_empty() else {
       fail("\{label}: blank lines are not allowed")
     }
-    let record = @json.parse(line, max_nesting_depth=64) catch {
+    let record = @json.parse(line) catch {
       error => fail("\{label}: invalid JSON: \{error}")
     }
     guard record is Object(_) else { fail("\{label} must be an object") }
@@ -170,8 +173,8 @@ pub fn declared_plan_from_queue_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(templates),
     },
     draft_id,
     recorded_at,

@@ -1,6 +1,7 @@
 ///|
 /// A left-preserving keyed dataset join and the ordinary editable workflow it
 /// prepares. All data is detached; this function performs no effects.
+#derive(Debug, Eq, ToJson)
 pub(all) struct JoinedWorkflowPlanImportV1 {
   contract_id : String
   primary_digest : String
@@ -10,7 +11,7 @@ pub(all) struct JoinedWorkflowPlanImportV1 {
   unmatched_primary_rows : Array[Int32]
   unused_lookup_rows : Array[Int32]
   workflow : WorkflowPayloadPlanImportV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn joined_workflow_key(
@@ -98,7 +99,7 @@ pub fn declared_plan_from_joined_workflow_v1(
   guard payload_pointer_field(workflow_fields, "records_pointer") == "" else {
     fail("joined workflow records_pointer must select the joined root array")
   }
-  let index : Map[String, Array[Int32]] = {}
+  let index : Map[String, Array[Int32]] = Map([])
   for row, record in lookup {
     guard record is Object(_) else {
       fail("lookup row \{row + 1} must be an object")
@@ -118,7 +119,7 @@ pub fn declared_plan_from_joined_workflow_v1(
   }
   let records : Array[Json] = []
   let unmatched_rows : Array[Int32] = []
-  let used : Map[Int32, Bool] = {}
+  let used : Map[Int32, Bool] = Map([])
   for row, record in primary {
     guard record is Object(_) else {
       fail("primary row \{row + 1} must be an object")
@@ -132,7 +133,7 @@ pub fn declared_plan_from_joined_workflow_v1(
           matches.push(lookup[position])
         }
         if cardinality == "many" {
-          matches.to_json()
+          ToJson::to_json(matches)
         } else {
           matches[0]
         }
@@ -143,7 +144,7 @@ pub fn declared_plan_from_joined_workflow_v1(
         }
         unmatched_rows.push(row + 1)
         if cardinality == "many" {
-          ([] : Array[Json]).to_json()
+          ToJson::to_json(([] : Array[Json]))
         } else {
           Json::null()
         }
@@ -160,7 +161,7 @@ pub fn declared_plan_from_joined_workflow_v1(
   let workflow = declared_plan_from_workflow_payloads_v1(
     source_graph,
     workflow_value,
-    records.to_json().stringify(),
+    ToJson::to_json(records).stringify(),
     draft_id,
     recorded_at,
   )

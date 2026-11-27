@@ -21,18 +21,19 @@ async fn plan_existing_directory(root : String, reference : String) -> String {
 }
 
 ///|
+#derive(ToJson)
 struct DirectoryPlanScan {
   paths : Array[String]
-  scanned_entries : Int
+  scanned_entries : Int32
   skipped_symlink_refs : Array[String]
-} derive(ToJson)
+}
 
 ///|
 async fn plan_scan_directory(
   root : String,
   selection : @moonflow.DirectoryPlanSelectionV1,
 ) -> DirectoryPlanScan {
-  let pending : Array[(String, Int)] = [(selection.directory_ref, 0)]
+  let pending : Array[(String, Int32)] = [(selection.directory_ref, 0)]
   let paths : Array[String] = []
   let skipped_symlink_refs : Array[String] = []
   let mut scanned_entries = 0
@@ -135,7 +136,7 @@ async fn plan_directory_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        imported.draft.to_json().stringify(indent=2),
+        ToJson::to_json(imported.draft).stringify(indent=2),
       )
     }
   }
@@ -145,12 +146,12 @@ async fn plan_directory_command(
         "contract_id": "moonflow.directory-plan-receipt.v1",
         "source_ref": source_ref,
         "selection_ref": selection_ref,
-        "selection": selection.to_json(),
+        "selection": ToJson::to_json(selection),
         "selection_digest": imported.selection_digest,
         "inventory_digest": imported.inventory_digest,
-        "entries": imported.entries.to_json(),
+        "entries": ToJson::to_json(imported.entries),
         "scanned_entry_count": scan.scanned_entries,
-        "skipped_symlink_refs": scan.skipped_symlink_refs.to_json(),
+        "skipped_symlink_refs": ToJson::to_json(scan.skipped_symlink_refs),
         "saved": save,
         "form": @moonflow.declared_plan_form_v1(imported.draft),
         "next_action": if save {

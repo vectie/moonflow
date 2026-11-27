@@ -23,7 +23,7 @@ test "capture policies are versioned owner-bound and reject unsupported rebindin
   }
   try
     @moonflow.decode_input_capture_policies_v1(
-      @moonflow.compile_capability_catalog_v1(source).to_json(),
+      ToJson::to_json(@moonflow.compile_capability_catalog_v1(source)),
     )
   catch {
     _ => ()

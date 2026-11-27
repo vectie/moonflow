@@ -1,5 +1,5 @@
 ///|
-pub fn claim_class_rank(claim : String) -> Int? {
+pub fn claim_class_rank(claim : String) -> Int32? {
   match claim {
     "observation" => Some(0)
     "research-evidence" => Some(1)
@@ -18,6 +18,7 @@ pub fn claim_class_rank(claim : String) -> Int? {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DirectorRequirement {
   requirement_id : String
   product_id : String
@@ -26,23 +27,25 @@ pub(all) struct DirectorRequirement {
   input_contracts : Array[String]
   output_contracts : Array[String]
   required_claim : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DirectorCandidateReview {
   adapter_id : String
   accepted : Bool
   reasons : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DirectorDecision {
   contract_id : String
   requirement_id : String
   selected_adapter_id : String
   accepted : Bool
   reviews : Array[DirectorCandidateReview]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn decode_director_requirement(value : Json) -> DirectorRequirement raise {
@@ -238,13 +241,14 @@ pub fn director_success_result_for_item(
 }
 
 ///|
+#derive(Debug, Eq, Compare, Hash, ToJson)
 pub(all) enum DirectorFailureClass {
   TransientFailure
   QualityRejection
   AuthorityDenial
   PermanentIncompatibility
   UnknownOutcome
-} derive(Debug, Eq, Compare, Hash, ToJson)
+}
 
 ///|
 pub fn DirectorFailureClass::id(self : DirectorFailureClass) -> String {
@@ -258,13 +262,14 @@ pub fn DirectorFailureClass::id(self : DirectorFailureClass) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DirectorRetryDecision {
   failure_class : DirectorFailureClass
   action : String
   preserves_attempt_evidence : Bool
   reuses_idempotency_lineage : Bool
   requires_reconciliation : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn director_retry_decision(

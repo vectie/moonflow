@@ -784,6 +784,7 @@ pub fn RecoveryCallbackRecordV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryCallbackDispositionV3 {
   CallbackEvidenceAcceptedV3
   CallbackEvidenceExactDuplicateV3
@@ -791,7 +792,7 @@ pub(all) enum RecoveryCallbackDispositionV3 {
   CallbackEvidenceStaleFenceV3
   CallbackEvidenceContradictoryOutcomeV3
   CallbackEvidenceManualHoldV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn recovery_callback_disposition_wire_v3(

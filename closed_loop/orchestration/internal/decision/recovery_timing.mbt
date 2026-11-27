@@ -2,13 +2,14 @@
 /// Closed result for deterministic recovery timing. The facade translates
 /// these values into stable orchestration errors and never accepts a caller-
 /// supplied due instant.
+#derive(Eq, Debug)
 pub(all) enum RecoveryTimingResult {
   RecoveryDueAt(Int64)
   RecoveryTimingInvalidInput
   RecoveryTimingDelayOverflow
   RecoveryTimingJitterOverflow
   RecoveryTimingInstantOverflow
-} derive(Eq, Debug)
+}
 
 ///|
 /// Compute one replay-derived recovery due instant. `attempt_ordinal` is

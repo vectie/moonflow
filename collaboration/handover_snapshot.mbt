@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 priv struct HandoverTransitionWireV1 {
   transition_id : String
   from_state : String
@@ -10,9 +11,10 @@ priv struct HandoverTransitionWireV1 {
   authority : Json?
   quarantine : Json?
   recorded_at : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct HandoverSnapshotWireV1 {
   contract_id : String
   bundle : Json
@@ -20,7 +22,7 @@ priv struct HandoverSnapshotWireV1 {
   state : String
   head_digest : String
   transitions : Array[HandoverTransitionWireV1]
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn handover_transition_wire_v1(
@@ -46,7 +48,7 @@ fn handover_transition_wire_v1(
 
 ///|
 pub fn encode_handover_snapshot_v1(projection : HandoverProjectionV1) -> Json {
-  HandoverSnapshotWireV1::{
+  ToJson::to_json(HandoverSnapshotWireV1::{
     contract_id: "moonflow.handover-snapshot.v1",
     bundle: @capability.encode_handover_bundle_v1(projection.bundle),
     envelope: @capability.encode_handover_control_envelope_v1(
@@ -58,7 +60,7 @@ pub fn encode_handover_snapshot_v1(projection : HandoverProjectionV1) -> Json {
     .iter()
     .to_array()
     .map(transition => handover_transition_wire_v1(transition)),
-  }.to_json()
+  })
 }
 
 ///|

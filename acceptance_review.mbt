@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AcceptanceCriterionReview {
   criterion : String
   satisfied : Bool
   evidence_refs : Array[String]
   note : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct AcceptanceReviewReceipt {
   contract_id : String
   review_id : String
@@ -22,19 +24,20 @@ pub(all) struct AcceptanceReviewReceipt {
   review_authority_id : String
   receipt_artifact : String
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror AcceptanceReviewError {
   InvalidAcceptanceReview(Array[String])
   AcceptanceReviewItemUnavailable(String)
   AcceptanceReviewIdentityMismatch(
     field~ : String,
     expected~ : String,
-    actual~ : String
+    actual~ : String,
   )
   AcceptanceReviewConflict(String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn decode_criterion_review(value : Json) -> AcceptanceCriterionReview raise {

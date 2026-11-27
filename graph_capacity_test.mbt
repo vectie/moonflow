@@ -1,5 +1,5 @@
 ///|
-fn capacity_scenario(capacity : Int) -> Json {
+fn capacity_scenario(capacity : Int32) -> Json {
   {
     "contract_id": "moonflow.capacity-scenario.v1",
     "graph_id": "diamond-r1",
@@ -53,7 +53,7 @@ test "capacity scenario contrasts scarce and expanded capacity without mutation"
   assert_eq(expanded.additional_seconds, 0)
   assert_eq(expanded.items.map(item => item.start_seconds), [0, 10, 10, 40])
   assert_eq(expanded.resources.map(resource => resource.peak_units), [2, 1])
-  assert_true(report.source_graph_digest.starts_with("sha256:"))
+  assert_true(report.source_graph_digest.has_prefix("sha256:"))
   assert_true(report.scenario_digest != expanded.scenario_digest)
   report.items[1].demands.push({ resource_id: "caller-only", units: 1, })
   assert_eq(scenario.stringify(), before_scenario)
@@ -67,7 +67,7 @@ test "capacity allocation atomically fits multiple pools and skips blocked earli
   }
   for item in items {
     guard item is Object(values) else { fail("item fixture") }
-    values["depends_on"] = ([] : Array[String]).to_json()
+    values["depends_on"] = ToJson::to_json(([] : Array[String]))
   }
   let scenario : Json = {
     "contract_id": "moonflow.capacity-scenario.v1",
@@ -96,7 +96,7 @@ test "capacity allocation releases finish ties together and accepts non-topologi
   guard graph is Object(fields) && fields["items"] is Array(items) else {
     fail("graph")
   }
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let scenario = capacity_scenario(2)
   capacity_replace_item(scenario, "right", {
     "duration_seconds": 30,
@@ -136,7 +136,9 @@ test "capacity scenario refuses malformed infeasible and unknown demands" {
       "demands": demands,
     })
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+      (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -147,7 +149,9 @@ test "capacity scenario refuses malformed infeasible and unknown demands" {
       "demands": {},
     })
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+      (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -167,16 +171,20 @@ test "capacity scenario refuses missing extra and unrelated items and fields" {
     let scenario = capacity_scenario(2)
     capacity_replace_item(scenario, "left", replacement)
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+      (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
   for key in ["contract_id", "graph_id", "typo"] {
     let scenario = capacity_scenario(2)
     guard scenario is Object(fields) else { fail("scenario") }
-    fields[key] = "wrong".to_json()
+    fields[key] = ToJson::to_json("wrong")
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+      (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -191,7 +199,9 @@ test "capacity scenario refuses missing extra and unrelated items and fields" {
       items[key] = items["left"]
     }
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+      (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -215,19 +225,23 @@ test "capacity scenario refuses invalid resources and capacity limits" {
     guard scenario is Object(fields) else { fail("scenario") }
     fields["capacities"] = capacities
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+      (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
   let scenario = capacity_scenario(2)
   guard scenario is Object(fields) else { fail("scenario") }
-  let resources : Map[String, Json] = {}
+  let resources : Map[String, Json] = Map([])
   for i in 0..<33 {
-    resources["resource-\{i}"] = (1 : Int).to_json()
+    resources["resource-\{i}"] = ToJson::to_json((1 : Int32))
   }
-  fields["capacities"] = resources.to_json()
+  fields["capacities"] = ToJson::to_json(resources)
   assert_true(
-    (try? @moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario))
+    (Ok(@moonflow.declared_graph_capacity_v1(plan_diamond_graph(), scenario)) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
 }
@@ -241,9 +255,11 @@ test "capacity scenario refuses invalid source graphs before reporting allocatio
       items[0] is Object(root) else {
       fail("graph")
     }
-    root["depends_on"] = dependencies.to_json()
+    root["depends_on"] = ToJson::to_json(dependencies)
     assert_true(
-      (try? @moonflow.declared_graph_capacity_v1(graph, capacity_scenario(2)))
+      (Ok(@moonflow.declared_graph_capacity_v1(graph, capacity_scenario(2))) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -256,21 +272,21 @@ test "capacity maximum serial horizon stays bounded and rejects 257 items" {
     fail("graph")
   }
   let template = items[0].stringify()
-  let specs : Map[String, Json] = {}
+  let specs : Map[String, Json] = Map([])
   let nodes = Array::makei(256, index => {
     let item = @json.parse(template)
     guard item is Object(values) else { fail("item") }
     let id = "step-\{index}"
-    values["work_item_id"] = id.to_json()
+    values["work_item_id"] = ToJson::to_json(id)
     specs[id] = { "duration_seconds": 604800, "demands": { "machine": 256 } }
     item
   })
-  fields["items"] = nodes.to_json()
+  fields["items"] = ToJson::to_json(nodes)
   let scenario : Json = {
     "contract_id": "moonflow.capacity-scenario.v1",
     "graph_id": "diamond-r1",
     "capacities": { "machine": 256 },
-    "items": specs.to_json(),
+    "items": ToJson::to_json(specs),
   }
   let report = @moonflow.declared_graph_capacity_v1(graph, scenario)
   assert_eq(report.scenario_duration_seconds, 154828800)
@@ -278,11 +294,14 @@ test "capacity maximum serial horizon stays bounded and rejects 257 items" {
   assert_eq(report.resources[0].peak_units, 256)
   let last = @json.parse(template)
   guard last is Object(last_fields) else { fail("last") }
-  last_fields["work_item_id"] = "step-extra".to_json()
+  last_fields["work_item_id"] = ToJson::to_json("step-extra")
   nodes.push(last)
-  fields["items"] = nodes.to_json()
+  fields["items"] = ToJson::to_json(nodes)
   assert_true(
-    (try? @moonflow.declared_graph_capacity_v1(graph, scenario)) is Err(_),
+    (Ok(@moonflow.declared_graph_capacity_v1(graph, scenario)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 
@@ -297,8 +316,8 @@ test "capacity allocations satisfy resource and dependency invariants across gen
   for seed in 1..<=24 {
     let graph = @json.parse(template.stringify())
     guard graph is Object(fields) else { fail("graph") }
-    let specs : Map[String, Json] = {}
-    let dependencies : Map[String, Array[String]] = {}
+    let specs : Map[String, Json] = Map([])
+    let dependencies : Map[String, Array[String]] = Map([])
     let nodes = Array::makei(12, index => {
       let node = @json.parse(item_template)
       guard node is Object(values) else { fail("node") }
@@ -310,8 +329,8 @@ test "capacity allocations satisfy resource and dependency invariants across gen
         }
       }
       dependencies[id] = deps
-      values["work_item_id"] = id.to_json()
-      values["depends_on"] = deps.to_json()
+      values["work_item_id"] = ToJson::to_json(id)
+      values["depends_on"] = ToJson::to_json(deps)
       specs[id] = {
         "duration_seconds": 1 + (seed * 3 + index * 5) % 9,
         "demands": {
@@ -321,12 +340,12 @@ test "capacity allocations satisfy resource and dependency invariants across gen
       }
       node
     })
-    fields["items"] = nodes.to_json()
+    fields["items"] = ToJson::to_json(nodes)
     let scenario : Json = {
       "contract_id": "moonflow.capacity-scenario.v1",
       "graph_id": "diamond-r1",
       "capacities": { "a": 4, "b": 3 },
-      "items": specs.to_json(),
+      "items": ToJson::to_json(specs),
     }
     let report = @moonflow.declared_graph_capacity_v1(graph, scenario)
     assert_eq(report.items.length(), 12)

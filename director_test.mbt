@@ -1,10 +1,10 @@
 ///|
 fn director_capability(
   adapter_id : String,
-  healthy? : Bool = true,
-  authority? : String = "sandbox-execution",
-  ceiling? : String = "scenario-qualified",
-) -> AdapterCapability {
+  healthy~ : Bool = true,
+  authority~ : String = "sandbox-execution",
+  ceiling~ : String = "scenario-qualified",
+) -> @moonflow.AdapterCapability {
   {
     adapter_id,
     product_id: "moonmoon",
@@ -21,7 +21,7 @@ fn director_capability(
 }
 
 ///|
-fn director_requirement() -> DirectorRequirement {
+fn director_requirement() -> @moonflow.DirectorRequirement {
   {
     requirement_id: "requirement-simulate",
     product_id: "moonmoon",
@@ -35,7 +35,7 @@ fn director_requirement() -> DirectorRequirement {
 
 ///|
 test "director selects only a healthy contract and claim compatible adapter" {
-  let decision = select_adapter(
+  let decision = @moonflow.select_adapter(
     [
       director_capability("unhealthy", healthy=false),
       director_capability("low-claim", ceiling="simulation-evidence"),
@@ -55,7 +55,7 @@ test "director selects only a healthy contract and claim compatible adapter" {
 
 ///|
 test "director fails closed when authority is incompatible" {
-  let decision = select_adapter(
+  let decision = @moonflow.select_adapter(
     [director_capability("observe-only", authority="observe")],
     director_requirement(),
   )
@@ -66,10 +66,10 @@ test "director fails closed when authority is incompatible" {
 
 ///|
 test "unknown outcome reconciles before retry and every retry preserves evidence" {
-  let unknown = director_retry_decision(UnknownOutcome)
+  let unknown = @moonflow.director_retry_decision(UnknownOutcome)
   assert_true(unknown.requires_reconciliation)
   assert_eq(unknown.action, "reconcile-before-any-retry")
-  let failures : Array[DirectorFailureClass] = [
+  let failures : Array[@moonflow.DirectorFailureClass] = [
     TransientFailure,
     QualityRejection,
     AuthorityDenial,
@@ -77,7 +77,7 @@ test "unknown outcome reconciles before retry and every retry preserves evidence
     UnknownOutcome,
   ]
   for failure in failures {
-    let decision = director_retry_decision(failure)
+    let decision = @moonflow.director_retry_decision(failure)
     assert_true(decision.preserves_attempt_evidence)
     assert_true(decision.reuses_idempotency_lineage)
   }
@@ -115,9 +115,9 @@ test "director derives a stable request from declared execution binding" {
   guard projection.find_item("work-research") is Some(item) else {
     fail("expected item")
   }
-  let requirement = director_requirement_for_item(item)
+  let requirement = @moonflow.director_requirement_for_item(item)
   assert_eq(requirement.operation, "query-evidence")
-  let request = director_request_for_item(
+  let request = @moonflow.director_request_for_item(
     projection, item, "sha256:input", "2026-07-12T00:01:00Z",
   )
   assert_eq(request.attempt_id, "attempt-work-research-1")
@@ -132,7 +132,7 @@ test "director derives a stable request from declared execution binding" {
   guard active.find_item("work-research") is Some(active_item) else {
     fail("expected active item")
   }
-  let result = director_success_result_for_item(
+  let result = @moonflow.director_success_result_for_item(
     active_item,
     "sha256:output",
     ["evidence/output.json"],
@@ -187,6 +187,6 @@ test "director automatically hands accepted dependency artifacts downstream" {
   first.status = Accepted
   first.artifacts.push("evidence/result.json")
   guard projection.find_item("second") is Some(second) else { fail("second") }
-  let inputs = director_input_artifacts(projection, second)
+  let inputs = @moonflow.director_input_artifacts(projection, second)
   assert_true(inputs == ["goal.txt", "evidence/result.json"])
 }

@@ -1,6 +1,6 @@
 ///|
 #borrow(status)
-extern "c" fn governance_native_temporary_root(status : Ref[Int]) -> Bytes = "moonflow_storage_native_temporary_root"
+extern "c" fn governance_native_temporary_root(status : Ref[Int32]) -> Bytes = "moonflow_storage_native_temporary_root"
 
 ///|
 extern "c" fn governance_native_unique_suffix() -> Bytes = "moonflow_storage_native_unique_suffix"
@@ -131,7 +131,7 @@ test "FLOW-5A filesystem restart after every transition is authoritative" {
       chain.policy,
       restarted.replay(chain.workflow),
     )
-    assert_eq(projection.revision(), Int64::from_int(index + 1))
+    assert_eq(projection.revision(), (index + 1).to_int64())
   }
   guard projection.receipt() is Some(restarted_receipt) else {
     fail("missing restart-each receipt")

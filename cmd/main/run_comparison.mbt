@@ -10,7 +10,7 @@ async fn read_comparison_events(
   guard data.binary().length() <= 8388608 else {
     fail("Run comparison event store exceeds 8,388,608 bytes")
   }
-  @moonflow.decode_event_array(@json.parse(data.text(), max_nesting_depth=64))
+  @moonflow.decode_event_array(@json.parse(data.text()))
 }
 
 ///|
@@ -37,7 +37,7 @@ async fn show_run_comparison(
     if format == "--text" {
       @moonflow.run_comparison_text_v1(report)
     } else {
-      report.to_json().stringify(indent=2)
+      ToJson::to_json(report).stringify(indent=2)
     },
   )
 }

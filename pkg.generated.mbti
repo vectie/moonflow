@@ -30,7 +30,7 @@ pub fn canonical_authority_classes() -> Array[String]
 
 pub fn capability_catalog_contract_v1() -> String
 
-pub fn capability_guarded_events_from_work_graph_v1(Json, Json, String) -> Array[RuntimeEvent] raise
+pub fn capability_guarded_events_from_work_graph_v1(@json.Json, @json.Json, String) -> Array[RuntimeEvent] raise
 
 pub fn capability_loop_contract_version() -> String
 
@@ -38,121 +38,121 @@ pub fn capability_source_bundle_contract_v1() -> String
 
 pub fn claim_class_rank(String) -> Int32?
 
-pub fn compare_declared_graphs_v1(Json, Json) -> DeclaredGraphComparisonV1 raise
+pub fn compare_declared_graphs_v1(@json.Json, @json.Json) -> DeclaredGraphComparisonV1 raise
 
 pub fn compare_run_events_v1(String, Array[RuntimeEvent], String, Array[RuntimeEvent]) -> RunComparisonV1 raise
 
-pub fn compile_capability_catalog_json_v1(Json) -> Json raise
+pub fn compile_capability_catalog_json_v1(@json.Json) -> @json.Json raise
 
-pub fn compile_capability_catalog_v1(Json) -> CapabilityCatalogV1 raise
+pub fn compile_capability_catalog_v1(@json.Json) -> CapabilityCatalogV1 raise
 
-pub fn compile_work_graph_capabilities_at_v1(Json, CapabilityCatalogV1, String) -> GraphCapabilityReportV1 raise
+pub fn compile_work_graph_capabilities_at_v1(@json.Json, CapabilityCatalogV1, String) -> GraphCapabilityReportV1 raise
 
-pub fn compile_work_graph_capabilities_v1(Json, CapabilityCatalogV1) -> GraphCapabilityReportV1 raise
+pub fn compile_work_graph_capabilities_v1(@json.Json, CapabilityCatalogV1) -> GraphCapabilityReportV1 raise
 
-pub fn compose_declared_graph_v1(Json) -> Json raise
+pub fn compose_declared_graph_v1(@json.Json) -> @json.Json raise
 
-pub fn conformant_events_from_work_graph_at_v1(Json, CapabilityCatalogV1, String) -> Array[RuntimeEvent] raise
+pub fn conformant_events_from_work_graph_at_v1(@json.Json, CapabilityCatalogV1, String) -> Array[RuntimeEvent] raise
 
-pub fn conformant_events_from_work_graph_v1(Json, CapabilityCatalogV1) -> Array[RuntimeEvent] raise
+pub fn conformant_events_from_work_graph_v1(@json.Json, CapabilityCatalogV1) -> Array[RuntimeEvent] raise
 
-pub fn declared_change_impact_v1(Json, Array[String]) -> ChangeImpactV1 raise
+pub fn declared_change_impact_v1(@json.Json, Array[String]) -> ChangeImpactV1 raise
 
-pub fn declared_graph_capacity_v1(Json, Json) -> GraphCapacityV1 raise
+pub fn declared_graph_capacity_v1(@json.Json, @json.Json) -> GraphCapacityV1 raise
 
 pub fn declared_graph_comparison_text_v1(DeclaredGraphComparisonV1) -> String
 
-pub fn declared_graph_dot_v1(Json) -> String raise
+pub fn declared_graph_dot_v1(@json.Json) -> String raise
 
-pub fn declared_graph_map_v1(Json) -> DeclaredGraphMapV1 raise
+pub fn declared_graph_map_v1(@json.Json) -> DeclaredGraphMapV1 raise
 
 pub fn declared_graph_route_text_v1(DeclaredGraphRouteV1) -> String
 
-pub fn declared_graph_route_v1(Json, String, String) -> DeclaredGraphRouteV1 raise
+pub fn declared_graph_route_v1(@json.Json, String, String) -> DeclaredGraphRouteV1 raise
 
-pub fn declared_graph_timing_v1(Json, Json) -> GraphTimingV1 raise
+pub fn declared_graph_timing_v1(@json.Json, @json.Json) -> GraphTimingV1 raise
 
-pub fn declared_plan_form_v1(DeclaredPlanDraftV1) -> Json raise
+pub fn declared_plan_form_v1(DeclaredPlanDraftV1) -> @json.Json raise
 
-pub fn declared_plan_from_csv_v1(Json, String, String, String, String) -> CsvPlanImportV1 raise
+pub fn declared_plan_from_csv_v1(@json.Json, String, String, String, String) -> CsvPlanImportV1 raise
 
-pub fn declared_plan_from_directory_v1(Json, Json, Array[String], String, String) -> DirectoryPlanImportV1 raise
+pub fn declared_plan_from_directory_v1(@json.Json, @json.Json, Array[String], String, String) -> DirectoryPlanImportV1 raise
 
-pub fn declared_plan_from_form_v1(Json, String, String) -> DeclaredPlanDraftV1 raise
+pub fn declared_plan_from_form_v1(@json.Json, String, String) -> DeclaredPlanDraftV1 raise
 
-pub fn declared_plan_from_joined_workflow_v1(Json, Json, Json, String, String, String, String) -> JoinedWorkflowPlanImportV1 raise
+pub fn declared_plan_from_joined_workflow_v1(@json.Json, @json.Json, @json.Json, String, String, String, String) -> JoinedWorkflowPlanImportV1 raise
 
-pub fn declared_plan_from_matrix_v1(Json, Json, Json, String, String) -> MatrixPlanImportV1 raise
+pub fn declared_plan_from_matrix_v1(@json.Json, @json.Json, @json.Json, String, String) -> MatrixPlanImportV1 raise
 
 pub fn declared_plan_from_mermaid_text_v1(String, String, String, String, String) -> MermaidPlanImportV1 raise
 
-pub fn declared_plan_from_mermaid_v1(Json, Json, String, String, String) -> MermaidPlanImportV1 raise
+pub fn declared_plan_from_mermaid_v1(@json.Json, @json.Json, String, String, String) -> MermaidPlanImportV1 raise
 
-pub fn declared_plan_from_payloads_v1(Json, Json, Json, String, String, String) -> PayloadPlanImportV1 raise
+pub fn declared_plan_from_payloads_v1(@json.Json, @json.Json, @json.Json, String, String, String) -> PayloadPlanImportV1 raise
 
-pub fn declared_plan_from_queue_v1(Json, Json, String, String, String) -> QueuePlanImportV1 raise
+pub fn declared_plan_from_queue_v1(@json.Json, @json.Json, String, String, String) -> QueuePlanImportV1 raise
 
-pub fn declared_plan_from_records_v1(Json, Json, String, String, String) -> RecordsPlanImportV1 raise
+pub fn declared_plan_from_records_v1(@json.Json, @json.Json, String, String, String) -> RecordsPlanImportV1 raise
 
-pub fn declared_plan_from_subgraph_v1(Json, Array[String], String, String) -> SubgraphPlanSelectionV1 raise
+pub fn declared_plan_from_subgraph_v1(@json.Json, Array[String], String, String) -> SubgraphPlanSelectionV1 raise
 
-pub fn declared_plan_from_table_v1(Json, Json, String, String, String) -> TablePlanExpansionV1 raise
+pub fn declared_plan_from_table_v1(@json.Json, @json.Json, String, String, String) -> TablePlanExpansionV1 raise
 
-pub fn declared_plan_from_waves_v1(Json, Int32, String, String) -> WavePlanV1 raise
+pub fn declared_plan_from_waves_v1(@json.Json, Int32, String, String) -> WavePlanV1 raise
 
-pub fn declared_plan_from_workflow_payloads_v1(Json, Json, String, String, String) -> WorkflowPayloadPlanImportV1 raise
+pub fn declared_plan_from_workflow_payloads_v1(@json.Json, @json.Json, String, String, String) -> WorkflowPayloadPlanImportV1 raise
 
-pub fn declared_plan_from_worksheet_v1(Json, String, String, String) -> PlanWorksheetImportV1 raise
+pub fn declared_plan_from_worksheet_v1(@json.Json, String, String, String) -> PlanWorksheetImportV1 raise
 
-pub fn declared_plan_worksheet_csv_v1(Json) -> String raise
+pub fn declared_plan_worksheet_csv_v1(@json.Json) -> String raise
 
-pub fn decode_acceptance_review_receipt(Json) -> AcceptanceReviewReceipt raise
+pub fn decode_acceptance_review_receipt(@json.Json) -> AcceptanceReviewReceipt raise
 
-pub fn decode_adapter_capabilities(Json) -> Array[AdapterCapability] raise
+pub fn decode_adapter_capabilities(@json.Json) -> Array[AdapterCapability] raise
 
-pub fn decode_adapter_capabilities_at_v1(Json, String) -> Array[AdapterCapability] raise
+pub fn decode_adapter_capabilities_at_v1(@json.Json, String) -> Array[AdapterCapability] raise
 
-pub fn decode_adapter_capability(Json) -> AdapterCapability raise
+pub fn decode_adapter_capability(@json.Json) -> AdapterCapability raise
 
-pub fn decode_adapter_declaration_v1(Json) -> AdapterDeclarationV1 raise
+pub fn decode_adapter_declaration_v1(@json.Json) -> AdapterDeclarationV1 raise
 
-pub fn decode_adapter_health_attestation_v1(Json) -> AdapterHealthAttestationV1 raise
+pub fn decode_adapter_health_attestation_v1(@json.Json) -> AdapterHealthAttestationV1 raise
 
-pub fn decode_adapter_request(Json) -> AdapterRequest raise
+pub fn decode_adapter_request(@json.Json) -> AdapterRequest raise
 
-pub fn decode_adapter_result(Json) -> AdapterResult raise
+pub fn decode_adapter_result(@json.Json) -> AdapterResult raise
 
-pub fn decode_capability_activation_projection_v1(Json) -> CapabilityActivationProjectionV1 raise
+pub fn decode_capability_activation_projection_v1(@json.Json) -> CapabilityActivationProjectionV1 raise
 
-pub fn decode_capability_activation_request_v1(Json) -> CapabilityActivationRequestV1 raise
+pub fn decode_capability_activation_request_v1(@json.Json) -> CapabilityActivationRequestV1 raise
 
-pub fn decode_capability_catalog_v1(Json) -> CapabilityCatalogV1 raise
+pub fn decode_capability_catalog_v1(@json.Json) -> CapabilityCatalogV1 raise
 
-pub fn decode_capability_observation_v1(Json) -> CapabilityObservationV1 raise
+pub fn decode_capability_observation_v1(@json.Json) -> CapabilityObservationV1 raise
 
-pub fn decode_capability_settlement_request_v1(Json) -> CapabilitySettlementRequestV1 raise
+pub fn decode_capability_settlement_request_v1(@json.Json) -> CapabilitySettlementRequestV1 raise
 
-pub fn decode_declared_plan_draft_v1(Json) -> DeclaredPlanDraftV1 raise
+pub fn decode_declared_plan_draft_v1(@json.Json) -> DeclaredPlanDraftV1 raise
 
-pub fn decode_director_requirement(Json) -> DirectorRequirement raise
+pub fn decode_director_requirement(@json.Json) -> DirectorRequirement raise
 
-pub fn decode_directory_plan_selection_v1(Json) -> DirectoryPlanSelectionV1 raise
+pub fn decode_directory_plan_selection_v1(@json.Json) -> DirectoryPlanSelectionV1 raise
 
-pub fn decode_event_array(Json) -> Array[RuntimeEvent] raise
+pub fn decode_event_array(@json.Json) -> Array[RuntimeEvent] raise
 
-pub fn decode_evidence_bundle_spec(Json) -> EvidenceBundleSpec raise
+pub fn decode_evidence_bundle_spec(@json.Json) -> EvidenceBundleSpec raise
 
-pub fn decode_input_capture_policies_v1(Json) -> Array[Json] raise
+pub fn decode_input_capture_policies_v1(@json.Json) -> Array[@json.Json] raise
 
-pub fn decode_pack_capability_manifest_v1(Json) -> PackCapabilityManifestV1 raise
+pub fn decode_pack_capability_manifest_v1(@json.Json) -> PackCapabilityManifestV1 raise
 
-pub fn decode_plan_item_edit_v1(Json) -> PlanItemEditV1 raise
+pub fn decode_plan_item_edit_v1(@json.Json) -> PlanItemEditV1 raise
 
-pub fn decode_responsibility_change_v1(Json) -> ResponsibilityChangeV1 raise
+pub fn decode_responsibility_change_v1(@json.Json) -> ResponsibilityChangeV1 raise
 
-pub fn decode_runtime_event(Json) -> RuntimeEvent raise
+pub fn decode_runtime_event(@json.Json) -> RuntimeEvent raise
 
-pub fn decode_unattended_manifest(Json) -> UnattendedManifest raise
+pub fn decode_unattended_manifest(@json.Json) -> UnattendedManifest raise
 
 pub fn director_input_artifacts(RunProjection, RuntimeItem) -> Array[String]
 
@@ -168,11 +168,11 @@ pub fn edit_declared_plan_item_v1(DeclaredPlanDraftV1, PlanItemEditV1) -> Declar
 
 pub fn empty_projection(String) -> RunProjection
 
-pub fn event_array_json(Array[RuntimeEvent]) -> Json
+pub fn event_array_json(Array[RuntimeEvent]) -> @json.Json
 
 pub fn event_kind_from_id(String) -> EventKind raise
 
-pub fn events_from_work_graph(Json) -> Array[RuntimeEvent] raise
+pub fn events_from_work_graph(@json.Json) -> Array[RuntimeEvent] raise
 
 pub fn evidence_bundle_manifest(EvidenceBundleSpec, Array[EvidenceBundleEntry], String, String) -> EvidenceBundleManifest raise
 
@@ -196,11 +196,11 @@ pub fn prepare_declared_plan_v1(DeclaredPlanDraftV1, CapabilityCatalogV1, String
 
 pub fn preview_declared_plan_revision_v1(DeclaredPlanDraftV1, PreparedDeclaredPlanV1, RunProjection, String, String, input_digests? : Map[String, String]) -> RunRevisionResult raise
 
-pub fn product_attestation_issues(Json, UnattendedDriver, AdapterRequest, AdapterResult) -> Array[String]
+pub fn product_attestation_issues(@json.Json, UnattendedDriver, AdapterRequest, AdapterResult) -> Array[String]
 
 pub fn product_id() -> String
 
-pub fn projection_json(RunProjection) -> Json
+pub fn projection_json(RunProjection) -> @json.Json
 
 pub fn protocol_id() -> String
 
@@ -224,15 +224,15 @@ pub fn responsibility_v1(RunProjection, String) -> ResponsibilityChangeV1?
 
 pub fn result_data_csv_v1(ResultDataTableV1) -> String
 
-pub fn result_data_sources_v1(Array[RunProjection], Json) -> Array[String] raise
+pub fn result_data_sources_v1(Array[RunProjection], @json.Json) -> Array[String] raise
 
-pub fn result_data_table_v1(Array[RunProjection], Json, Map[String, Bytes]) -> ResultDataTableV1 raise
+pub fn result_data_table_v1(Array[RunProjection], @json.Json, Map[String, Bytes]) -> ResultDataTableV1 raise
 
 pub fn results_table_csv_v1(ResultsTableV1) -> String
 
 pub fn results_table_v1(Array[RunProjection]) -> ResultsTableV1 raise
 
-pub fn revise_run(RunProjection, Json, String, String, String, input_digests? : Map[String, String]) -> RunRevisionResult raise
+pub fn revise_run(RunProjection, @json.Json, String, String, String, input_digests? : Map[String, String]) -> RunRevisionResult raise
 
 pub fn run_comparison_text_v1(RunComparisonV1) -> String raise
 
@@ -240,7 +240,7 @@ pub fn run_history_text_v1(RunHistoryV1) -> String raise
 
 pub fn run_history_v1(String, Array[RuntimeEvent], work_item_id? : String) -> RunHistoryV1 raise
 
-pub fn runtime_event_json(RuntimeEvent) -> Json
+pub fn runtime_event_json(RuntimeEvent) -> @json.Json
 
 pub fn runtime_protocol_id() -> String
 
@@ -250,24 +250,26 @@ pub fn single_step_request_for_item(RunProjection, RuntimeItem, String, String) 
 
 pub fn single_step_validate_result(AdapterRequest, AdapterResult, String, String, Array[String]) -> Unit raise
 
-pub fn splice_declared_graph_v1(Json) -> Json raise
+pub fn splice_declared_graph_v1(@json.Json) -> @json.Json raise
 
-pub fn start_declared_plan_v1(Json, String, String, String) -> DeclaredPlanDraftV1 raise
+pub fn start_declared_plan_v1(@json.Json, String, String, String) -> DeclaredPlanDraftV1 raise
 
-pub fn validate_adapter_capability(Json) -> AdapterCapability raise AdapterContractError
+pub fn validate_adapter_capability(@json.Json) -> AdapterCapability raise AdapterContractError
 
 pub fn versioned_operation_ref(String, String, String) -> String
 
 pub fn versioned_schema_ref(String, String, String) -> String
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror AcceptanceReviewError {
   InvalidAcceptanceReview(Array[String])
   AcceptanceReviewItemUnavailable(String)
   AcceptanceReviewIdentityMismatch(field~ : String, expected~ : String, actual~ : String)
   AcceptanceReviewConflict(String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror AdapterContractError {
   InvalidAdapterRequest(Array[String])
   InvalidAdapterResult(Array[String])
@@ -276,8 +278,9 @@ pub(all) suberror AdapterContractError {
   AdapterRuntimeItemNotReady(item_id~ : String, status~ : String)
   AdapterAttemptUnavailable(String)
   AdapterReceiptConflict(String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror FlowError {
   EmptyEventId
   InvalidResponsibility(String)
@@ -301,16 +304,18 @@ pub(all) suberror FlowError {
   UnsupportedAttemptStatus(item_id~ : String, status~ : String)
   MissingAcceptanceReview(String)
   MissingAcceptanceReviewField(item_id~ : String, field~ : String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AcceptanceCriterionReview {
   criterion : String
   satisfied : Bool
   evidence_refs : Array[String]
   note : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AcceptanceReviewReceipt {
   contract_id : String
   review_id : String
@@ -326,9 +331,10 @@ pub(all) struct AcceptanceReviewReceipt {
   review_authority_id : String
   receipt_artifact : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn AcceptanceReviewReceipt::quality_issues(Self) -> Array[String]
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.ToJson)
 pub(all) enum AdapterAttemptStatus {
   Submitted
   Running
@@ -336,10 +342,11 @@ pub(all) enum AdapterAttemptStatus {
   Failed
   Cancelled
   Unknown
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug)
+}
 pub fn AdapterAttemptStatus::id(Self) -> String
 pub fn AdapterAttemptStatus::is_terminal(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AdapterCapability {
   adapter_id : String
   product_id : String
@@ -352,9 +359,10 @@ pub(all) struct AdapterCapability {
   healthy : Bool
   supports_cancel : Bool
   supports_reconcile : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn AdapterCapability::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterDeclarationV1 {
   contract_id : String
   adapter_id : String
@@ -363,8 +371,9 @@ pub(all) struct AdapterDeclarationV1 {
   pack_version : String
   protocol : String
   operations : Array[AdapterOperationDeclarationV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterHealthAttestationV1 {
   contract_id : String
   adapter_id : String
@@ -378,15 +387,17 @@ pub(all) struct AdapterHealthAttestationV1 {
   operation_refs : Array[String]
   evidence_ref : String
   evidence_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AdapterOperationDeclarationV1 {
   operation_id : String
   claim_ceiling : String
   supports_cancel : Bool
   supports_reconcile : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AdapterRequest {
   request_id : String
   run_id : String
@@ -406,9 +417,10 @@ pub(all) struct AdapterRequest {
   input_artifacts : Array[String]
   timeout_ms : Int32
   created_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn AdapterRequest::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct AdapterResult {
   result_id : String
   request_id : String
@@ -422,9 +434,10 @@ pub(all) struct AdapterResult {
   error_kind : String
   compensable : Bool
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn AdapterResult::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityActivationProjectionV1 {
   contract_version : String
   activation_id : String
@@ -445,10 +458,11 @@ pub(all) struct CapabilityActivationProjectionV1 {
   activated_at : Int64
   observations : Array[CapabilityObservationV1]
   settlement : CapabilitySettlementRequestV1?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn CapabilityActivationProjectionV1::record_observation(Self, CapabilityObservationV1) -> Self raise
 pub fn CapabilityActivationProjectionV1::settle(Self, CapabilitySettlementRequestV1) -> Self raise
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityActivationRequestV1 {
   contract_version : String
   request : CapabilityRecordRefV1
@@ -468,8 +482,9 @@ pub(all) struct CapabilityActivationRequestV1 {
   adoption_authorized : Bool
   source_side_effects_applied : Bool
   activation_side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityCatalogV1 {
   contract_id : String
   catalog_id : String
@@ -478,17 +493,19 @@ pub(all) struct CapabilityCatalogV1 {
   products : Array[CapabilityProductV1]
   operations : Array[CapabilityOperationV1]
   issues : Array[CapabilityConformanceIssueV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn CapabilityCatalogV1::adapter_capabilities(Self) -> Array[AdapterCapability]
 pub fn CapabilityCatalogV1::adapter_capabilities_at(Self, String) -> Array[AdapterCapability] raise
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityConformanceIssueV1 {
   code : String
   subject : String
   detail : String
   suggestions : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityObservationV1 {
   observation_id : String
   scope_id : String
@@ -499,8 +516,9 @@ pub(all) struct CapabilityObservationV1 {
   reward_evidence : CapabilityRecordRefV1
   accepted : Bool
   recorded_at : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityOperationV1 {
   operation_ref : String
   product_id : String
@@ -521,20 +539,23 @@ pub(all) struct CapabilityOperationV1 {
   health_valid_until : String
   health_evidence_ref : String
   health_evidence_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityProductV1 {
   product_id : String
   pack_id : String
   pack_version : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityRecordRefV1 {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityResolutionV1 {
   contract_version : String
   scope_id : String
@@ -545,8 +566,9 @@ pub(all) struct CapabilityResolutionV1 {
   activation_id : String
   experiment : CapabilityRecordRefV1
   status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilitySettlementRequestV1 {
   contract_version : String
   settlement_id : String
@@ -557,22 +579,25 @@ pub(all) struct CapabilitySettlementRequestV1 {
   reviewer_authority_ref : String
   review_evidence : CapabilityRecordRefV1
   settled_at : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ChangeImpactItemV1 {
   work_item_id : String
   dependency_distance : Int32
   impacted_prerequisite_ids : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ChangeImpactV1 {
   contract_id : String
   source_graph_digest : String
   changed_item_ids : Array[String]
   affected_items : Array[ChangeImpactItemV1]
   unaffected_item_ids : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CheckpointMigrationDecision {
   child_work_item_id : String
   source_work_item_id : String
@@ -580,16 +605,18 @@ pub(all) struct CheckpointMigrationDecision {
   decision : String
   reason : String
   evidence_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CsvPlanImportV1 {
   contract_id : String
   template_work_item_id : String
   csv_digest : String
   row_count : Int32
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DeclaredGraphComparisonV1 {
   contract_id : String
   book_id : String
@@ -600,8 +627,9 @@ pub(all) struct DeclaredGraphComparisonV1 {
   items : Array[GraphItemChangeV1]
   before_impact : ChangeImpactV1
   after_impact : ChangeImpactV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DeclaredGraphMapV1 {
   contract_id : String
   graph_id : String
@@ -611,16 +639,18 @@ pub(all) struct DeclaredGraphMapV1 {
   root_item_ids : Array[String]
   leaf_item_ids : Array[String]
   edge_count : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DeclaredGraphNodeV1 {
   work_item_id : String
   product_id : String
   operation : String
   depends_on : Array[String]
   layer : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DeclaredGraphRouteV1 {
   contract_id : String
   graph_id : String
@@ -633,9 +663,10 @@ pub(all) struct DeclaredGraphRouteV1 {
   corridor_item_ids : Array[String]
   corridor_edges : Array[DeclaredRouteEdgeV1]
   outside_prerequisite_edges : Array[DeclaredRouteEdgeV1]
-} derive(Eq, @debug.Debug)
-pub impl ToJson for DeclaredGraphRouteV1
+}
+pub impl @json.ToJson for DeclaredGraphRouteV1
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct DeclaredPlanDraftV1 {
   contract_id : String
   draft_id : String
@@ -645,36 +676,41 @@ pub struct DeclaredPlanDraftV1 {
   recorded_at : String
   edits : Array[PlanItemEditV1]
   added_templates : Map[String, String]?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DeclaredRouteEdgeV1 {
   prerequisite_id : String
   consumer_id : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DirectorCandidateReview {
   adapter_id : String
   accepted : Bool
   reasons : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DirectorDecision {
   contract_id : String
   requirement_id : String
   selected_adapter_id : String
   accepted : Bool
   reviews : Array[DirectorCandidateReview]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.ToJson)
 pub(all) enum DirectorFailureClass {
   TransientFailure
   QualityRejection
   AuthorityDenial
   PermanentIncompatibility
   UnknownOutcome
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug)
+}
 pub fn DirectorFailureClass::id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DirectorRequirement {
   requirement_id : String
   product_id : String
@@ -683,29 +719,33 @@ pub(all) struct DirectorRequirement {
   input_contracts : Array[String]
   output_contracts : Array[String]
   required_claim : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DirectorRetryDecision {
   failure_class : DirectorFailureClass
   action : String
   preserves_attempt_evidence : Bool
   reuses_idempotency_lineage : Bool
   requires_reconciliation : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DirectoryPlanEntryV1 {
   work_item_id : String
   artifact_ref : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DirectoryPlanImportV1 {
   contract_id : String
   selection_digest : String
   inventory_digest : String
   entries : Array[DirectoryPlanEntryV1]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DirectoryPlanSelectionV1 {
   contract_id : String
   directory_ref : String
@@ -713,8 +753,9 @@ pub(all) struct DirectoryPlanSelectionV1 {
   suffixes : Array[String]
   recursive : Bool
   id_prefix : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.ToJson)
 pub(all) enum EventKind {
   RunCreated
   ItemRegistered
@@ -733,9 +774,10 @@ pub(all) enum EventKind {
   AttemptReconciled
   CheckpointReused
   ResponsibilityChanged
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug)
+}
 pub fn EventKind::id(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EvidenceBundleEntry {
   artifact_ref : String
   object_ref : String
@@ -745,31 +787,35 @@ pub(all) struct EvidenceBundleEntry {
   result_id : String
   sha256 : String
   size_bytes : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EvidenceBundleManifest {
   contract_id : String
   bundle_id : String
   content_digest : String
   entries : Array[EvidenceBundleEntry]
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn EvidenceBundleManifest::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EvidenceBundleSpec {
   contract_id : String
   bundle_id : String
   sources : Array[EvidenceSourceSpec]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EvidenceSourceSpec {
   artifact_ref : String
   producer_product_id : String
   contract_id : String
   claim_class : String
   result_id : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GraphCapabilityBindingV1 {
   work_item_id : String
   operation_ref : String
@@ -779,8 +825,9 @@ pub(all) struct GraphCapabilityBindingV1 {
   authority : String
   claim_ceiling : String
   review_required : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GraphCapabilityReportV1 {
   contract_id : String
   catalog_id : String
@@ -789,13 +836,15 @@ pub(all) struct GraphCapabilityReportV1 {
   bindings : Array[GraphCapabilityBindingV1]
   issues : Array[CapabilityConformanceIssueV1]
   catalog_issues : Array[CapabilityConformanceIssueV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphCapacityDemandV1 {
   resource_id : String
   units : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphCapacityItemV1 {
   work_item_id : String
   duration_seconds : Int32
@@ -804,14 +853,16 @@ pub(all) struct GraphCapacityItemV1 {
   finish_seconds : Int32
   resource_wait_seconds : Int32
   demands : Array[GraphCapacityDemandV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphCapacityResourceV1 {
   resource_id : String
   capacity : Int32
   peak_units : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphCapacityV1 {
   contract_id : String
   graph_id : String
@@ -824,29 +875,33 @@ pub(all) struct GraphCapacityV1 {
   start_order : Array[String]
   resources : Array[GraphCapacityResourceV1]
   items : Array[GraphCapacityItemV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphFieldChangeV1 {
   field : String
   before_present : Bool
-  before : Json
+  before : @json.Json
   after_present : Bool
-  after : Json
-} derive(Eq, ToJson, @debug.Debug)
+  after : @json.Json
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphItemChangeV1 {
   declaration_id : String
   change : String
-  before : Json
-  after : Json
+  before : @json.Json
+  after : @json.Json
   fields : Array[GraphFieldChangeV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphTimingEdgeV1 {
   prerequisite_item_id : String
   consumer_item_id : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphTimingItemV1 {
   work_item_id : String
   duration_seconds : Int32
@@ -856,8 +911,9 @@ pub(all) struct GraphTimingItemV1 {
   latest_finish_seconds : Int32
   slack_seconds : Int32
   critical : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GraphTimingV1 {
   contract_id : String
   graph_id : String
@@ -867,32 +923,36 @@ pub(all) struct GraphTimingV1 {
   items : Array[GraphTimingItemV1]
   critical_item_ids : Array[String]
   critical_edges : Array[GraphTimingEdgeV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct JoinedWorkflowPlanImportV1 {
   contract_id : String
   primary_digest : String
   lookup_digest : String
   join_digest : String
-  joined_records : Array[Json]
+  joined_records : Array[@json.Json]
   unmatched_primary_rows : Array[Int32]
   unused_lookup_rows : Array[Int32]
   workflow : WorkflowPayloadPlanImportV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MatrixPlanImportV1 {
   contract_id : String
   matrix_digest : String
-  combinations : Array[Json]
+  combinations : Array[@json.Json]
   payloads : PayloadPlanImportV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MermaidPlanEdgeV1 {
   prerequisite : String
   dependent : String
   line_number : Int32
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MermaidPlanImportV1 {
   contract_id : String
   diagram : String
@@ -902,15 +962,17 @@ pub(all) struct MermaidPlanImportV1 {
   nodes : Array[MermaidPlanNodeV1]
   edges : Array[MermaidPlanEdgeV1]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct MermaidPlanNodeV1 {
   node_id : String
   label : String
   line_number : Int32
   template_work_item_id : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct OwnerActionV1 {
   work_item_id : String
   product_id : String
@@ -920,8 +982,9 @@ pub(all) struct OwnerActionV1 {
   next_role : String?
   reasons : Array[String]
   depends_on : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct OwnerEvidenceV1 {
   work_item_id : String
   attempt_id : String
@@ -931,8 +994,9 @@ pub(all) struct OwnerEvidenceV1 {
   review_id : String
   review_artifact : String
   reviewer_id : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct OwnerSummaryV1 {
   contract_id : String
   run_id : String
@@ -950,22 +1014,25 @@ pub(all) struct OwnerSummaryV1 {
   actions : Array[OwnerActionV1]
   evidence : Array[OwnerEvidenceV1]
   acceptance_boundary : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackCapabilityManifestV1 {
   pack_id : String
   product_id : String
   pack_version : String
   schemas : Array[PackSchemaDescriptorV1]
   tools : Array[PackToolDescriptorV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackSchemaDescriptorV1 {
   id : String
   version : String
   path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackToolDescriptorV1 {
   id : String
   owner_product : String
@@ -974,15 +1041,17 @@ pub(all) struct PackToolDescriptorV1 {
   authority : String
   idempotent : Bool
   review_required : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PayloadPlanArtifactV1 {
   work_item_id : String
   artifact_ref : String
   sha256 : String
   json_text : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PayloadPlanImportV1 {
   contract_id : String
   records_digest : String
@@ -990,49 +1059,55 @@ pub(all) struct PayloadPlanImportV1 {
   template_digest : String
   artifacts : Array[PayloadPlanArtifactV1]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlanItemEditV1 {
   work_item_id : String
   input_artifacts : Array[String]
   depends_on : Array[String]
   acceptance_criteria : Array[String]
   timeout_ms : Int32
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PlanWorksheetImportV1 {
   contract_id : String
   csv_digest : String
   row_count : Int32
   changed_item_ids : Array[String]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PreparedDeclaredPlanV1 {
   contract_id : String
   preparation_id : String
   draft_id : String
   source_graph_id : String
   source_graph_digest : String
-  graph : Json
-  proposal : Json
+  graph : @json.Json
+  proposal : @json.Json
   capability_report : GraphCapabilityReportV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct QueuePlanEntryV1 {
   line_number : Int32
   work_item_id : String
   template_work_item_id : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct QueuePlanImportV1 {
   contract_id : String
   queue_digest : String
   mapping_digest : String
   entries : Array[QueuePlanEntryV1]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct QueuePlanMappingV1 {
   contract_id : String
   template_work_item_id_pointer : String
@@ -1041,16 +1116,18 @@ pub(all) struct QueuePlanMappingV1 {
   depends_on_pointer : String?
   acceptance_criteria_pointer : String?
   timeout_ms_pointer : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.ToJson)
 pub(all) enum ReconciliationDecision {
   Pending
   ImportSuccess
   ImportFailure
   ImportCancellation
   InvestigateUnknown
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RecordsPlanImportV1 {
   contract_id : String
   records_digest : String
@@ -1059,8 +1136,9 @@ pub(all) struct RecordsPlanImportV1 {
   template_work_item_id : String
   record_ids : Array[String]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RecordsPlanMappingV1 {
   contract_id : String
   records_pointer : String
@@ -1070,8 +1148,9 @@ pub(all) struct RecordsPlanMappingV1 {
   depends_on_pointer : String?
   acceptance_criteria_pointer : String?
   timeout_ms_pointer : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResponsibilityChangeV1 {
   contract_id : String
   event_id : String
@@ -1086,20 +1165,23 @@ pub(all) struct ResponsibilityChangeV1 {
   expected_sequence : Int32
   expected_event_id : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultDataColumnV1 {
   name : String
   pointer : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultDataMappingV1 {
   contract_id : String
   operation : String?
   output_artifact_index : Int32
   columns : Array[ResultDataColumnV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultDataRowV1 {
   source : ResultsRowV1
   data_status : String
@@ -1107,17 +1189,19 @@ pub(all) struct ResultDataRowV1 {
   artifact_ref : String
   observed_sha256 : String
   observed_size_bytes : Int32
-  values : Map[String, Json]
-} derive(Eq, ToJson, @debug.Debug)
+  values : Map[String, @json.Json]
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultDataTableV1 {
   contract_id : String
   mapping : ResultDataMappingV1
   mapping_digest : String
   runs : Array[ResultsRunV1]
   rows : Array[ResultDataRowV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultsRowV1 {
   run_id : String
   book_id : String
@@ -1146,8 +1230,9 @@ pub(all) struct ResultsRowV1 {
   reviewer_id : String
   blocker : String
   error_kind : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultsRunV1 {
   run_id : String
   book_id : String
@@ -1157,25 +1242,28 @@ pub(all) struct ResultsRunV1 {
   last_event_id : String
   recorded_at : String
   run_outcome : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ResultsTableV1 {
   contract_id : String
   runs : Array[ResultsRunV1]
   rows : Array[ResultsRowV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RunComparisonRowV1 {
   declaration_id : String
   change : String
   changed_fields : Array[String]
-  before : Json?
-  after : Json?
+  before : @json.Json?
+  after : @json.Json?
   retained_artifacts_added : Array[String]
   retained_artifacts_removed : Array[String]
-} derive(Eq, @debug.Debug)
-pub impl ToJson for RunComparisonRowV1
+}
+pub impl @json.ToJson for RunComparisonRowV1
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RunComparisonV1 {
   contract_id : String
   before_head : ResultsRunV1
@@ -1185,17 +1273,19 @@ pub(all) struct RunComparisonV1 {
   changed_count : Int32
   unchanged_count : Int32
   rows : Array[RunComparisonRowV1]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RunHistoryEntryV1 {
-  event : Json
+  event : @json.Json
   before : RunHistoryStateV1?
   after : RunHistoryStateV1?
   run_outcome_before : String
   run_outcome_after : String
-} derive(Eq, @debug.Debug)
-pub impl ToJson for RunHistoryEntryV1
+}
+pub impl @json.ToJson for RunHistoryEntryV1
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RunHistoryStateV1 {
   declaration_id : String
   product_id : String
@@ -1218,8 +1308,9 @@ pub(all) struct RunHistoryStateV1 {
   reviewer_id : String
   retained_artifacts : Array[String]
   recorded_approvals : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RunHistoryV1 {
   contract_id : String
   head : ResultsRunV1
@@ -1228,9 +1319,10 @@ pub(all) struct RunHistoryV1 {
   canonical_event_count : Int32
   duplicate_event_count : Int32
   entries : Array[RunHistoryEntryV1]
-} derive(Eq, @debug.Debug)
-pub impl ToJson for RunHistoryV1
+}
+pub impl @json.ToJson for RunHistoryV1
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RunMigrationReceipt {
   contract_id : String
   migration_id : String
@@ -1246,9 +1338,10 @@ pub(all) struct RunMigrationReceipt {
   invalidated_count : Int32
   new_count : Int32
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn RunMigrationReceipt::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RunProjection {
   run_id : String
   mut book_id : String
@@ -1259,16 +1352,18 @@ pub(all) struct RunProjection {
   applied_event_ids : Array[String]
   applied_events : Array[RuntimeEvent]
   mut outcome : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn RunProjection::apply(Self, RuntimeEvent) -> Unit raise FlowError
 pub fn RunProjection::find_item(Self, String) -> RuntimeItem?
 pub fn RunProjection::runnable_item_ids(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RunRevisionResult {
   events : Array[RuntimeEvent]
   receipt : RunMigrationReceipt
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RuntimeEvent {
   sequence : Int32
   event_id : String
@@ -1304,8 +1399,9 @@ pub(all) struct RuntimeEvent {
   artifact_id : String
   authority_id : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RuntimeItem {
   work_item_id : String
   declaration_id : String
@@ -1337,8 +1433,9 @@ pub(all) struct RuntimeItem {
   mut acceptance_reviewer_id : String
   artifacts : Array[String]
   approvals : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Compare, Eq, Hash, @debug.Debug, @json.ToJson)
 pub(all) enum RuntimeStatus {
   Proposed
   Ready
@@ -1350,24 +1447,27 @@ pub(all) enum RuntimeStatus {
   Failed
   Cancelled
   Superseded
-} derive(Compare, Eq, Hash, ToJson, @debug.Debug)
+}
 pub fn RuntimeStatus::id(Self) -> String
 pub fn RuntimeStatus::is_terminal(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SubgraphPlanSelectionV1 {
   contract_id : String
   target_item_ids : Array[String]
   prerequisite_item_ids : Array[String]
   omitted_item_ids : Array[String]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TablePlanBindingV1 {
   template_work_item_id : String
   input_artifacts : Array[String]
   acceptance_criteria : Array[String]?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TablePlanExpansionV1 {
   contract_id : String
   csv_digest : String
@@ -1375,13 +1475,15 @@ pub(all) struct TablePlanExpansionV1 {
   row_keys : Array[String]
   items_per_row : Int32
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TablePlanTemplateV1 {
   contract_id : String
   item_bindings : Array[TablePlanBindingV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct UnattendedDriver {
   adapter_id : String
   executable : String
@@ -1396,8 +1498,9 @@ pub(all) struct UnattendedDriver {
   reviewer_arguments : Array[String]
   review_authority_id : String
   budget_request : @pipeline.AutonomyBudgetUsage
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct UnattendedManifest {
   contract_id : String
   gate_executable : String
@@ -1406,18 +1509,20 @@ pub(all) struct UnattendedManifest {
   drivers : Array[UnattendedDriver]
   observer_executable : String
   observer_arguments : Array[String]
-} derive(Eq, @debug.Debug)
+}
 pub fn UnattendedManifest::find_driver(Self, String) -> UnattendedDriver?
 pub fn UnattendedManifest::quality_issues(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct WavePlanV1 {
   contract_id : String
   max_parallel : Int32
   waves : Array[Array[String]]
   added_edges : Array[DeclaredRouteEdgeV1]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct WorkflowPayloadPlanImportV1 {
   contract_id : String
   records_digest : String
@@ -1426,7 +1531,7 @@ pub(all) struct WorkflowPayloadPlanImportV1 {
   items_per_record : Int32
   artifacts : Array[PayloadPlanArtifactV1]
   draft : DeclaredPlanDraftV1
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 

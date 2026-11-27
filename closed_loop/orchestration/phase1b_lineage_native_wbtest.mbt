@@ -1,6 +1,8 @@
 ///|
 #borrow(status)
-extern "c" fn phase1b_lineage_native_temporary_root(status : Ref[Int]) -> Bytes = "moonflow_storage_native_temporary_root"
+extern "c" fn phase1b_lineage_native_temporary_root(
+  status : Ref[Int32],
+) -> Bytes = "moonflow_storage_native_temporary_root"
 
 ///|
 extern "c" fn phase1b_lineage_native_unique_suffix() -> Bytes = "moonflow_storage_native_unique_suffix"
@@ -151,7 +153,7 @@ test "FLOW-7 Phase1B filesystem restart preserves retry lineage before and after
   after_intent_recovered.validate_current(after_current)
   try retry_gap_recovered.validate_current(after_current) catch {
     OrchestrationError::ReplayBindingViolation(
-      field="cancellation_source_lineage"
+      field="cancellation_source_lineage",
     ) => ()
     _ => fail("unexpected restarted retry-gap lineage rejection")
   } noraise {

@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DeclaredRouteEdgeV1 {
   prerequisite_id : String
   consumer_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct DeclaredGraphRouteV1 {
   contract_id : String
   graph_id : String
@@ -12,12 +14,12 @@ pub(all) struct DeclaredGraphRouteV1 {
   from_item_id : String
   to_item_id : String
   reachable : Bool
-  shortest_distance : Int?
+  shortest_distance : Int32?
   shortest_path : Array[String]
   corridor_item_ids : Array[String]
   corridor_edges : Array[DeclaredRouteEdgeV1]
   outside_prerequisite_edges : Array[DeclaredRouteEdgeV1]
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl ToJson for DeclaredGraphRouteV1 with fn to_json(self) -> Json {
@@ -29,12 +31,14 @@ pub impl ToJson for DeclaredGraphRouteV1 with fn to_json(self) -> Json {
     "to_item_id": self.to_item_id,
     "reachable": self.reachable,
     "shortest_distance": self.shortest_distance
-    .map(n => n.to_json())
+    .map(n => ToJson::to_json(n))
     .unwrap_or(Json::null()),
-    "shortest_path": self.shortest_path.to_json(),
-    "corridor_item_ids": self.corridor_item_ids.to_json(),
-    "corridor_edges": self.corridor_edges.to_json(),
-    "outside_prerequisite_edges": self.outside_prerequisite_edges.to_json(),
+    "shortest_path": ToJson::to_json(self.shortest_path),
+    "corridor_item_ids": ToJson::to_json(self.corridor_item_ids),
+    "corridor_edges": ToJson::to_json(self.corridor_edges),
+    "outside_prerequisite_edges": ToJson::to_json(
+      self.outside_prerequisite_edges,
+    ),
   }
 }
 
@@ -55,9 +59,9 @@ pub fn declared_graph_route_v1(
   guard ids.contains(to_item_id) else {
     fail("Unknown route destination item: " + to_item_id)
   }
-  let distance : Map[String, Int] = {}
+  let distance : Map[String, Int32] = Map([])
   distance[from_item_id] = 0
-  let previous : Map[String, String] = {}
+  let previous : Map[String, String] = Map([])
   let queue = [from_item_id]
   let mut cursor = 0
   while cursor < queue.length() {
@@ -73,7 +77,7 @@ pub fn declared_graph_route_v1(
     }
   }
   let reachable = distance.contains(to_item_id)
-  let ancestors : Map[String, Bool] = {}
+  let ancestors : Map[String, Bool] = Map([])
   ancestors[to_item_id] = true
   let backward = [to_item_id]
   cursor = 0
@@ -139,20 +143,23 @@ pub fn declared_graph_route_v1(
 pub fn declared_graph_route_text_v1(report : DeclaredGraphRouteV1) -> String {
   let lines = [
     "Declared dependency route (not execution readiness)",
-    "From: " + report.from_item_id.to_json().stringify(),
-    "To: " + report.to_item_id.to_json().stringify(),
+    "From: " + ToJson::to_json(report.from_item_id).stringify(),
+    "To: " + ToJson::to_json(report.to_item_id).stringify(),
   ]
   if report.reachable {
-    lines.push("Shortest path: " + report.shortest_path.to_json().stringify())
     lines.push(
-      "Connecting items: " + report.corridor_item_ids.to_json().stringify(),
+      "Shortest path: " + ToJson::to_json(report.shortest_path).stringify(),
     )
     lines.push(
-      "Connecting links: " + report.corridor_edges.to_json().stringify(),
+      "Connecting items: " +
+      ToJson::to_json(report.corridor_item_ids).stringify(),
+    )
+    lines.push(
+      "Connecting links: " + ToJson::to_json(report.corridor_edges).stringify(),
     )
     lines.push(
       "Other prerequisites: " +
-      report.outside_prerequisite_edges.to_json().stringify(),
+      ToJson::to_json(report.outside_prerequisite_edges).stringify(),
     )
   } else {
     lines.push(

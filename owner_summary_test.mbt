@@ -1,5 +1,5 @@
 ///|
-fn owner_test_events() -> Array[RuntimeEvent] {
+fn owner_test_events() -> Array[@moonflow.RuntimeEvent] {
   [
     event(0, "owner-run", RunCreated),
     event(
@@ -26,7 +26,7 @@ fn owner_test_events() -> Array[RuntimeEvent] {
 }
 
 ///|
-fn owner_test_result(status : String) -> RuntimeEvent {
+fn owner_test_result(status : String) -> @moonflow.RuntimeEvent {
   event(
     4,
     "owner-result",
@@ -117,7 +117,7 @@ test "owner summary review failed and unknown preserve the review and retry boun
     guard @moonflow.projection_json(run) is { "owner_summary": embedded, .. } else {
       fail("missing host summary")
     }
-    assert_eq(embedded, summary.to_json())
+    assert_eq(embedded, ToJson::to_json(summary))
     assert_true(
       @moonflow.owner_summary_text_v1(summary).contains(summary.next_action),
     )

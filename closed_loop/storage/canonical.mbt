@@ -16,7 +16,7 @@ fn StorageWriter::write_byte(self : StorageWriter, value : Byte) -> Unit {
 ///|
 fn StorageWriter::write_count(
   self : StorageWriter,
-  value : Int,
+  value : Int32,
 ) -> Unit raise StorageError {
   if value < 0 {
     raise ValidationFailure(field="negative_length")
@@ -35,7 +35,7 @@ fn StorageWriter::write_bytes(
   value : Bytes,
 ) -> Unit raise StorageError {
   self.write_count(value.length())
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|
@@ -68,7 +68,7 @@ fn StorageWriter::finish(self : StorageWriter) -> Bytes {
 ///|
 priv struct StorageReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -77,7 +77,7 @@ fn StorageReader::new(data : Bytes) -> StorageReader {
 }
 
 ///|
-fn StorageReader::remaining(self : StorageReader) -> Int {
+fn StorageReader::remaining(self : StorageReader) -> Int32 {
   self.data.length() - self.offset
 }
 
@@ -92,7 +92,7 @@ fn StorageReader::read_byte(self : StorageReader) -> Byte raise StorageError {
 }
 
 ///|
-fn StorageReader::read_count(self : StorageReader) -> Int raise StorageError {
+fn StorageReader::read_count(self : StorageReader) -> Int32 raise StorageError {
   if self.remaining() < 4 {
     raise ValidationFailure(field="truncated_length")
   }

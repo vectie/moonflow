@@ -13,7 +13,7 @@ fn fixture_ref(
 }
 
 ///|
-fn fixture_policy(id? : String = "policy-1") -> @governance.GovernancePolicy {
+fn fixture_policy(id~ : String = "policy-1") -> @governance.GovernancePolicy {
   try! @governance.GovernancePolicy::new(
     id,
     "1.0.0",
@@ -58,7 +58,7 @@ fn fixture_envelope(
   kind : String,
   subject : @contracts.RecordRef,
   payload : Bytes,
-  evidence? : Array[@contracts.EvidenceRef] = [],
+  evidence~ : Array[@contracts.EvidenceRef] = [],
 ) -> @contracts.WireEnvelope {
   try! @contracts.WireEnvelope::new(
     "neutral.fixture",
@@ -322,7 +322,7 @@ test "FLOW-5A memory commit keeps event and request intent atomic" {
       chain.policy,
       store.replay(chain.workflow),
     )
-    assert_eq(projection.revision(), Int64::from_int(index + 1))
+    assert_eq(projection.revision(), (index + 1).to_int64())
   }
   assert_eq(store.replay(chain.workflow).intents().length(), 2)
   assert_true(projection.state_digest() == chain.projection.state_digest())
@@ -407,7 +407,7 @@ test "FLOW-5A concurrent commits from one revision yield one revision conflict" 
 ///|
 fn projection_after(
   chain : ReviewedChain,
-  count : Int,
+  count : Int32,
 ) -> @governance.GovernanceProjection raise {
   let mut projection = @governance.GovernanceProjection::new(
     chain.policy,

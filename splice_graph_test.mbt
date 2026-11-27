@@ -138,7 +138,7 @@ test "splice preserves exact payload contracts and caller-owned JSON is detached
   }
   root["acceptance_criteria"] = ["Inspect café, \"finish\"\nnext line"]
   root["timeout_ms"] = 123456
-  let original = @json.parse(root.to_json().stringify())
+  let original = @json.parse(ToJson::to_json(root).stringify())
   let result = @moonflow.splice_declared_graph_v1(request)
   guard result is { "graph": { "items": Array(items), .. }, .. } &&
     items[1] is Object(inserted) &&
@@ -224,18 +224,18 @@ test "splice enforces final item bound before emitting a graph" {
   for i in 0..<254 {
     let item = @json.parse(items[0].stringify())
     guard item is Object(item_fields) else { fail("fixture") }
-    item_fields["work_item_id"] = ("item-" + i.to_string()).to_json()
-    item_fields["declaration_id"] = ("decl-" + i.to_string()).to_json()
+    item_fields["work_item_id"] = ToJson::to_json("item-" + i.to_string())
+    item_fields["declaration_id"] = ToJson::to_json("decl-" + i.to_string())
     expanded.push(item)
   }
-  module_graph["items"] = expanded.to_json()
+  module_graph["items"] = ToJson::to_json(expanded)
   try @moonflow.splice_declared_graph_v1(request) catch {
     _ => ()
   } noraise {
     _ => fail("257 result items must be refused")
   }
   ignore(expanded.pop())
-  module_graph["items"] = expanded.to_json()
+  module_graph["items"] = ToJson::to_json(expanded)
   let result = @moonflow.splice_declared_graph_v1(request)
   assert_eq(splice_draft(result).edits.length(), 256)
 }

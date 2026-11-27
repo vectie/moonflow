@@ -1,13 +1,15 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum AuthorityStatus {
   AuthorityNotRequested
   AuthorityPending
   AuthorityGrantedStatus
   AuthorityDeniedStatus
   AuthorityExpiredStatus
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReviewStatus {
   ReviewNotRequested
   ReviewPending
@@ -15,7 +17,7 @@ pub(all) enum ReviewStatus {
   ReviewRejectedStatus
   ReviewChangesRequestedStatus
   ReviewReceiptBoundStatus(ReviewOutcome)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Deterministic projection derived only from accepted governance events.

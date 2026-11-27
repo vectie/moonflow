@@ -666,7 +666,7 @@ fn phase1b3_c_require_forged_terminal_rejected(
     RetryBoundViolation(field="work_terminal_failure_counter") => ()
     CancellationPrecedenceViolation(field="work_terminal_outcome_conflict") =>
       ()
-    error => fail("unexpected forged terminal rejection: \{to_repr(error)}")
+    error => fail("unexpected forged terminal rejection: \{Repr(error)}")
   } noraise {
     _ => fail("forged terminal replay was accepted: " + suffix)
   }
@@ -715,7 +715,7 @@ test "FLOW-7 Phase1B.3-C actual excluded failure is nonretryable end to end" {
     )
   catch {
     ReplayBindingViolation(field="work_terminal_source") => ()
-    error => fail("unexpected stale retry receipt error: \{to_repr(error)}")
+    error => fail("unexpected stale retry receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("stale retry receipt survived terminal append")
   }
@@ -812,8 +812,7 @@ test "FLOW-7 Phase1B.3-C not-applied totality excludes or remains retry-only" {
     } catch {
       CancellationPrecedenceViolation(field="work_terminal_retry_still_open") =>
         ()
-      error =>
-        fail("unexpected under-bound not-applied error: \{to_repr(error)}")
+      error => fail("unexpected under-bound not-applied error: \{Repr(error)}")
     } noraise {
       _ => fail("under-bound not-applied terminalized")
     }
@@ -914,8 +913,7 @@ test "FLOW-7 Phase1B.3-C exact retry bound is distinct on valid child lineage" {
     )
   catch {
     PolicyMismatch(field="root_retry_policy_binding") => ()
-    error =>
-      fail("unexpected substituted retry request error: \{to_repr(error)}")
+    error => fail("unexpected substituted retry request error: \{Repr(error)}")
   } noraise {
     _ => fail("guarded retry request accepted a substituted root policy")
   }
@@ -963,7 +961,7 @@ test "FLOW-7 Phase1B.3-C exact retry bound is distinct on valid child lineage" {
     )
   catch {
     PolicyMismatch(field="root_retry_policy_binding") => ()
-    error => fail("unexpected same-id retry policy error: \{to_repr(error)}")
+    error => fail("unexpected same-id retry policy error: \{Repr(error)}")
   } noraise {
     _ => fail("guarded retry request accepted same-id different policy bytes")
   }
@@ -1037,8 +1035,7 @@ test "FLOW-7 Phase1B.3-C exact retry bound is distinct on valid child lineage" {
     )
   catch {
     PolicyMismatch(field="root_retry_policy_binding") => ()
-    error =>
-      fail("unexpected substituted atomic retry error: \{to_repr(error)}")
+    error => fail("unexpected substituted atomic retry error: \{Repr(error)}")
   } noraise {
     _ => fail("guarded atomic retry accepted a substituted root policy")
   }
@@ -1137,8 +1134,7 @@ test "FLOW-7 Phase1B.3-C exact retry bound is distinct on valid child lineage" {
     )
   catch {
     PolicyMismatch(field="root_retry_policy_binding") => ()
-    error =>
-      fail("unexpected substituted retry replay error: \{to_repr(error)}")
+    error => fail("unexpected substituted retry replay error: \{Repr(error)}")
   } noraise {
     _ => fail("governed replay accepted a substituted retry plan policy")
   }
@@ -1167,7 +1163,7 @@ test "FLOW-7 Phase1B.3-C exact retry bound is distinct on valid child lineage" {
     )
   catch {
     EffectProofMismatch(field~) => fail("retry atomic proof: " + field)
-    error => fail("retry atomic: \{to_repr(error)}")
+    error => fail("retry atomic: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -1484,7 +1480,7 @@ test "FLOW-7 Phase1B.3-C exact retry bound is distinct on valid child lineage" {
     )
   catch {
     PolicyMismatch(field="root_retry_policy_binding") => ()
-    error => fail("unexpected multi-generation policy error: \{to_repr(error)}")
+    error => fail("unexpected multi-generation policy error: \{Repr(error)}")
   } noraise {
     _ => fail("governed replay accepted a later foreign retry plan")
   }
@@ -1520,7 +1516,7 @@ test "FLOW-7 Phase1B.3-C stale mismatch policy counter and source proofs deny te
     )
   catch {
     ReplayBindingViolation(field="work_terminal_source") => ()
-    error => fail("unexpected mismatched receipt error: \{to_repr(error)}")
+    error => fail("unexpected mismatched receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("mismatched source and retry receipt terminalized")
   }
@@ -1607,7 +1603,7 @@ test "FLOW-7 Phase1B.3-C cancellation not-applied over-bound and forged replay r
   catch {
     ClockRegression(previous~, incoming~) =>
       fail("cancel not-applied clock: \{previous}/\{incoming}")
-    error => fail("cancel not-applied fixture: \{to_repr(error)}")
+    error => fail("cancel not-applied fixture: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -1620,8 +1616,7 @@ test "FLOW-7 Phase1B.3-C cancellation not-applied over-bound and forged replay r
       require_work_terminal_counter_bounds_v22(policy, counts.0, counts.1)
     catch {
       RetryBoundViolation(field="work_terminal_failure_counter") => ()
-      error =>
-        fail("unexpected cancellation over-bound error: \{to_repr(error)}")
+      error => fail("unexpected cancellation over-bound error: \{Repr(error)}")
     } noraise {
       _ => fail("cancellation not-applied accepted over-bound counters")
     }
@@ -1650,8 +1645,7 @@ test "FLOW-7 Phase1B.3-C cancellation not-applied over-bound and forged replay r
     )
   catch {
     ReplayBindingViolation(field="work_terminal_option_shape") => ()
-    error =>
-      fail("unexpected cancellation counter shape error: \{to_repr(error)}")
+    error => fail("unexpected cancellation counter shape error: \{Repr(error)}")
   } noraise {
     _ => fail("cancellation terminal carried failure counters")
   }
@@ -1708,8 +1702,7 @@ test "FLOW-7 Phase1B.3-C cancellation not-applied over-bound and forged replay r
     )
   catch {
     MalformedInput(field="work_terminal_v22_retry_policy_option") => ()
-    error =>
-      fail("unexpected forged cancellation replay error: \{to_repr(error)}")
+    error => fail("unexpected forged cancellation replay error: \{Repr(error)}")
   } noraise {
     _ => fail("forged cancellation counter option replayed")
   }

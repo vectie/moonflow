@@ -30,7 +30,7 @@ test "change impact handles diamonds multiple changes and unordered sources" {
   guard source is Object(fields) && fields["items"] is Array(items) else {
     fail("fixture")
   }
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let reversed = @moonflow.declared_change_impact_v1(source, ["root"])
   assert_eq(reversed.affected_items.map(item => item.work_item_id), [
     "join", "right", "left",
@@ -45,7 +45,9 @@ test "change impact handles diamonds multiple changes and unordered sources" {
 test "change impact rejects missing duplicate blank selection and invalid graph" {
   for ids in [[], ["missing"], ["left", "left"], [""]] {
     assert_true(
-      (try? @moonflow.declared_change_impact_v1(plan_diamond_graph(), ids))
+      (Ok(@moonflow.declared_change_impact_v1(plan_diamond_graph(), ids)) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -54,9 +56,12 @@ test "change impact rejects missing duplicate blank selection and invalid graph"
     guard source is { "items": Array(items), .. } && items[2] is Object(right) else {
       fail("fixture")
     }
-    right["depends_on"] = dependencies.to_json()
+    right["depends_on"] = ToJson::to_json(dependencies)
     assert_true(
-      (try? @moonflow.declared_change_impact_v1(source, ["left"])) is Err(_),
+      (Ok(@moonflow.declared_change_impact_v1(source, ["left"])) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
 }
@@ -71,22 +76,22 @@ test "change impact bounds and follows a 256 item chain" {
   let expanded = Array::makei(257, index => {
     let value = @json.parse(template)
     guard value is Object(item) else { fail("fixture") }
-    item["work_item_id"] = "step-\{index}".to_json()
-    item["declaration_id"] = "step-\{index}".to_json()
-    item["depends_on"] = (
-      if index == 0 {
-        []
-      } else {
-        ["step-\{index - 1}"]
-      } : Array[String]).to_json()
+    item["work_item_id"] = ToJson::to_json("step-\{index}")
+    item["declaration_id"] = ToJson::to_json("step-\{index}")
+    item["depends_on"] = ToJson::to_json(
+      (if index == 0 { [] } else { ["step-\{index - 1}"] } : Array[String]),
+    )
     value
   })
-  fields["items"] = expanded[:256].to_array().to_json()
+  fields["items"] = ToJson::to_json(expanded[:256].to_owned())
   let report = @moonflow.declared_change_impact_v1(source, ["step-0"])
   assert_eq(report.affected_items.length(), 255)
   assert_eq(report.affected_items[254].dependency_distance, 255)
-  fields["items"] = expanded.to_json()
+  fields["items"] = ToJson::to_json(expanded)
   assert_true(
-    (try? @moonflow.declared_change_impact_v1(source, ["step-0"])) is Err(_),
+    (Ok(@moonflow.declared_change_impact_v1(source, ["step-0"])) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }

@@ -12,12 +12,13 @@ pub fn retry_child_attempt_request_ref_v2(String, @contracts.RecordRef, Int64, S
 pub fn retry_child_schedule_request_ref_v2(String, @contracts.RecordRef, Int64, String, @contracts.ContentDigest) -> @contracts.RecordRef raise RetryAuthorityError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RetryAuthorityError {
   Malformed(field~ : String)
   IdentityMismatch(field~ : String)
   DigestMismatch(field~ : String)
   BoundViolation(field~ : String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
 pub struct RetryPlanProposalV2 {

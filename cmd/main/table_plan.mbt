@@ -42,7 +42,7 @@ async fn plan_table_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        expanded.draft.to_json().stringify(indent=2),
+        ToJson::to_json(expanded.draft).stringify(indent=2),
       )
     }
   }

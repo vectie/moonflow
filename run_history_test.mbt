@@ -1,5 +1,5 @@
 ///|
-fn history_accepted_events() -> Array[RuntimeEvent] {
+fn history_accepted_events() -> Array[@moonflow.RuntimeEvent] {
   let events = owner_test_events()
   events.push(owner_test_result("unknown"))
   events.push({
@@ -29,7 +29,7 @@ fn history_accepted_events() -> Array[RuntimeEvent] {
 ///|
 fn assert_history_state(
   actual : @moonflow.RunHistoryStateV1?,
-  expected : RuntimeItem?,
+  expected : @moonflow.RuntimeItem?,
 ) -> Unit raise {
   match (actual, expected) {
     (None, None) => ()
@@ -70,11 +70,11 @@ test "history every before and after agrees with independent prefix replay" {
   assert_eq(history.head.last_event_id, "review-accepted")
   assert_eq(history.head.run_outcome, "accepted")
   assert_eq(history.selected_work_item_id, None)
-  assert_true(history.to_json() is { "selected_work_item_id": Null, .. })
+  assert_true(ToJson::to_json(history) is { "selected_work_item_id": Null, .. })
   assert_true(
-    history.entries[0].to_json() is { "before": Null, "after": Null, .. },
+    ToJson::to_json(history.entries[0]) is { "before": Null, "after": Null, .. },
   )
-  let prefix : Array[RuntimeEvent] = []
+  let prefix : Array[@moonflow.RuntimeEvent] = []
   for i, e in events {
     let row = history.entries[i]
     let before = @moonflow.replay("flow-selene-r1", prefix)
@@ -166,20 +166,24 @@ test "history exact item selection validates unselected rows and retains full ru
   assert_eq(h.selected_work_item_id, Some("research"))
   assert_eq(h.entries[0].event, @moonflow.runtime_event_json(events[1]))
   assert_true(
-    (try? @moonflow.run_history_v1(
-      "flow-selene-r1",
-      events,
-      work_item_id="missing",
-    ))
+    (Ok(
+      @moonflow.run_history_v1("flow-selene-r1", events, work_item_id="missing"),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   events.push(event(9, "bad-other", ItemAccepted, work_item_id="second"))
   assert_true(
-    (try? @moonflow.run_history_v1(
-      "flow-selene-r1",
-      events,
-      work_item_id="research",
-    ))
+    (Ok(
+      @moonflow.run_history_v1(
+        "flow-selene-r1",
+        events,
+        work_item_id="research",
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
 }
@@ -205,7 +209,10 @@ test "history collapses duplicate delivery but rejects conflicting and corrupt h
     let invalid = events.copy()
     invalid.push(changed)
     assert_true(
-      (try? @moonflow.run_history_v1("flow-selene-r1", invalid)) is Err(_),
+      (Ok(@moonflow.run_history_v1("flow-selene-r1", invalid)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
 }
@@ -214,7 +221,7 @@ test "history collapses duplicate delivery but rejects conflicting and corrupt h
 test "history snapshots and normalized events never alias caller or neighboring rows" {
   let events = history_accepted_events()
   let h = @moonflow.run_history_v1("flow-selene-r1", events)
-  let before = h.to_json().stringify()
+  let before = ToJson::to_json(h).stringify()
   events[1].input_artifacts.push("later-input")
   events[1].acceptance_criteria.push("later-criterion")
   events[4].output_artifacts.push("later-output")
@@ -227,7 +234,7 @@ test "history snapshots and normalized events never alias caller or neighboring 
       artifact_id="later",
     ),
   )
-  assert_eq(before, h.to_json().stringify())
+  assert_eq(before, ToJson::to_json(h).stringify())
   h.entries[4].after.unwrap().retained_artifacts.push("mutated-report")
   assert_false(
     h.entries[5].before.unwrap().retained_artifacts.contains("mutated-report"),
@@ -288,12 +295,19 @@ test "history bounds include duplicates and empty histories retain explicit iden
   assert_eq(empty.head.last_sequence, -1)
   assert_eq(empty.head.last_event_id, "")
   assert_eq(empty.head.run_id, "empty")
-  assert_true((try? @moonflow.run_history_v1("", [])) is Err(_))
   assert_true(
-    (try? @moonflow.run_history_v1("empty", [], work_item_id="")) is Err(_),
+    (Ok(@moonflow.run_history_v1("", [])) catch { e => Err(e) }) is Err(_),
   )
   assert_true(
-    (try? @moonflow.run_history_v1("empty", [], work_item_id="absent"))
+    (Ok(@moonflow.run_history_v1("empty", [], work_item_id="")) catch {
+      e => Err(e)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@moonflow.run_history_v1("empty", [], work_item_id="absent")) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   let duplicates = Array::make(4096, event(0, "same", RunCreated))
@@ -302,7 +316,10 @@ test "history bounds include duplicates and empty histories retain explicit iden
   assert_eq(h.duplicate_event_count, 4095)
   duplicates.push(duplicates[0])
   assert_true(
-    (try? @moonflow.run_history_v1("flow-selene-r1", duplicates)) is Err(_),
+    (Ok(@moonflow.run_history_v1("flow-selene-r1", duplicates)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 

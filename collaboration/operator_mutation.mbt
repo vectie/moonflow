@@ -2,6 +2,7 @@
 /// One generic, typed mutation envelope for the MoonFlow operator surface.
 /// Action-specific payloads are decoded below; callers cannot submit a whole
 /// replacement projection or bypass the package's policy functions.
+#derive(FromJson)
 priv struct CollaborationOperatorMutationWireV1 {
   contract_id : String
   workspace_id : String
@@ -12,37 +13,42 @@ priv struct CollaborationOperatorMutationWireV1 {
   recorded_at : String
   workspace_ref : Json?
   payload : Json
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct StartPayloadV1 {
   owner_membership_id : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct AddMemberPayloadV1 {
   membership_id : String
   principal : Json
   roles : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct AssignPayloadV1 {
   assignment_id : String
   assignee : Json
   operation : Json
   subject_digest : String
   due_at : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ClaimPayloadV1 {
   assignment_id : String
   lease_id : String
   expires_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct CommentPayloadV1 {
   comment_id : String
   subject_digest : String
@@ -50,40 +56,44 @@ priv struct CommentPayloadV1 {
   body_ref : String
   body_digest : String
   mentions : Array[Json]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReviewPayloadV1 {
   review_id : String
   subject_digest : String
   assigned_reviewer : Json
   requirement_id : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReviewDecisionPayloadV1 {
   review_id : String
   decision : String
   evidence_ref : String
   evidence_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct AssignmentTransitionPayloadV1 {
   assignment_id : String
   to_state : String
   submitted_artifact_ref : String?
   submitted_artifact_digest : String?
   approval_review_id : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum CollaborationOperatorMutationResultV1 {
   OperatorApplied(CollaborationProjectionV1, CollaborationMutationReceiptV1)
   OperatorIdempotent(CollaborationProjectionV1, CollaborationMutationReceiptV1)
   OperatorConflict(CollaborationConflictReceiptV1)
   OperatorDenied(String)
-} derive(Debug)
+}
 
 ///|
 fn[T : FromJson] operator_decode_v1(

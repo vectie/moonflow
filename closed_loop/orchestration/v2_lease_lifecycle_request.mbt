@@ -1,11 +1,12 @@
 ///|
 /// Closed verbs for a non-fungible lease lifecycle authorization request.
+#derive(Eq, Debug)
 pub(all) enum LeaseLifecycleVerbV2 {
   RenewLeaseV2
   ReleaseLeaseV2
   ExpireLeaseV2
   ReclaimLeaseV2
-} derive(Eq, Debug)
+}
 
 ///|
 fn LeaseLifecycleVerbV2::wire(self : LeaseLifecycleVerbV2) -> String {

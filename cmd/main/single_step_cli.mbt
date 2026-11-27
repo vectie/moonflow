@@ -180,7 +180,7 @@ async fn single_step_command_inner(
   )
   if existing is Some(previous) {
     if legacy {
-      guard plan_value(proof, "legacy_reconciliation") == true.to_json() else {
+      guard plan_value(proof, "legacy_reconciliation") == ToJson::to_json(true) else {
         fail("owner verifier refused legacy reconciliation")
       }
     } else {
@@ -225,18 +225,20 @@ async fn single_step_command_inner(
     )
   }
   let action_fields : Map[String, Json] = {
-    "contract_id": "moonflow.single-step-action.v1".to_json(),
-    "run_id": run_id.to_json(),
-    "work_item_id": item_id.to_json(),
-    "request_id": request_id.to_json(),
-    "source_digest": projection.source_digest.to_json(),
-    "adapter_request": request.to_json(),
-    "adapter_sha256": config.adapter_sha256.to_json(),
+    "contract_id": ToJson::to_json("moonflow.single-step-action.v1"),
+    "run_id": ToJson::to_json(run_id),
+    "work_item_id": ToJson::to_json(item_id),
+    "request_id": ToJson::to_json(request_id),
+    "source_digest": ToJson::to_json(projection.source_digest),
+    "adapter_request": ToJson::to_json(request),
+    "adapter_sha256": ToJson::to_json(config.adapter_sha256),
     "owner_verification": proof,
     "qualification": plan_value(proof, "qualification"),
-    "status": "reconcile-required".to_json(),
-    "message": "The original attempt may have started. Reconcile before any further action.".to_json(),
-    "recorded_at": at.to_json(),
+    "status": ToJson::to_json("reconcile-required"),
+    "message": ToJson::to_json(
+      "The original attempt may have started. Reconcile before any further action.",
+    ),
+    "recorded_at": ToJson::to_json(at),
   }
   safety.no_attempt_created = false
   @flow_host.atomic_replace_named_json_v1(
@@ -279,7 +281,7 @@ async fn single_step_command_inner(
   @flow_host.atomic_replace_named_json_v1(
     directory,
     native_request_name,
-    request.to_json().stringify(indent=2),
+    ToJson::to_json(request).stringify(indent=2),
   )
   // A changed executable or input after Gate is still fail closed; the action
   // is already durable and can only be reconciled, never redispatched.
@@ -331,8 +333,10 @@ async fn single_step_command_inner(
         fail("Adapter reconciliation report correlation differs")
       }
       if plan_string(wire, "decision") == "not-applied" {
-        action_fields["status"] = "not-applied".to_json()
-        action_fields["message"] = "The adapter found no applied effect. This route will not retry or create another attempt.".to_json()
+        action_fields["status"] = ToJson::to_json("not-applied")
+        action_fields["message"] = ToJson::to_json(
+          "The adapter found no applied effect. This route will not retry or create another attempt.",
+        )
         @flow_host.atomic_replace_named_json_v1(
           directory,
           action_name,
@@ -346,7 +350,7 @@ async fn single_step_command_inner(
         return
       }
       guard plan_string(wire, "decision") == "recovered-succeeded" &&
-        plan_value(wire, "retry_allowed") == false.to_json() else {
+        plan_value(wire, "retry_allowed") == ToJson::to_json(false) else {
         fail("Adapter did not recover a successful terminal result")
       }
       plan_value(wire, "result")
@@ -375,8 +379,10 @@ async fn single_step_command_inner(
       exchange_fields["legacy_action"] = existing.unwrap()
     }
     exchange_fields["result"] = result_json
-    exchange_fields["receipt_ref"] = receipt_ref.to_json()
-    exchange_fields["receipt_digest"] = ("sha256:" + sha256_hex(receipt_bytes)).to_json()
+    exchange_fields["receipt_ref"] = ToJson::to_json(receipt_ref)
+    exchange_fields["receipt_digest"] = ToJson::to_json(
+      "sha256:" + sha256_hex(receipt_bytes),
+    )
     let result_proof = single_step_verify(
       root,
       config,
@@ -418,7 +424,7 @@ async fn single_step_command_inner(
     @flow_host.atomic_replace_named_json_v1(
       directory,
       item_id + ".evidence.json",
-      evidence.to_json().stringify(indent=2),
+      ToJson::to_json(evidence).stringify(indent=2),
     )
     let event = @moonflow.adapter_reconciliation_event(projection, result)
     if !projection.applied_event_ids.contains(event.event_id) {
@@ -429,10 +435,12 @@ async fn single_step_command_inner(
       review_item.status == Review else {
       fail("Single-step success did not stop at Review")
     }
-    action_fields["status"] = "review".to_json()
-    action_fields["message"] = "The selected digital reference step finished and awaits explicit review. No dependent work was dispatched.".to_json()
+    action_fields["status"] = ToJson::to_json("review")
+    action_fields["message"] = ToJson::to_json(
+      "The selected digital reference step finished and awaits explicit review. No dependent work was dispatched.",
+    )
   } catch {
-    error => action_fields["message"] = error.to_string().to_json()
+    error => action_fields["message"] = ToJson::to_json(error.to_string())
   }
   @flow_host.atomic_replace_named_json_v1(
     directory,

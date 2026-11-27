@@ -2,18 +2,19 @@
 /// A strict `major.minor.patch` version with canonical decimal components.
 /// Leading zeroes, signs, missing components, and components above 999999999
 /// are rejected.
+#derive(Eq, Compare, Debug)
 pub struct Version {
-  major : Int
-  minor : Int
-  patch : Int
+  major : Int32
+  minor : Int32
+  patch : Int32
   text : String
-} derive(Eq, Compare, Debug)
+}
 
 ///|
 fn parse_version_component(
   component : StringView,
   field : String,
-) -> Int raise ContractError {
+) -> Int32 raise ContractError {
   if component.is_empty() || (component.length() > 1 && component[0] == '0') {
     raise MalformedVersion(field~)
   }
@@ -56,17 +57,17 @@ pub fn Version::parse(input : String) -> Version raise ContractError {
 }
 
 ///|
-pub fn Version::major(self : Version) -> Int {
+pub fn Version::major(self : Version) -> Int32 {
   self.major
 }
 
 ///|
-pub fn Version::minor(self : Version) -> Int {
+pub fn Version::minor(self : Version) -> Int32 {
   self.minor
 }
 
 ///|
-pub fn Version::patch(self : Version) -> Int {
+pub fn Version::patch(self : Version) -> Int32 {
   self.patch
 }
 
@@ -77,9 +78,10 @@ pub fn Version::text(self : Version) -> String {
 
 ///|
 /// An immutable, ascending, duplicate-free supported-version snapshot.
+#derive(Eq, Debug)
 pub struct VersionProfile {
   versions : ReadOnlyArray[Version]
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn VersionProfile::new(

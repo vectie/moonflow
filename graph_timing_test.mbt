@@ -11,7 +11,7 @@ fn timing_estimates(durations : Json) -> Json {
 test "timing diamond uses explicit estimates and identifies slack" {
   let graph = plan_diamond_graph()
   guard graph is Object(fields) else { fail("fixture") }
-  fields["graph_id"] = "diamond".to_json()
+  fields["graph_id"] = ToJson::to_json("diamond")
   let estimates = timing_estimates({
     "root": 10,
     "left": 20,
@@ -34,8 +34,8 @@ test "timing diamond uses explicit estimates and identifies slack" {
     ["root:left", "left:join"],
   )
   assert_eq(graph.stringify(), before)
-  assert_true(report.source_graph_digest.starts_with("sha256:"))
-  assert_true(report.estimates_digest.starts_with("sha256:"))
+  assert_true(report.source_graph_digest.has_prefix("sha256:"))
+  assert_true(report.estimates_digest.has_prefix("sha256:"))
   assert_true(
     @moonflow.graph_timing_csv_v1(report).contains(
       "\"right\",\"5\",\"10\",\"15\",\"25\",\"30\",\"15\",\"false\",\"33\"",
@@ -51,9 +51,9 @@ test "timing ties zero milestones reversed order and shortcut edges" {
     items[3] is Object(join) else {
     fail("fixture")
   }
-  fields["graph_id"] = "diamond".to_json()
-  join["depends_on"] = ["root", "left", "left", "right"].to_json()
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  fields["graph_id"] = ToJson::to_json("diamond")
+  join["depends_on"] = ToJson::to_json(["root", "left", "left", "right"])
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let report = @moonflow.declared_graph_timing_v1(
     graph,
     timing_estimates({ "root": 0, "left": 20, "right": 20, "join": 0 }),
@@ -79,9 +79,9 @@ test "timing disconnected branches share a completion horizon" {
     items[3] is Object(join) else {
     fail("fixture")
   }
-  fields["graph_id"] = "diamond".to_json()
-  right["depends_on"] = ([] : Array[String]).to_json()
-  join["depends_on"] = ["left"].to_json()
+  fields["graph_id"] = ToJson::to_json("diamond")
+  right["depends_on"] = ToJson::to_json(([] : Array[String]))
+  join["depends_on"] = ToJson::to_json(["left"])
   let report = @moonflow.declared_graph_timing_v1(
     graph,
     timing_estimates({ "root": 10, "left": 20, "right": 40, "join": 3 }),
@@ -96,7 +96,7 @@ test "timing disconnected branches share a completion horizon" {
 test "timing refuses incomplete malformed and unrelated estimates" {
   let graph = plan_diamond_graph()
   guard graph is Object(fields) else { fail("fixture") }
-  fields["graph_id"] = "diamond".to_json()
+  fields["graph_id"] = ToJson::to_json("diamond")
   for
     durations in (
       [
@@ -110,10 +110,11 @@ test "timing refuses incomplete malformed and unrelated estimates" {
         [],
       ] : Array[Json]) {
     assert_true(
-      (try? @moonflow.declared_graph_timing_v1(
-        graph,
-        timing_estimates(durations),
-      ))
+      (Ok(
+        @moonflow.declared_graph_timing_v1(graph, timing_estimates(durations)),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -124,14 +125,20 @@ test "timing refuses incomplete malformed and unrelated estimates" {
     "join": 3,
   })
   guard estimates is Object(values) else { fail("fixture") }
-  values["graph_id"] = "unrelated".to_json()
+  values["graph_id"] = ToJson::to_json("unrelated")
   assert_true(
-    (try? @moonflow.declared_graph_timing_v1(graph, estimates)) is Err(_),
+    (Ok(@moonflow.declared_graph_timing_v1(graph, estimates)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
-  values["graph_id"] = "diamond".to_json()
-  values["contract_id"] = "unknown".to_json()
+  values["graph_id"] = ToJson::to_json("diamond")
+  values["contract_id"] = ToJson::to_json("unknown")
   assert_true(
-    (try? @moonflow.declared_graph_timing_v1(graph, estimates)) is Err(_),
+    (Ok(@moonflow.declared_graph_timing_v1(graph, estimates)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 
@@ -141,26 +148,25 @@ test "timing handles maximum 256 node seven day chain without overflow" {
   guard graph is Object(fields) && fields["items"] is Array(items) else {
     fail("fixture")
   }
-  fields["graph_id"] = "diamond".to_json()
+  fields["graph_id"] = ToJson::to_json("diamond")
   let template = items[0].stringify()
-  let durations : Map[String, Json] = {}
-  fields["items"] = Array::makei(256, index => {
-    let value = @json.parse(template)
-    guard value is Object(item) else { fail("fixture") }
-    let id = "step-\{index}"
-    item["work_item_id"] = id.to_json()
-    item["depends_on"] = (
-      if index == 0 {
-        []
-      } else {
-        ["step-\{index - 1}"]
-      } : Array[String]).to_json()
-    durations[id] = (604800 : Int).to_json()
-    value
-  }).to_json()
+  let durations : Map[String, Json] = Map([])
+  fields["items"] = ToJson::to_json(
+    Array::makei(256, index => {
+      let value = @json.parse(template)
+      guard value is Object(item) else { fail("fixture") }
+      let id = "step-\{index}"
+      item["work_item_id"] = ToJson::to_json(id)
+      item["depends_on"] = ToJson::to_json(
+        (if index == 0 { [] } else { ["step-\{index - 1}"] } : Array[String]),
+      )
+      durations[id] = ToJson::to_json((604800 : Int32))
+      value
+    }),
+  )
   let report = @moonflow.declared_graph_timing_v1(
     graph,
-    timing_estimates(durations.to_json()),
+    timing_estimates(ToJson::to_json(durations)),
   )
   assert_eq(report.minimum_duration_seconds, 154828800)
   assert_eq(report.critical_item_ids.length(), 256)

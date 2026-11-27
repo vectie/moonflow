@@ -13,7 +13,7 @@ fn directory_selection() -> Json {
 ///|
 fn directory_import(
   paths : Array[String],
-  selection? : Json = directory_selection(),
+  selection~ : Json = directory_selection(),
 ) -> @moonflow.DirectoryPlanImportV1 raise {
   @moonflow.declared_plan_from_directory_v1(
     plan_diamond_graph(),
@@ -45,7 +45,7 @@ test "directory inventory becomes a sorted editable and preparable batch with ex
   assert_eq(imported.inventory_digest.length(), 71)
   assert_eq(imported.selection_digest.length(), 71)
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(imported.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(imported.draft)),
     imported.draft,
   )
   let catalog = @moonflow.compile_capability_catalog_v1(
@@ -113,21 +113,30 @@ test "file identities do not depend on enumeration order or addition of earlier 
 ///|
 test "literal suffixes recursion and Unicode filenames retain exact references" {
   let selection = directory_selection()
-  guard selection is Object(fields)
-  fields["recursive"] = false.to_json()
+  guard selection is Object(fields) else { fail("expected object") }
+  fields["recursive"] = ToJson::to_json(false)
   let result = directory_import(
     ["requests/量表 🪑.request.json"],
     selection~,
   )
   assert_eq(result.entries[0].artifact_ref, "requests/量表 🪑.request.json")
   assert_true(
-    (try? directory_import(["requests/nested/a.json"], selection~)) is Err(_),
+    (Ok(directory_import(["requests/nested/a.json"], selection~)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? directory_import(["requests/a.JSON"], selection~)) is Err(_),
+    (Ok(directory_import(["requests/a.JSON"], selection~)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? directory_import(["requests/a.json.txt"], selection~)) is Err(_),
+    (Ok(directory_import(["requests/a.json.txt"], selection~)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 
@@ -150,7 +159,7 @@ test "directory inventory rejects duplicates unsafe hidden outside and nonmatchi
       ["requests/a.csv"],
       ["requests/"],
     ] {
-    assert_true((try? directory_import(paths)) is Err(_))
+    assert_true((Ok(directory_import(paths)) catch { e => Err(e) }) is Err(_))
   }
 }
 
@@ -176,17 +185,23 @@ test "directory selection rejects changed contract unknown fields and ambiguous 
   ]
   for (key, value) in bad {
     let selection = directory_selection()
-    guard selection is Object(fields)
+    guard selection is Object(fields) else { fail("expected object") }
     fields[key] = value
     assert_true(
-      (try? directory_import(["requests/a.json"], selection~)) is Err(_),
+      (Ok(directory_import(["requests/a.json"], selection~)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
   let absent = directory_selection()
-  guard absent is Object(fields)
+  guard absent is Object(fields) else { fail("expected object") }
   fields.remove("recursive")
   assert_true(
-    (try? directory_import(["requests/a.json"], selection=absent)) is Err(_),
+    (Ok(directory_import(["requests/a.json"], selection=absent)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 
@@ -200,29 +215,37 @@ test "directory intake accepts 256 items and refuses a larger inventory" {
     1,
   )
   assert_true(
-    (try? directory_import(["requests/" + levels + "/extra/file.json"]))
+    (Ok(directory_import(["requests/" + levels + "/extra/file.json"])) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   paths.push("requests/overflow.json")
-  assert_true((try? directory_import(paths)) is Err(_))
+  assert_true((Ok(directory_import(paths)) catch { e => Err(e) }) is Err(_))
 }
 
 ///|
 test "directory intake refuses a generated ID matching an original source item" {
   let generated = directory_import(["requests/a.json"]).entries[0].work_item_id
   let source = plan_diamond_graph()
-  guard source is Object(fields)
-  guard fields.get("items") is Some(Array(items))
+  guard source is Object(fields) else { fail("expected object") }
+  guard fields.get("items") is Some(Array(items)) else {
+    fail("expected array")
+  }
   // Rename the terminal item, which has no downstream references.
-  guard items[3] is Object(item)
-  item["work_item_id"] = generated.to_json()
-  let result = try? @moonflow.declared_plan_from_directory_v1(
-    source,
-    directory_selection(),
-    ["requests/a.json"],
-    "folder",
-    "2026-07-31T00:00:00Z",
-  )
+  guard items[3] is Object(item) else { fail("expected item object") }
+  item["work_item_id"] = ToJson::to_json(generated)
+  let result = Ok(
+    @moonflow.declared_plan_from_directory_v1(
+      source,
+      directory_selection(),
+      ["requests/a.json"],
+      "folder",
+      "2026-07-31T00:00:00Z",
+    ),
+  ) catch {
+    e => Err(e)
+  }
   guard result is Err(Failure(message)) else {
     fail("expected a generated source identity collision")
   }

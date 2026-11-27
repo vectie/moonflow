@@ -20,10 +20,11 @@ fn bytes_have_manual_intervention_magic_v3(bytes : Bytes) -> Bool {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ManualInterventionAuthorityScopeV3 {
   ManualInterventionHoldAuthorityV3
   ManualInterventionResumeAuthorityV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ManualInterventionAuthorityScopeV3::wire(
@@ -166,10 +167,11 @@ pub fn ManualInterventionAuthorityV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ManualInterventionActionV3 {
   ManualInterventionHeldV3
   ManualInterventionResumedV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ManualInterventionActionV3::wire(
@@ -667,12 +669,13 @@ pub fn prepare_manual_intervention_resume_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ManualInterventionCommitResultV3 {
   ManualInterventionFreshV3
   ManualInterventionAlreadyCommittedV3
   ManualInterventionRaceLostV3
   ManualInterventionGuardStaleV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] commit_manual_intervention_v3(
@@ -991,7 +994,7 @@ fn require_no_active_manual_intervention_v3(
 fn manual_intervention_event_consumption_v3(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   let kind = event.payload().envelope_kind()
   if kind != manual_intervention_hold_event_kind_v3 &&
     kind != manual_intervention_resume_event_kind_v3 {
@@ -1003,6 +1006,7 @@ fn manual_intervention_event_consumption_v3(
 }
 
 ///|
+#warnings("-unused_value")
 fn manual_intervention_fact_allowed_after_pending_cancellation_v3(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,

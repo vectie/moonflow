@@ -1,32 +1,35 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphTimingItemV1 {
   work_item_id : String
-  duration_seconds : Int
-  earliest_start_seconds : Int
-  earliest_finish_seconds : Int
-  latest_start_seconds : Int
-  latest_finish_seconds : Int
-  slack_seconds : Int
+  duration_seconds : Int32
+  earliest_start_seconds : Int32
+  earliest_finish_seconds : Int32
+  latest_start_seconds : Int32
+  latest_finish_seconds : Int32
+  slack_seconds : Int32
   critical : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphTimingEdgeV1 {
   prerequisite_item_id : String
   consumer_item_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphTimingV1 {
   contract_id : String
   graph_id : String
   source_graph_digest : String
   estimates_digest : String
-  minimum_duration_seconds : Int
+  minimum_duration_seconds : Int32
   items : Array[GraphTimingItemV1]
   critical_item_ids : Array[String]
   critical_edges : Array[GraphTimingEdgeV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Offline critical-path analysis using caller-supplied estimates, unlimited
@@ -48,14 +51,14 @@ pub fn declared_graph_timing_v1(
     Some(Object(values)) => values
     _ => fail("durations_seconds must be an object")
   }
-  let nodes : Map[String, DeclaredGraphNodeV1] = {}
+  let nodes : Map[String, DeclaredGraphNodeV1] = Map([])
   for node in topology.nodes {
     nodes[node.work_item_id] = node
   }
   for id, _ in values {
     guard nodes.contains(id) else { fail("unknown duration item: \{id}") }
   }
-  let durations : Map[String, Int] = {}
+  let durations : Map[String, Int32] = Map([])
   for node in topology.nodes {
     let id = node.work_item_id
     guard values.get(id) is Some(Number(value, ..)) &&
@@ -66,8 +69,8 @@ pub fn declared_graph_timing_v1(
     }
     durations[id] = value.to_int()
   }
-  let starts : Map[String, Int] = {}
-  let finishes : Map[String, Int] = {}
+  let starts : Map[String, Int32] = Map([])
+  let finishes : Map[String, Int32] = Map([])
   let mut minimum = 0
   for layer in topology.layers {
     for id in layer {
@@ -84,8 +87,8 @@ pub fn declared_graph_timing_v1(
       }
     }
   }
-  let latest_starts : Map[String, Int] = {}
-  let latest_finishes : Map[String, Int] = {}
+  let latest_starts : Map[String, Int32] = Map([])
+  let latest_finishes : Map[String, Int32] = Map([])
   for index = topology.layers.length() - 1; index >= 0; index = index - 1 {
     for id in topology.layers[index] {
       let mut finish = minimum

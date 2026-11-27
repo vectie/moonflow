@@ -1,12 +1,13 @@
 ///|
 /// An explicit parameter matrix and its materialized ordinary editable plan.
 /// Combination records are detached from the caller's JSON. No effects run.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MatrixPlanImportV1 {
   contract_id : String
   matrix_digest : String
   combinations : Array[Json]
   payloads : PayloadPlanImportV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn matrix_plan_key(value : String) -> Bool {
@@ -41,7 +42,7 @@ pub fn declared_plan_from_matrix_v1(
   guard matrix_text.length() <= 1048576 else {
     fail("matrix exceeds 1,048,576 characters")
   }
-  let matrix = @json.parse(matrix_text, max_nesting_depth=64)
+  let matrix = @json.parse(matrix_text)
   let fields = wire_object(matrix, "matrix plan")
   for key, _ in fields {
     guard [
@@ -116,8 +117,8 @@ pub fn declared_plan_from_matrix_v1(
   let records : Array[Json] = []
   let mut record_chars = 2
   for row in 0..<count {
-    let parameters : Map[String, Json] = {}
-    let keys : Map[String, Json] = {}
+    let parameters : Map[String, Json] = Map([])
+    let keys : Map[String, Json] = Map([])
     let parts = [prefix]
     let mut stride = count
     for axis_index, name in names {
@@ -129,7 +130,7 @@ pub fn declared_plan_from_matrix_v1(
       )
       let key = wire_string(choice, "key")
       parts.push(key)
-      keys[name] = key.to_json()
+      keys[name] = ToJson::to_json(key)
       parameters[name] = choice["value"]
     }
     let id = parts.join("--")
@@ -137,7 +138,7 @@ pub fn declared_plan_from_matrix_v1(
       fail("matrix combination work_item_id exceeds 128 characters: \{id}")
     }
     let record : Json = {
-      "id": id.to_json(),
+      "id": ToJson::to_json(id),
       "keys": Json::object(keys),
       "parameters": Json::object(parameters),
     }
@@ -153,11 +154,11 @@ pub fn declared_plan_from_matrix_v1(
       "contract_id": "moonflow.payload-plan-mapping.v1",
       "records_pointer": "",
       "work_item_id_pointer": "/id",
-      "template_work_item_id": template_id.to_json(),
+      "template_work_item_id": ToJson::to_json(template_id),
       "bindings": bindings,
     },
     request_template,
-    records.to_json().stringify(),
+    ToJson::to_json(records).stringify(),
     draft_id,
     recorded_at,
   )

@@ -3,6 +3,7 @@ package "vectie/moonflow/collaboration"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/moonlib/capability",
 }
 
@@ -15,9 +16,9 @@ pub fn add_membership_v1(CollaborationProjectionV1, String, @capability.Principa
 
 pub fn advance_handover_v1(HandoverProjectionV1, String, HandoverStateV1, @capability.PrincipalRefV1, @capability.DigestRefV1, String, authority? : @capability.AuthorityDecisionRefV1, quarantine? : @capability.QuarantineMetadataV1) -> HandoverMutationResultV1
 
-pub fn apply_collaboration_operator_mutation_v1(CollaborationProjectionV1?, Json) -> CollaborationOperatorMutationResultV1 raise CollaborationError
+pub fn apply_collaboration_operator_mutation_v1(CollaborationProjectionV1?, @json.Json) -> CollaborationOperatorMutationResultV1 raise CollaborationError
 
-pub fn apply_handover_operator_mutation_v1(HandoverProjectionV1?, Json) -> HandoverOperatorMutationResultV1 raise CollaborationError
+pub fn apply_handover_operator_mutation_v1(HandoverProjectionV1?, @json.Json) -> HandoverOperatorMutationResultV1 raise CollaborationError
 
 pub fn begin_review_v1(CollaborationProjectionV1, String, @capability.PrincipalRefV1, String, @capability.DigestRefV1, String) -> CollaborationMutationResultV1
 
@@ -27,21 +28,21 @@ pub fn create_assignment_v1(CollaborationProjectionV1, String, @capability.Princ
 
 pub fn decide_review_v1(CollaborationProjectionV1, String, ReviewStateV1, @capability.ContentAddressedEvidenceRefV1, @capability.PrincipalRefV1, String, @capability.DigestRefV1, String) -> CollaborationMutationResultV1
 
-pub fn decode_collaboration_snapshot_v1(Json) -> CollaborationProjectionV1 raise CollaborationError
+pub fn decode_collaboration_snapshot_v1(@json.Json) -> CollaborationProjectionV1 raise CollaborationError
 
-pub fn decode_handover_snapshot_v1(Json) -> HandoverProjectionV1 raise CollaborationError
+pub fn decode_handover_snapshot_v1(@json.Json) -> HandoverProjectionV1 raise CollaborationError
 
-pub fn encode_collaboration_conflict_v1(CollaborationConflictReceiptV1) -> Json
+pub fn encode_collaboration_conflict_v1(CollaborationConflictReceiptV1) -> @json.Json
 
-pub fn encode_collaboration_operator_receipt_v1(CollaborationMutationReceiptV1) -> Json
+pub fn encode_collaboration_operator_receipt_v1(CollaborationMutationReceiptV1) -> @json.Json
 
-pub fn encode_collaboration_snapshot_v1(CollaborationProjectionV1) -> Json
+pub fn encode_collaboration_snapshot_v1(CollaborationProjectionV1) -> @json.Json
 
-pub fn encode_handover_conflict_v1(HandoverConflictReceiptV1) -> Json
+pub fn encode_handover_conflict_v1(HandoverConflictReceiptV1) -> @json.Json
 
-pub fn encode_handover_operator_receipt_v1(HandoverTransitionReceiptV1) -> Json
+pub fn encode_handover_operator_receipt_v1(HandoverTransitionReceiptV1) -> @json.Json
 
-pub fn encode_handover_snapshot_v1(HandoverProjectionV1) -> Json
+pub fn encode_handover_snapshot_v1(HandoverProjectionV1) -> @json.Json
 
 pub fn latest_assignment_claim_v1(CollaborationProjectionV1, String) -> AssignmentClaimV1?
 
@@ -58,13 +59,15 @@ pub fn transition_assignment_v1(CollaborationProjectionV1, String, AssignmentSta
 pub fn withdraw_review_v1(CollaborationProjectionV1, String, @capability.PrincipalRefV1, String, @capability.DigestRefV1, String) -> CollaborationMutationResultV1
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CollaborationError {
   InvalidLifecycle(String)
   InvalidCollaboration(String)
   SnapshotDecode(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct AnchoredCommentV1 {
   comment_id : String
   author : @capability.PrincipalRefV1
@@ -73,7 +76,7 @@ pub struct AnchoredCommentV1 {
   body : @capability.ContentAddressedEvidenceRefV1
   mentions : ReadOnlyArray[@capability.PrincipalRefV1]
   created_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn AnchoredCommentV1::anchor_ref(Self) -> String
 pub fn AnchoredCommentV1::author(Self) -> @capability.PrincipalRefV1
 pub fn AnchoredCommentV1::body(Self) -> @capability.ContentAddressedEvidenceRefV1
@@ -81,6 +84,7 @@ pub fn AnchoredCommentV1::comment_id(Self) -> String
 pub fn AnchoredCommentV1::mentions(Self) -> ReadOnlyArray[@capability.PrincipalRefV1]
 pub fn AnchoredCommentV1::subject_digest(Self) -> @capability.DigestRefV1
 
+#derive(Eq, @debug.Debug)
 pub struct AssignmentClaimV1 {
   lease_id : String
   assignment_id : String
@@ -90,22 +94,24 @@ pub struct AssignmentClaimV1 {
   previous_lease_id : String?
   reclaimed_expired : Bool
   mutation_id : String
-} derive(Eq, @debug.Debug)
+}
 pub fn AssignmentClaimV1::assignment_id(Self) -> String
 pub fn AssignmentClaimV1::expires_at(Self) -> String
 pub fn AssignmentClaimV1::holder(Self) -> @capability.PrincipalRefV1
 pub fn AssignmentClaimV1::lease_id(Self) -> String
 pub fn AssignmentClaimV1::reclaimed_expired(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AssignmentStateV1 {
   Assigned
   InProgress
   Submitted
   Completed
   Cancelled
-} derive(Eq, @debug.Debug)
+}
 pub fn AssignmentStateV1::id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct AssignmentV1 {
   assignment_id : String
   assignee : @capability.PrincipalRefV1
@@ -116,23 +122,25 @@ pub struct AssignmentV1 {
   submitted_artifact : @capability.ContentAddressedEvidenceRefV1?
   approval_review_id : String?
   updated_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn AssignmentV1::assignee(Self) -> @capability.PrincipalRefV1
 pub fn AssignmentV1::assignment_id(Self) -> String
 pub fn AssignmentV1::operation(Self) -> @capability.OperationRef
 pub fn AssignmentV1::state(Self) -> AssignmentStateV1
 pub fn AssignmentV1::subject_digest(Self) -> @capability.DigestRefV1
 
+#derive(Eq, @debug.Debug)
 pub struct CollaborationConflictReceiptV1 {
   mutation_id : String
   expected_head : @capability.DigestRefV1
   actual_head : @capability.DigestRefV1
   reason : String
   recorded_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn CollaborationConflictReceiptV1::actual_head(Self) -> @capability.DigestRefV1
 pub fn CollaborationConflictReceiptV1::expected_head(Self) -> @capability.DigestRefV1
 
+#derive(Eq, @debug.Debug)
 pub struct CollaborationMutationEventV1 {
   mutation_id : String
   event_kind : String
@@ -141,8 +149,9 @@ pub struct CollaborationMutationEventV1 {
   payload_digest : @capability.DigestRefV1
   resulting_head : @capability.DigestRefV1
   recorded_at : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct CollaborationMutationReceiptV1 {
   mutation_id : String
   event_kind : String
@@ -150,24 +159,27 @@ pub struct CollaborationMutationReceiptV1 {
   payload_digest : @capability.DigestRefV1
   idempotent : Bool
   recorded_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn CollaborationMutationReceiptV1::head_digest(Self) -> @capability.DigestRefV1
 pub fn CollaborationMutationReceiptV1::idempotent(Self) -> Bool
 
+#derive(@debug.Debug)
 pub(all) enum CollaborationMutationResultV1 {
   CollaborationApplied(CollaborationProjectionV1, CollaborationMutationReceiptV1)
   CollaborationIdempotent(CollaborationMutationReceiptV1)
   CollaborationConflict(CollaborationConflictReceiptV1)
   CollaborationDenied(String)
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum CollaborationOperatorMutationResultV1 {
   OperatorApplied(CollaborationProjectionV1, CollaborationMutationReceiptV1)
   OperatorIdempotent(CollaborationProjectionV1, CollaborationMutationReceiptV1)
   OperatorConflict(CollaborationConflictReceiptV1)
   OperatorDenied(String)
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct CollaborationProjectionV1 {
   workspace : @capability.WorkspaceRefV1
   memberships : ReadOnlyArray[MembershipV1]
@@ -177,7 +189,7 @@ pub struct CollaborationProjectionV1 {
   reviews : ReadOnlyArray[ReviewInboxItemV1]
   events : ReadOnlyArray[CollaborationMutationEventV1]
   head_digest : @capability.DigestRefV1
-} derive(Eq, @debug.Debug)
+}
 pub fn CollaborationProjectionV1::assignment_claims(Self) -> ReadOnlyArray[AssignmentClaimV1]
 pub fn CollaborationProjectionV1::assignments(Self) -> ReadOnlyArray[AssignmentV1]
 pub fn CollaborationProjectionV1::comments(Self) -> ReadOnlyArray[AnchoredCommentV1]
@@ -186,6 +198,7 @@ pub fn CollaborationProjectionV1::memberships(Self) -> ReadOnlyArray[MembershipV
 pub fn CollaborationProjectionV1::review_inbox(Self) -> ReadOnlyArray[ReviewInboxItemV1]
 pub fn CollaborationProjectionV1::workspace(Self) -> @capability.WorkspaceRefV1
 
+#derive(Eq, @debug.Debug)
 pub struct HandoverConflictReceiptV1 {
   transition_id : String
   handover_id : String
@@ -193,36 +206,40 @@ pub struct HandoverConflictReceiptV1 {
   actual_head : @capability.DigestRefV1
   reason : String
   recorded_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn HandoverConflictReceiptV1::reason(Self) -> String
 
+#derive(@debug.Debug)
 pub(all) enum HandoverMutationResultV1 {
   Applied(HandoverProjectionV1, HandoverTransitionReceiptV1)
   Idempotent(HandoverTransitionReceiptV1)
   Conflict(HandoverConflictReceiptV1)
   Denied(String)
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) enum HandoverOperatorMutationResultV1 {
   HandoverOperatorApplied(HandoverProjectionV1, HandoverTransitionReceiptV1)
   HandoverOperatorIdempotent(HandoverProjectionV1, HandoverTransitionReceiptV1)
   HandoverOperatorConflict(HandoverConflictReceiptV1)
   HandoverOperatorDenied(String)
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct HandoverProjectionV1 {
   bundle : @capability.HandoverBundleV1
   envelope : @capability.HandoverControlEnvelopeV1
   state : HandoverStateV1
   head_digest : @capability.DigestRefV1
   transitions : ReadOnlyArray[HandoverTransitionV1]
-} derive(Eq, @debug.Debug)
+}
 pub fn HandoverProjectionV1::bundle(Self) -> @capability.HandoverBundleV1
 pub fn HandoverProjectionV1::envelope(Self) -> @capability.HandoverControlEnvelopeV1
 pub fn HandoverProjectionV1::head_digest(Self) -> @capability.DigestRefV1
 pub fn HandoverProjectionV1::state(Self) -> HandoverStateV1
 pub fn HandoverProjectionV1::transitions(Self) -> ReadOnlyArray[HandoverTransitionV1]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum HandoverStateV1 {
   Draft
   Sealed
@@ -233,9 +250,10 @@ pub(all) enum HandoverStateV1 {
   Imported
   Resumed
   Completed
-} derive(Eq, @debug.Debug)
+}
 pub fn HandoverStateV1::id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct HandoverTransitionReceiptV1 {
   transition_id : String
   handover_id : String
@@ -244,11 +262,12 @@ pub struct HandoverTransitionReceiptV1 {
   payload_digest : @capability.DigestRefV1
   idempotent : Bool
   recorded_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn HandoverTransitionReceiptV1::head_digest(Self) -> @capability.DigestRefV1
 pub fn HandoverTransitionReceiptV1::idempotent(Self) -> Bool
 pub fn HandoverTransitionReceiptV1::state(Self) -> HandoverStateV1
 
+#derive(Eq, @debug.Debug)
 pub struct HandoverTransitionV1 {
   transition_id : String
   from_state : HandoverStateV1
@@ -260,27 +279,30 @@ pub struct HandoverTransitionV1 {
   authority : @capability.AuthorityDecisionRefV1?
   quarantine : @capability.QuarantineMetadataV1?
   recorded_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn HandoverTransitionV1::payload_digest(Self) -> @capability.DigestRefV1
 pub fn HandoverTransitionV1::resulting_head(Self) -> @capability.DigestRefV1
 pub fn HandoverTransitionV1::to_state(Self) -> HandoverStateV1
 pub fn HandoverTransitionV1::transition_id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MembershipRoleV1 {
   Owner
   Contributor
   Reviewer
   Viewer
-} derive(Eq, @debug.Debug)
+}
 pub fn MembershipRoleV1::id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MembershipStatusV1 {
   Active
   Suspended
   Removed
-} derive(Eq, @debug.Debug)
+}
 pub fn MembershipStatusV1::id(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct MembershipV1 {
   membership_id : String
   principal : @capability.PrincipalRefV1
@@ -288,12 +310,13 @@ pub struct MembershipV1 {
   status : MembershipStatusV1
   added_by : @capability.PrincipalRefV1
   updated_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn MembershipV1::membership_id(Self) -> String
 pub fn MembershipV1::principal(Self) -> @capability.PrincipalRefV1
 pub fn MembershipV1::roles(Self) -> ReadOnlyArray[MembershipRoleV1]
 pub fn MembershipV1::status(Self) -> MembershipStatusV1
 
+#derive(Eq, @debug.Debug)
 pub struct ReviewInboxItemV1 {
   review_id : String
   subject_digest : @capability.DigestRefV1
@@ -303,20 +326,21 @@ pub struct ReviewInboxItemV1 {
   state : ReviewStateV1
   decision_evidence : @capability.ContentAddressedEvidenceRefV1?
   updated_at : String
-} derive(Eq, @debug.Debug)
+}
 pub fn ReviewInboxItemV1::assigned_reviewer(Self) -> @capability.PrincipalRefV1
 pub fn ReviewInboxItemV1::review_id(Self) -> String
 pub fn ReviewInboxItemV1::separation_of_duty_ok(Self) -> Bool
 pub fn ReviewInboxItemV1::state(Self) -> ReviewStateV1
 pub fn ReviewInboxItemV1::subject_digest(Self) -> @capability.DigestRefV1
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReviewStateV1 {
   Requested
   InReview
   Approved
   ChangesRequested
   Withdrawn
-} derive(Eq, @debug.Debug)
+}
 pub fn ReviewStateV1::id(Self) -> String
 
 // Type aliases

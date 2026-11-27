@@ -17,6 +17,7 @@ let recovery_backoff_magic_v3 = b"FLOW7/RECOVERY-BACKOFF-V3/3.0.0"
 let recovery_automation_stopped_magic_v3 = b"FLOW7/RECOVERY-AUTOMATION-STOPPED-V3/3.0.0"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProviderQueryEvidenceKindV3 {
   ProviderQueryAppliedEvidenceV3
   ProviderQueryTerminalFailedEvidenceV3
@@ -24,7 +25,7 @@ pub(all) enum ProviderQueryEvidenceKindV3 {
   ProviderQueryTimeoutEvidenceV3
   ProviderQueryNotFoundEvidenceV3
   ProviderQueryAmbiguousEvidenceV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ProviderQueryEvidenceKindV3::wire(
@@ -404,12 +405,13 @@ fn guarded_recovery_query_call_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReconciliationOutcomeV3 {
   ReconciliationAppliedV3
   ReconciliationTerminalFailedV3
   ReconciliationConfirmedNotAppliedV3
   ReconciliationUnknownV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ReconciliationOutcomeV3::wire(self : ReconciliationOutcomeV3) -> String {
@@ -631,11 +633,12 @@ pub struct RecoveryBackoffScheduledV3 {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryAutomationStopReasonV3 {
   RecoveryAttemptsExhaustedV3
   RecoveryDeadlineExceededV3
   RecoveryContradictoryEvidenceV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn RecoveryAutomationStopReasonV3::wire(
@@ -1403,8 +1406,12 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_reconciliatio
   observed_at : Int64,
 ) -> Bool {
   try {
-    let work = store.replay(candidate.claim.workflow)
-    let governance = store.replay_registered_guard(
+    let work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+      store,
+      candidate.claim.workflow,
+    )
+    let governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+      store,
       candidate.claim.governance_workflow,
     )
     let current = fold_governed_recovery_v3(
@@ -1575,12 +1582,13 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_reconciliatio
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GuardedRecoveryQueryDispositionV3 {
   GuardedRecoveryQueryObservedV3(ReconciliationOutcomeV3)
   GuardedRecoveryQueryAlreadyCommittedV3
   GuardedRecoveryQueryRaceLostNoCallV3
   GuardedRecoveryQueryStaleGovernanceNoCallV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct GuardedRecoveryQueryResultV3 {
@@ -1685,8 +1693,12 @@ pub fn[
         result_persisted: false,
       }
     ReconciliationClaimFreshV3 => {
-      let durable_work = store.replay(candidate.claim.workflow)
-      let durable_governance = store.replay_registered_guard(
+      let durable_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        candidate.claim.workflow,
+      )
+      let durable_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         candidate.claim.governance_workflow,
       )
       let durable = fold_governed_recovery_v3(

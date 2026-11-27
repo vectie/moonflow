@@ -1,10 +1,10 @@
 ///|
-fn v2_payload(n : Int) -> Bytes {
+fn v2_payload(n : Int32) -> Bytes {
   Bytes::from_array([0x46, 0x36, 0x43, n.to_byte()])
 }
 
 ///|
-fn v2_mutate(bytes : Bytes, index : Int, value : Byte) -> Bytes {
+fn v2_mutate(bytes : Bytes, index : Int32, value : Byte) -> Bytes {
   let result : Array[Byte] = []
   for byte in bytes {
     result.push(byte)
@@ -17,12 +17,12 @@ fn v2_mutate(bytes : Bytes, index : Int, value : Byte) -> Bytes {
 fn v2_event(
   id : String,
   kind : AuthorizationEventKindV2,
-  position : Int,
+  position : Int32,
   previous : @contracts.ContentDigest,
-  sequence? : Int64 = position.to_int64(),
-  revision? : Int64 = position.to_int64(),
-  causation? : @contracts.ContentDigest = previous,
-  payload? : Bytes = v2_payload(position),
+  sequence~ : Int64 = position.to_int64(),
+  revision~ : Int64 = position.to_int64(),
+  causation~ : @contracts.ContentDigest = previous,
+  payload~ : Bytes = v2_payload(position),
 ) -> AuthorizationEventEnvelopeV2 {
   let record = try! @contracts.RecordRef::new(
     "authorization-record",

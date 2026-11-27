@@ -838,11 +838,16 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_callback_reco
 ) -> Bool {
   try {
     require_phase2_recovery_evidence_guard_profile_v3(store, candidate.guarded)
-    let work = store.replay(candidate.claim.workflow)
-    let governance = store.replay_registered_guard(
+    let work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+      store,
+      candidate.claim.workflow,
+    )
+    let governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+      store,
       candidate.claim.governance_workflow,
     )
-    let callback_evidence = store.replay_registered_guard(
+    let callback_evidence = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+      store,
       candidate.evidence_workflow,
     )
     require_callback_reconciliation_candidate_replay_v3(
@@ -1021,12 +1026,13 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_callback_reco
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CallbackGuardedRecoveryQueryDispositionV3 {
   CallbackGuardedRecoveryQueryObservedV3(ReconciliationOutcomeV3)
   CallbackGuardedRecoveryQueryAlreadyCommittedV3
   CallbackGuardedRecoveryQueryRaceLostNoCallV3
   CallbackGuardedRecoveryQueryGuardChangedNoCallV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct CallbackGuardedRecoveryQueryResultV3 {
@@ -1142,11 +1148,16 @@ pub fn[
         result_persisted: false,
       }
     CallbackReconciliationFreshV3 => {
-      let durable_work = store.replay(candidate.claim.workflow)
-      let durable_governance = store.replay_registered_guard(
+      let durable_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        candidate.claim.workflow,
+      )
+      let durable_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         candidate.claim.governance_workflow,
       )
-      let durable_evidence = store.replay_registered_guard(
+      let durable_evidence = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         candidate.evidence_workflow,
       )
       require_callback_reconciliation_candidate_replay_v3(

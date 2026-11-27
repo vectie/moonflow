@@ -1,5 +1,7 @@
 ///|
 /// Construction failures are values so callers can reject proposals without side effects.
+#derive(Eq, Debug)
+#warnings("-unused_constructor")
 pub enum AuthorizationError {
   Blank(String)
   Negative(String)
@@ -20,7 +22,7 @@ pub enum AuthorizationError {
   GovernanceMismatch(String)
   ProofMismatch(String)
   DispatchIneligible(String)
-} derive(Eq, Debug)
+}
 
 ///|
 fn nonblank(value : String, field : String) -> Result[Unit, AuthorizationError] {
@@ -32,6 +34,7 @@ fn nonblank(value : String, field : String) -> Result[Unit, AuthorizationError] 
 }
 
 ///|
+#warnings("-unused_value")
 fn nonnegative(
   value : Int64,
   field : String,

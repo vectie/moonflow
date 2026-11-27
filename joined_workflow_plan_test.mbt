@@ -1,12 +1,12 @@
 ///|
-fn joined_spec(unmatched? : String = "error") -> Json {
+fn joined_spec(unmatched~ : String = "error") -> Json {
   {
     "contract_id": "moonflow.workflow-record-join.v1",
     "primary_records_pointer": "/jobs",
     "lookup_records_pointer": "/models",
     "primary_key_pointer": "/model",
     "lookup_key_pointer": "/key",
-    "unmatched": unmatched.to_json(),
+    "unmatched": ToJson::to_json(unmatched),
   }
 }
 
@@ -31,10 +31,10 @@ fn joined_workflow_spec() -> Json {
 
 ///|
 fn joined_import(
-  primary? : String = "{\"jobs\":[{\"id\":\"chair\",\"model\":\"wood\"},{\"id\":\"table\",\"model\":\"wood\"}]}",
-  lookup? : String = "{\"models\":[{\"key\":\"unused\"},{\"key\":\"wood\",\"parameters\":[42.5,true,null,\"雪\"]}]}",
-  spec? : Json = joined_spec(),
-  workflow? : Json = joined_workflow_spec(),
+  primary~ : String = "{\"jobs\":[{\"id\":\"chair\",\"model\":\"wood\"},{\"id\":\"table\",\"model\":\"wood\"}]}",
+  lookup~ : String = "{\"models\":[{\"key\":\"unused\"},{\"key\":\"wood\",\"parameters\":[42.5,true,null,\"雪\"]}]}",
+  spec~ : Json = joined_spec(),
+  workflow~ : Json = joined_workflow_spec(),
 ) -> @moonflow.JoinedWorkflowPlanImportV1 raise {
   @moonflow.declared_plan_from_joined_workflow_v1(
     plan_diamond_graph(),
@@ -51,7 +51,7 @@ fn joined_import(
 fn joined_refuses(
   primary : String,
   lookup : String,
-  spec? : Json = joined_spec(),
+  spec~ : Json = joined_spec(),
 ) -> Unit raise {
   try joined_import(primary~, lookup~, spec~) catch {
     _ => ()
@@ -164,7 +164,9 @@ test "joined workflow rejects null containers missing keys late failures and inv
 test "joined workflow saves a normal editable draft and requires current preparation gates" {
   let result = joined_import()
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(result.workflow.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(
+      ToJson::to_json(result.workflow.draft),
+    ),
     result.workflow.draft,
   )
   let prepared = @moonflow.prepare_declared_plan_v1(

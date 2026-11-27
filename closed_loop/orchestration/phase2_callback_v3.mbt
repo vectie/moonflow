@@ -1,4 +1,5 @@
 ///|
+#warnings("-unused_field")
 priv struct RecoveryCallbackCandidateV3 {
   record : RecoveryCallbackRecordV3
   event : @storage.WorkflowEvent
@@ -248,13 +249,14 @@ fn prepare_recovery_callback_candidate_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryCallbackIntakeStatusV3 {
   RecoveryCallbackPersistedV3
   RecoveryCallbackExactDuplicateV3
   RecoveryCallbackAlreadyCommittedV3
   RecoveryCallbackRaceLostV3
   RecoveryCallbackStaleWorkHeadV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct RecoveryCallbackIntakeResultV3 {
@@ -384,8 +386,14 @@ pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] intake_recovery_c
   command_idempotency_key : String,
   callback : ProviderCallbackEvidenceV3,
 ) -> RecoveryCallbackIntakeResultV3 raise {
-  let evidence_replay = store.replay(binding.evidence_workflow)
-  let work_replay = store.replay_registered_guard(binding.work_workflow)
+  let evidence_replay = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+    store,
+    binding.evidence_workflow,
+  )
+  let work_replay = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+    store,
+    binding.work_workflow,
+  )
   let projection = fold_recovery_evidence_stream_v3(
     binding, evidence_replay, work_replay,
   )
@@ -426,8 +434,14 @@ pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] intake_recovery_c
         false,
       )
     @storage.FreshlyApplied(_) | @storage.AlreadyCommitted(_) => {
-      let current_evidence = store.replay(binding.evidence_workflow)
-      let current_work = store.replay_registered_guard(binding.work_workflow)
+      let current_evidence = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        binding.evidence_workflow,
+      )
+      let current_work = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
+        binding.work_workflow,
+      )
       let current = fold_recovery_evidence_stream_v3(
         binding, current_evidence, current_work,
       )

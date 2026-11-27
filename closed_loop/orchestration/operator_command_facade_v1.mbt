@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum OperatorCommandKindV1 {
   OperatorReconcileQueryV1
   OperatorRecoveryRetryV1
@@ -11,7 +12,7 @@ pub(all) enum OperatorCommandKindV1 {
   OperatorOfflineEvaluationV1
   OperatorHumanAdoptV1
   OperatorHumanRejectV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn OperatorCommandKindV1::wire(self : OperatorCommandKindV1) -> String {
@@ -31,10 +32,11 @@ fn OperatorCommandKindV1::wire(self : OperatorCommandKindV1) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum OperatorHeadScopeV1 {
   OperatorWorkHeadV1
   OperatorFinalLearningHeadV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn OperatorHeadScopeV1::wire(self : OperatorHeadScopeV1) -> String {
@@ -138,6 +140,7 @@ pub fn OperatorCommandRequestV1::new(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum OperatorCommandDispositionV1 {
   OperatorPreparedForExistingCommitV1(String)
   OperatorAdapterRequiredNonExecutedV1(String)
@@ -150,7 +153,7 @@ pub(all) enum OperatorCommandDispositionV1 {
   OperatorRaceLostNonExecutedV1
   OperatorGuardStaleNonExecutedV1
   OperatorRejectedNonExecutedV1(String)
-} derive(Eq, Debug)
+}
 
 ///|
 fn operator_disposition_wire_v1(value : OperatorCommandDispositionV1) -> String {
@@ -197,20 +200,20 @@ fn make_operator_command_receipt_v1(
   try! writer.string("1.0.0")
   try! write_ref(writer, request.command_ref)
   try! writer.string(operator_disposition_wire_v1(disposition))
-  try! writer.byte(if effect_executed { 1 } else { 0 })
-  try! writer.byte(if record_persisted { 1 } else { 0 })
+  writer.byte(if effect_executed { 1 } else { 0 })
+  writer.byte(if record_persisted { 1 } else { 0 })
   match durable_receipt_ref {
     Some(value) => {
-      try! writer.byte(1)
+      writer.byte(1)
       try! write_ref(writer, value)
     }
-    None => try! writer.byte(0)
+    None => writer.byte(0)
   }
-  try! writer.int64(request.requested_at)
+  writer.int64(request.requested_at)
   let canonical = writer.finish()
   let digest = @contracts.sha256_digest(canonical)
   {
-    receipt_ref: try! self_ref(
+    receipt_ref: self_ref(
       "orchestration-operator-command-receipt-v1",
       request.command_ref.id(),
       digest,

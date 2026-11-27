@@ -5,12 +5,13 @@ let dispatch_observation_event_kind_v3 = "effect.dispatch.observed.v3"
 let dispatch_observation_record_magic_v3 = b"FLOW7/DISPATCH-OBSERVATION-V3/3.0.0"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProviderEvidenceKindV3 {
   ProviderAppliedEvidenceV3
   ProviderFailedEvidenceV3
   ProviderTombstoneNotAppliedEvidenceV3
   ProviderUnknownEvidenceV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn ProviderEvidenceKindV3::wire(self : ProviderEvidenceKindV3) -> String {
@@ -313,12 +314,13 @@ fn guarded_provider_create_call_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GuardedDispatchDispositionV3 {
   GuardedDispatchProviderObservedV3(@effects.ExternalRecoveryOutcomeV3)
   GuardedDispatchAlreadyCommittedQueryOnlyV3
   GuardedDispatchRaceLostNoCallV3
   GuardedDispatchStaleGovernanceNoCallV3
-} derive(Eq, Debug)
+}
 
 ///|
 /// Inert result of the combined operation. It cannot be converted back into a
@@ -909,8 +911,12 @@ fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] persist_dispatch_obse
   observed_at : Int64,
 ) -> Bool {
   try {
-    let current_work = store.replay(candidate.claim.workflow)
-    let current_governance = store.replay_registered_guard(
+    let current_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+      store,
+      candidate.claim.workflow,
+    )
+    let current_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+      store,
       candidate.claim.governance_workflow,
     )
     // Ensure the newly observed head is semantically replayable before using
@@ -1011,8 +1017,12 @@ fn[
   observation_event_id : String,
   observed_at : Int64,
 ) -> GuardedDispatchResultV3 raise {
-  let durable = store.replay(candidate.claim.workflow)
-  let durable_governance = store.replay_registered_guard(
+  let durable = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+    store,
+    candidate.claim.workflow,
+  )
+  let durable_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+    store,
     candidate.claim.governance_workflow,
   )
   let projection = fold_governed_recovery_v3(
@@ -1059,6 +1069,7 @@ fn[
 ///|
 /// Legacy package-local unbound create path retained only for migration
 /// coverage. Production callers use the policy-bound entrypoint below.
+#warnings("-unused_value")
 fn[
   S : @storage.ClassifiedRegistryBoundGuardedStoragePort,
   P : GuardedEffectProviderPortV3,
@@ -1178,8 +1189,12 @@ pub fn[
           ),
         )
       }
-      let resumed_work = store.replay(existing.workflow)
-      let resumed_governance = store.replay_registered_guard(
+      let resumed_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        existing.workflow,
+      )
+      let resumed_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         existing.governance_workflow,
       )
       let resumed = fold_governed_recovery_v3(
@@ -1201,8 +1216,12 @@ pub fn[
           ),
         )
       }
-      let rebound_work = store.replay(existing.workflow)
-      let rebound_governance = store.replay_registered_guard(
+      let rebound_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        existing.workflow,
+      )
+      let rebound_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         existing.governance_workflow,
       )
       let rebound = fold_governed_recovery_v3(
@@ -1273,8 +1292,12 @@ pub fn[
       if receipt.claim.canonical != candidate.claim.canonical {
         raise RecoveryViolation(field="guarded_dispatch_v3_receipt_binding")
       }
-      let after_claim_work = store.replay(candidate.claim.workflow)
-      let after_claim_governance = store.replay_registered_guard(
+      let after_claim_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        candidate.claim.workflow,
+      )
+      let after_claim_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         candidate.claim.governance_workflow,
       )
       let after_claim = fold_governed_recovery_v3(
@@ -1294,8 +1317,12 @@ pub fn[
           claimed_at,
         ),
       )
-      let after_recovery_work = store.replay(candidate.claim.workflow)
-      let after_recovery_governance = store.replay_registered_guard(
+      let after_recovery_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        candidate.claim.workflow,
+      )
+      let after_recovery_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         candidate.claim.governance_workflow,
       )
       let after_recovery = fold_governed_recovery_v3(
@@ -1315,8 +1342,12 @@ pub fn[
           claimed_at,
         ),
       )
-      let policy_work = store.replay(candidate.claim.workflow)
-      let policy_governance = store.replay_registered_guard(
+      let policy_work = @vectie/moonflow/closed_loop/storage.StoragePort::replay(
+        store,
+        candidate.claim.workflow,
+      )
+      let policy_governance = @vectie/moonflow/closed_loop/storage.RegistryBoundGuardedStoragePort::replay_registered_guard(
+        store,
         candidate.claim.governance_workflow,
       )
       let policy_current = fold_governed_recovery_v3(

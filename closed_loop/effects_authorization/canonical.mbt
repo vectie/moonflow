@@ -17,7 +17,7 @@ fn AuthorizationWriter::byte(self : AuthorizationWriter, value : Byte) -> Unit {
 ///|
 fn AuthorizationWriter::count(
   self : AuthorizationWriter,
-  value : Int,
+  value : Int32,
 ) -> Result[Unit, AuthorizationError] {
   if value < 0 {
     return Err(CanonicalCodecError("negative length"))
@@ -35,7 +35,7 @@ fn AuthorizationWriter::bytes(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
   Ok(())
 }
 
@@ -433,7 +433,7 @@ fn encode_intent(
 ///|
 priv struct AuthorizationReader {
   data : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -456,7 +456,7 @@ fn AuthorizationReader::byte(
 ///|
 fn AuthorizationReader::count(
   self : AuthorizationReader,
-) -> Result[Int, AuthorizationError] {
+) -> Result[Int32, AuthorizationError] {
   if self.data.length() - self.offset < 4 {
     return Err(CanonicalCodecError("truncated length"))
   }

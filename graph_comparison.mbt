@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphFieldChangeV1 {
   field : String
   before_present : Bool
   before : Json
   after_present : Bool
   after : Json
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphItemChangeV1 {
   declaration_id : String
   change : String
   before : Json
   after : Json
   fields : Array[GraphFieldChangeV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DeclaredGraphComparisonV1 {
   contract_id : String
   book_id : String
@@ -27,7 +30,7 @@ pub(all) struct DeclaredGraphComparisonV1 {
   items : Array[GraphItemChangeV1]
   before_impact : ChangeImpactV1
   after_impact : ChangeImpactV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn graph_comparison_fields(
@@ -73,7 +76,7 @@ fn graph_comparison_source(graph : Json) -> Json raise {
   guard encoded.length() <= 1048576 else {
     fail("Graph comparison source exceeds 1,048,576 UTF-16 code units")
   }
-  let copy = @json.parse(encoded, max_nesting_depth=64)
+  let copy = @json.parse(encoded)
   let items = catalog_json_values(wire_object(copy, "graph"), "items")
   guard items.length() <= 256 else {
     fail("Graph comparison source must contain at most 256 work items")
@@ -130,8 +133,8 @@ pub fn compare_declared_graphs_v1(
   }
   let before_items = catalog_json_values(before_fields, "items")
   let after_items = catalog_json_values(after_fields, "items")
-  let before_by_id : Map[String, Json] = {}
-  let after_by_id : Map[String, Json] = {}
+  let before_by_id : Map[String, Json] = Map([])
+  let after_by_id : Map[String, Json] = Map([])
   for item in before_items {
     before_by_id[wire_string(wire_object(item, "item"), "declaration_id")] = item
   }
@@ -208,7 +211,12 @@ fn graph_comparison_field_text(field : GraphFieldChangeV1) -> String {
   } else {
     "<absent>"
   }
-  "  " + field.field.to_json().stringify() + ": " + before + " -> " + after
+  "  " +
+  ToJson::to_json(field.field).stringify() +
+  ": " +
+  before +
+  " -> " +
+  after
 }
 
 ///|
@@ -216,7 +224,8 @@ pub fn declared_graph_comparison_text_v1(
   report : DeclaredGraphComparisonV1,
 ) -> String {
   let lines = [
-    "Declared graph comparison for " + report.book_id.to_json().stringify(),
+    "Declared graph comparison for " +
+    ToJson::to_json(report.book_id).stringify(),
     "Before: " + report.before_graph_digest,
     "After: " + report.after_graph_digest,
     "Potential dependency effects only; no execution, acceptance or checkpoint decision.",
@@ -228,7 +237,9 @@ pub fn declared_graph_comparison_text_v1(
   }
   for item in report.items {
     lines.push(
-      item.change + " declaration " + item.declaration_id.to_json().stringify(),
+      item.change +
+      " declaration " +
+      ToJson::to_json(item.declaration_id).stringify(),
     )
     if item.change == "added" {
       lines.push("  after: " + item.after.stringify())
@@ -246,17 +257,19 @@ pub fn declared_graph_comparison_text_v1(
       ("After", report.after_impact),
     ] {
     lines.push(
-      label + " changed items: " + impact.changed_item_ids.to_json().stringify(),
+      label +
+      " changed items: " +
+      ToJson::to_json(impact.changed_item_ids).stringify(),
     )
     lines.push(
       label +
       " downstream items: " +
-      impact.affected_items.to_json().stringify(),
+      ToJson::to_json(impact.affected_items).stringify(),
     )
     lines.push(
       label +
       " unaffected items: " +
-      impact.unaffected_item_ids.to_json().stringify(),
+      ToJson::to_json(impact.unaffected_item_ids).stringify(),
     )
   }
   lines.join("\n")

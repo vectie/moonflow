@@ -43,12 +43,12 @@ pub impl Eq for UtcInstantV3 with fn equal(left, right) {
 }
 
 ///|
-fn phase3_is_leap_year(year : Int) -> Bool {
+fn phase3_is_leap_year(year : Int32) -> Bool {
   year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 ///|
-fn phase3_days_in_month(year : Int, month : Int) -> Int {
+fn phase3_days_in_month(year : Int32, month : Int32) -> Int32 {
   match month {
     1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
     4 | 6 | 9 | 11 => 30
@@ -58,7 +58,7 @@ fn phase3_days_in_month(year : Int, month : Int) -> Int {
 }
 
 ///|
-fn phase3_days_from_civil(year : Int, month : Int, day : Int) -> Int64 {
+fn phase3_days_from_civil(year : Int32, month : Int32, day : Int32) -> Int64 {
   let y = year.to_int64() - (if month <= 2 { 1L } else { 0L })
   let era = y / 400L
   let yoe = y - era * 400L
@@ -74,13 +74,13 @@ fn phase3_days_from_civil(year : Int, month : Int, day : Int) -> Int64 {
 /// the Unix epoch so every resolved UTC value shares the existing non-negative
 /// orchestration clock domain.
 pub struct LocalCivilTimeV3 {
-  year : Int
-  month : Int
-  day : Int
-  hour : Int
-  minute : Int
-  second : Int
-  millisecond : Int
+  year : Int32
+  month : Int32
+  day : Int32
+  hour : Int32
+  minute : Int32
+  second : Int32
+  millisecond : Int32
   local_epoch_millis : Int64
   canonical : Bytes
   digest : @contracts.ContentDigest
@@ -88,13 +88,13 @@ pub struct LocalCivilTimeV3 {
 
 ///|
 pub fn LocalCivilTimeV3::new(
-  year : Int,
-  month : Int,
-  day : Int,
-  hour : Int,
-  minute : Int,
-  second : Int,
-  millisecond : Int,
+  year : Int32,
+  month : Int32,
+  day : Int32,
+  hour : Int32,
+  minute : Int32,
+  second : Int32,
+  millisecond : Int32,
 ) -> LocalCivilTimeV3 raise OrchestrationError {
   if year < 1970 ||
     year > 9999 ||
@@ -327,26 +327,29 @@ pub fn TimeZoneRulesV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CivilGapResolutionV3 {
   RejectCivilGapV3
   ShiftCivilGapForwardV3
   ShiftCivilGapBackwardV3
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CivilFoldResolutionV3 {
   EarlierCivilFoldInstantV3
   LaterCivilFoldInstantV3
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CivilResolutionKindV3 {
   UniqueCivilInstantV3
   ShiftedCivilGapForwardV3
   ShiftedCivilGapBackwardV3
   EarlierCivilFoldSelectedV3
   LaterCivilFoldSelectedV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn CivilResolutionKindV3::wire(self : CivilResolutionKindV3) -> String {
@@ -362,13 +365,13 @@ fn CivilResolutionKindV3::wire(self : CivilResolutionKindV3) -> String {
 ///|
 pub struct ResolvedCivilTimeV3 {
   resolution_ref : @contracts.RecordRef
-  local : LocalCivilTimeV3
+  local_time : LocalCivilTimeV3
   timezone_rules_ref : @contracts.RecordRef
   timezone_id : String
   resolution_kind : CivilResolutionKindV3
   instant : UtcInstantV3
   selected_offset_seconds : Int64
-  candidate_count : Int
+  candidate_count : Int32
   canonical : Bytes
   digest : @contracts.ContentDigest
 }
@@ -385,12 +388,12 @@ fn phase3_period_contains(period : TimeZonePeriodV3, instant : Int64) -> Bool {
 ///|
 fn phase3_make_resolved_civil(
   resolution_id : String,
-  local : LocalCivilTimeV3,
+  local_time : LocalCivilTimeV3,
   rules : TimeZoneRulesV3,
   kind : CivilResolutionKindV3,
   instant_millis : Int64,
   offset_seconds : Int64,
-  candidate_count : Int,
+  candidate_count : Int32,
 ) -> ResolvedCivilTimeV3 raise OrchestrationError {
   require_text(resolution_id, "resolved_civil_time_v3_id")
   let instant = UtcInstantV3::new(instant_millis)
@@ -398,7 +401,7 @@ fn phase3_make_resolved_civil(
   writer.bytes(b"FLOW7/RESOLVED-CIVIL-TIME-V3/3.0.0")
   writer.string("3.0.0")
   writer.string(resolution_id)
-  writer.bytes(local.canonical)
+  writer.bytes(local_time.canonical)
   write_ref(writer, rules.rules_ref)
   writer.string(rules.digest.text())
   writer.string(rules.timezone_id)
@@ -412,7 +415,7 @@ fn phase3_make_resolved_civil(
     resolution_ref: self_ref_v3(
       "orchestration-resolved-civil-time-v3", resolution_id, digest,
     ),
-    local,
+    local_time,
     timezone_rules_ref: rules.rules_ref,
     timezone_id: rules.timezone_id,
     resolution_kind: kind,
@@ -430,13 +433,14 @@ fn phase3_make_resolved_civil(
 pub fn TimeZoneRulesV3::resolve(
   self : TimeZoneRulesV3,
   resolution_id : String,
-  local : LocalCivilTimeV3,
+  local_time : LocalCivilTimeV3,
   gap_resolution : CivilGapResolutionV3,
   fold_resolution : CivilFoldResolutionV3,
 ) -> ResolvedCivilTimeV3 raise OrchestrationError {
   let candidates : Array[(Int64, Int64)] = []
   for period in self.periods {
-    let candidate = local.local_epoch_millis - period.offset_seconds * 1000L
+    let candidate = local_time.local_epoch_millis -
+      period.offset_seconds * 1000L
     if candidate >= 0L &&
       phase3_period_contains(period, candidate) &&
       !candidates.any(value => value.0 == candidate) {
@@ -448,7 +452,7 @@ pub fn TimeZoneRulesV3::resolve(
     1 =>
       phase3_make_resolved_civil(
         resolution_id,
-        local,
+        local_time,
         self,
         UniqueCivilInstantV3,
         candidates[0].0,
@@ -466,7 +470,7 @@ pub fn TimeZoneRulesV3::resolve(
       }
       phase3_make_resolved_civil(
         resolution_id,
-        local,
+        local_time,
         self,
         kind,
         selected.0,
@@ -484,7 +488,7 @@ pub fn TimeZoneRulesV3::resolve(
           for period in self.periods {
             let local_start = period.starts_at_utc_inclusive +
               period.offset_seconds * 1000L
-            if local_start > local.local_epoch_millis &&
+            if local_start > local_time.local_epoch_millis &&
               local_start < selected_local {
               selected_local = local_start
               selected = Some(
@@ -499,7 +503,7 @@ pub fn TimeZoneRulesV3::resolve(
           }
           phase3_make_resolved_civil(
             resolution_id,
-            local,
+            local_time,
             self,
             ShiftedCivilGapForwardV3,
             value.0,
@@ -514,7 +518,7 @@ pub fn TimeZoneRulesV3::resolve(
             match period.ends_at_utc_exclusive {
               Some(period_end) => {
                 let local_end = period_end + period.offset_seconds * 1000L
-                if local_end <= local.local_epoch_millis &&
+                if local_end <= local_time.local_epoch_millis &&
                   local_end > selected_local {
                   selected_local = local_end
                   selected = Some((period_end - 1L, period.offset_seconds))
@@ -530,7 +534,7 @@ pub fn TimeZoneRulesV3::resolve(
           }
           phase3_make_resolved_civil(
             resolution_id,
-            local,
+            local_time,
             self,
             ShiftedCivilGapBackwardV3,
             value.0,
@@ -582,6 +586,7 @@ pub fn ResolvedCivilTimeV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum DeadlineSourceKindV3 {
   WorkflowDeadlineV3
   AuthorityDeadlineV3
@@ -590,7 +595,7 @@ pub(all) enum DeadlineSourceKindV3 {
   RequestDeadlineV3
   RetryPolicyDeadlineV3
   ScheduleDeadlineV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn DeadlineSourceKindV3::wire(self : DeadlineSourceKindV3) -> String {
@@ -606,7 +611,7 @@ fn DeadlineSourceKindV3::wire(self : DeadlineSourceKindV3) -> String {
 }
 
 ///|
-fn DeadlineSourceKindV3::order(self : DeadlineSourceKindV3) -> Int {
+fn DeadlineSourceKindV3::order(self : DeadlineSourceKindV3) -> Int32 {
   match self {
     WorkflowDeadlineV3 => 0
     AuthorityDeadlineV3 => 1
@@ -619,10 +624,11 @@ fn DeadlineSourceKindV3::order(self : DeadlineSourceKindV3) -> Int {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum DeadlineBoundaryV3 {
   DeadlineInclusiveV3
   DeadlineExclusiveV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn DeadlineBoundaryV3::wire(self : DeadlineBoundaryV3) -> String {

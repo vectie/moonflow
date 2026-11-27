@@ -27,7 +27,7 @@ test "route distinguishes direction disconnection and zero edge identity" {
     let report = @moonflow.declared_graph_route_v1(source, pair.0, pair.1)
     assert_true(!report.reachable)
     assert_eq(report.shortest_distance, None)
-    assert_true(report.to_json() is { "shortest_distance": Null, .. })
+    assert_true(ToJson::to_json(report) is { "shortest_distance": Null, .. })
     assert_eq(report.shortest_path, [])
     assert_eq(report.corridor_item_ids, [])
     assert_eq(report.corridor_edges, [])
@@ -54,11 +54,11 @@ test "route source order ties shortcuts duplicates and independent report arrays
     items[3] is Object(join) else {
     fail("fixture")
   }
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let reversed = @moonflow.declared_graph_route_v1(source, "root", "join")
   assert_eq(reversed.shortest_path, ["root", "right", "join"])
   assert_eq(reversed.corridor_item_ids, ["join", "right", "left", "root"])
-  join["depends_on"] = ["root", "left", "left"].to_json()
+  join["depends_on"] = ToJson::to_json(["root", "left", "left"])
   let shortcut = @moonflow.declared_graph_route_v1(source, "root", "join")
   assert_eq(shortcut.shortest_distance, Some(1))
   assert_eq(shortcut.shortest_path, ["root", "join"])
@@ -72,7 +72,10 @@ test "route validates complete graph and both endpoints" {
   let source = plan_diamond_graph()
   for pair in [("missing", "join"), ("root", "missing"), ("", "join")] {
     assert_true(
-      (try? @moonflow.declared_graph_route_v1(source, pair.0, pair.1)) is Err(_),
+      (Ok(@moonflow.declared_graph_route_v1(source, pair.0, pair.1)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
   guard source is Object(fields) &&
@@ -80,8 +83,11 @@ test "route validates complete graph and both endpoints" {
     items[2] is Object(right) else {
     fail("fixture")
   }
-  right["depends_on"] = ["right"].to_json()
+  right["depends_on"] = ToJson::to_json(["right"])
   assert_true(
-    (try? @moonflow.declared_graph_route_v1(source, "root", "left")) is Err(_),
+    (Ok(@moonflow.declared_graph_route_v1(source, "root", "left")) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }

@@ -28,7 +28,7 @@ fn EffectsWriter::byte(self : EffectsWriter, value : Byte) -> Unit {
 ///|
 fn EffectsWriter::count(
   self : EffectsWriter,
-  value : Int,
+  value : Int32,
 ) -> Unit raise EffectsError {
   if value < 0 {
     raise MalformedRecord(field="negative_length")
@@ -47,7 +47,7 @@ fn EffectsWriter::bytes(
   value : Bytes,
 ) -> Unit raise EffectsError {
   self.count(value.length())
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|

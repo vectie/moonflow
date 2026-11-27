@@ -5,28 +5,28 @@ priv struct FixedHttpTarget {
   secure : Bool
   host : String
   authority : String
-  port : Int
+  port : Int32
   path : String
 }
 
 ///|
 priv struct FixedHttpResponse {
-  code : Int
+  code : Int32
   body : Bytes
 }
 
 ///|
-let ordered_http_timeout_ms : Int = 30000
+let ordered_http_timeout_ms : Int32 = 30000
 
 ///|
-let maximum_http_line_bytes : Int = 16384
+let maximum_http_line_bytes : Int32 = 16384
 
 ///|
-let maximum_http_header_count : Int = 128
+let maximum_http_header_count : Int32 = 128
 
 ///|
-fn parse_port(value : String) -> Int raise {
-  let port = @string.parse_int(value, base=10) catch {
+fn parse_port(value : String) -> Int32 raise {
+  let port = @string.parse_int(value, radix=10) catch {
     _ => fail("HTTP URL contains an invalid port")
   }
   guard port is (1..<65536) else { fail("HTTP URL port is out of range") }
@@ -106,7 +106,7 @@ async fn[R : @io.Reader] read_http_line(reader : R) -> String {
 
 ///|
 async fn[R : @io.Reader] read_http_headers(reader : R) -> Map[String, String] {
-  let headers : Map[String, String] = {}
+  let headers : Map[String, String] = Map([])
   for index = 0; index < maximum_http_header_count; index = index + 1 {
     let line = read_http_line(reader)
     if line == "" {
@@ -128,8 +128,8 @@ async fn[R : @io.Reader] read_http_headers(reader : R) -> Map[String, String] {
 ///|
 async fn[R : @io.Reader] read_exact_http_body(
   reader : R,
-  length : Int,
-  ceiling : Int,
+  length : Int32,
+  ceiling : Int32,
 ) -> Bytes {
   guard length <= ceiling else {
     fail("HTTP response exceeds configured byte ceiling")
@@ -140,7 +140,7 @@ async fn[R : @io.Reader] read_exact_http_body(
 ///|
 async fn[R : @io.Reader] read_close_delimited_http_body(
   reader : R,
-  ceiling : Int,
+  ceiling : Int32,
 ) -> Bytes {
   let buffer = FixedArray::make(ceiling + 1, b'0')
   let mut received = 0
@@ -161,7 +161,7 @@ async fn[R : @io.Reader] read_close_delimited_http_body(
 ///|
 async fn[R : @io.Reader] read_chunked_http_body(
   reader : R,
-  ceiling : Int,
+  ceiling : Int32,
 ) -> Bytes {
   let output = Buffer()
   let mut received = 0
@@ -172,7 +172,7 @@ async fn[R : @io.Reader] read_chunked_http_body(
       None => size_line.trim().to_owned()
     }
     guard !size_text.is_blank() else { fail("HTTP chunk size is empty") }
-    let size = @string.parse_int(size_text, base=16) catch {
+    let size = @string.parse_int(size_text, radix=16) catch {
       _ => fail("HTTP chunk size is invalid")
     }
     guard size >= 0 && received + size <= ceiling else {
@@ -189,7 +189,7 @@ async fn[R : @io.Reader] read_chunked_http_body(
       }
       fail("HTTP response contains too many chunk trailers")
     }
-    output.write_bytes(reader.read_exactly(size))
+    output.write_bytesview(reader.read_exactly(size))
     received += size
     guard reader.read_exactly(2) == b"\r\n" else {
       fail("HTTP chunk is missing its terminator")
@@ -200,7 +200,7 @@ async fn[R : @io.Reader] read_chunked_http_body(
 ///|
 async fn[R : @io.Reader] read_fixed_http_response(
   reader : R,
-  ceiling : Int,
+  ceiling : Int32,
 ) -> FixedHttpResponse {
   let status_line = read_http_line(reader)
   let parts = status_line.split(" ").to_array()
@@ -208,7 +208,7 @@ async fn[R : @io.Reader] read_fixed_http_response(
     (parts[0] == "HTTP/1.1" || parts[0] == "HTTP/1.0") else {
     fail("HTTP response contains an invalid status line")
   }
-  let code = @string.parse_int(parts[1], base=10) catch {
+  let code = @string.parse_int(parts[1], radix=10) catch {
     _ => fail("HTTP response contains an invalid status code")
   }
   let headers = read_http_headers(reader)
@@ -227,7 +227,7 @@ async fn[R : @io.Reader] read_fixed_http_response(
       read_chunked_http_body(reader, ceiling)
     }
     (None, Some(value)) => {
-      let length = @string.parse_int(value, base=10) catch {
+      let length = @string.parse_int(value, radix=10) catch {
         _ => fail("HTTP response contains an invalid Content-Length")
       }
       guard length >= 0 else {
@@ -236,7 +236,7 @@ async fn[R : @io.Reader] read_fixed_http_response(
       read_exact_http_body(reader, length, ceiling)
     }
     (None, None) =>
-      if code is (100..=199) || code == 204 || code == 304 {
+      if code is (100..<=199) || code == 204 || code == 304 {
         b""
       } else {
         read_close_delimited_http_body(reader, ceiling)
@@ -253,7 +253,7 @@ async fn[R : @io.Reader + @io.Writer] exchange_fixed_http_json(
   target : FixedHttpTarget,
   method_ : String,
   body : Bytes,
-  ceiling : Int,
+  ceiling : Int32,
   idempotency_key : String?,
 ) -> FixedHttpResponse {
   let idempotency_header = match idempotency_key {
@@ -274,9 +274,9 @@ async fn[R : @io.Reader + @io.Writer] exchange_fixed_http_json(
     body.length().to_string() +
     "\r\n" +
     "Connection: close\r\n\r\n"
-  connection.write(@utf8.encode(headers))
+  @moonbitlang/async/io.Writer::write(connection, @utf8.encode(headers))
   if !body.is_empty() {
-    connection.write(body)
+    @moonbitlang/async/io.Writer::write(connection, body)
   }
   read_fixed_http_response(connection, ceiling)
 }
@@ -286,7 +286,7 @@ async fn fixed_http_json_request(
   url : String,
   method_ : String,
   body : Bytes,
-  ceiling : Int,
+  ceiling : Int32,
   idempotency_key : String?,
 ) -> FixedHttpResponse {
   let target = parse_fixed_http_target(url)

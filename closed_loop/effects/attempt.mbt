@@ -303,6 +303,7 @@ pub impl Eq for AttemptRegistration with fn equal(left, right) {
 ///|
 /// Prepare the next workflow event only. The returned event is still a
 /// precommit proposal and confers no dispatch eligibility.
+#warnings("-unused_value")
 fn prepare_attempt_registration_event(
   projection : EffectsProjection,
   event_id : String,

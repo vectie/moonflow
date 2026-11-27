@@ -1,6 +1,6 @@
 ///|
 test "unattended manifest requires independent reviewer and scoped outputs" {
-  let invalid : UnattendedManifest = {
+  let invalid : @moonflow.UnattendedManifest = {
     contract_id: "moonflow.unattended-manifest.v3",
     gate_executable: "moongate",
     gate_arguments: ["suite", "autonomy-check"],
@@ -42,7 +42,7 @@ test "unattended manifest requires independent reviewer and scoped outputs" {
 ///|
 test "unattended arguments use argv placeholders without a shell" {
   assert_true(
-    render_unattended_arguments(
+    @moonflow.render_unattended_arguments(
       ["run", "{workspace}", "{request}", "{result}", "{receipt}", "{review}"],
       "/tmp/work",
       "request.json",

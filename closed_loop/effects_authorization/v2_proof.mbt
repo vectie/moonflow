@@ -1,5 +1,6 @@
 ///|
 /// FLOW-6C V2 eligible authorization proof.
+#derive(Eq)
 pub struct EligibleAuthorizationProofV2 {
   record_ref : @contracts.RecordRef
   digest : @contracts.ContentDigest
@@ -14,14 +15,15 @@ pub struct EligibleAuthorizationProofV2 {
   planned : PlannedEffectTuple
   controls : AuthorizationControls
   canonical_bytes : Bytes
-} derive(Eq)
+}
 
 ///|
 /// FLOW-6C V2 proof and its committed event envelope.
+#derive(Eq)
 pub struct EligibleAuthorizationProofCommitV2 {
   proof : EligibleAuthorizationProofV2
   event : AuthorizationEventEnvelopeV2
-} derive(Eq)
+}
 
 ///|
 /// Canonically encode a FLOW-6C V2 eligible authorization proof.

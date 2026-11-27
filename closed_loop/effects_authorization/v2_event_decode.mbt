@@ -2,7 +2,7 @@
 /// Strict, fail-closed decoder for FLOW-6C V2 durable event frames.
 priv struct V2EventReader {
   bytes : Bytes
-  mut offset : Int
+  mut offset : Int32
 }
 
 ///|
@@ -11,7 +11,7 @@ fn V2EventReader::new(bytes : Bytes) -> V2EventReader {
 }
 
 ///|
-fn V2EventReader::remaining(self : V2EventReader) -> Int {
+fn V2EventReader::remaining(self : V2EventReader) -> Int32 {
   self.bytes.length() - self.offset
 }
 
@@ -30,7 +30,7 @@ fn V2EventReader::byte(
 ///|
 fn V2EventReader::count(
   self : V2EventReader,
-) -> Result[Int, AuthorizationError] {
+) -> Result[Int32, AuthorizationError] {
   guard self.remaining() >= 4 else {
     return Err(CanonicalCodecError("truncated length"))
   }

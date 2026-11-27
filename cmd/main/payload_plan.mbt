@@ -30,7 +30,7 @@ async fn plan_payloads_command(
         "mapping_digest": imported.mapping_digest,
         "template_digest": imported.template_digest,
         "records_digest": imported.records_digest,
-        "artifacts": imported.artifacts.to_json(),
+        "artifacts": ToJson::to_json(imported.artifacts),
         "saved": save,
         "form": @moonflow.declared_plan_form_v1(imported.draft),
         "next_action": if save {
@@ -112,7 +112,7 @@ async fn plan_materialize_payload_artifacts(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        draft.to_json().stringify(indent=2),
+        ToJson::to_json(draft).stringify(indent=2),
       )
     }
   }

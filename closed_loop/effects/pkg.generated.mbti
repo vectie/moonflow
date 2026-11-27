@@ -23,6 +23,7 @@ pub fn fold_authoritative_replay(EffectsProjection, @storage.ReplayResult, Repla
 pub fn fold_committed_effects_bytes(EffectsProjection, @storage.ReplayResult) -> EffectsProjection raise EffectsError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror EffectsError {
   InvalidState(field~ : String)
   UnsupportedVersion(field~ : String, version~ : String)
@@ -41,7 +42,7 @@ pub(all) suberror EffectsError {
   ReconciliationViolation(field~ : String)
   RetryEligibilityViolation(field~ : String)
   MalformedRecord(field~ : String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
 pub struct AttemptObservation {
@@ -308,6 +309,7 @@ pub fn EffectReceipt::outcome(Self) -> ExternalOutcome
 pub fn EffectReceipt::receipt_ref(Self) -> @contracts.RecordRef
 pub impl Eq for EffectReceipt
 
+#derive(Eq, @debug.Debug)
 pub(all) enum EffectRecoveryStateV3 {
   RecoveryDispatchEligibleV3
   RecoveryDispatchClaimedV3
@@ -322,7 +324,7 @@ pub(all) enum EffectRecoveryStateV3 {
   RecoveryBackoffPendingV3
   RecoveryExhaustedV3
   RecoveryManualInterventionV3
-} derive(Eq, @debug.Debug)
+}
 
 pub struct EffectsProjection {
   projection_version : @contracts.Version
@@ -398,18 +400,20 @@ pub fn ExternalIdempotencyRegistry::canonical_bytes(Self) -> Bytes
 pub fn ExternalIdempotencyRegistry::entries(Self) -> ReadOnlyArray[ExternalIdempotencyEntry]
 pub fn ExternalIdempotencyRegistry::state_digest(Self) -> @contracts.ContentDigest
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExternalOutcome {
   Succeeded
   Failed
   Unknown
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExternalRecoveryOutcomeV3 {
   RecoveryKnownSucceededV3
   RecoveryKnownFailedV3
   RecoveryConfirmedNotAppliedV3
   RecoveryStillUnknownV3
-} derive(Eq, @debug.Debug)
+}
 
 pub struct FencingBinding {
   fence_ref : @contracts.RecordRef
@@ -506,12 +510,14 @@ pub fn ReconciliationRequest::intent_ref(Self) -> @contracts.RecordRef
 pub fn ReconciliationRequest::new(String, EffectIntent, EffectReceipt, Int64, Array[@contracts.EvidenceRef]) -> Self raise EffectsError
 pub fn ReconciliationRequest::request_ref(Self) -> @contracts.RecordRef
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReconciliationResolution {
   ReconciledSucceeded
   ReconciledFailed
   ReconciledNotApplied
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReconciliationState {
   RegisteredNoIntent
   DurableIntentDispatchEligible
@@ -523,7 +529,7 @@ pub(all) enum ReconciliationState {
   ReconciledSuccessState
   ReconciledFailureState
   ReconciledNotAppliedRetryEligible
-} derive(Eq, @debug.Debug)
+}
 
 pub struct ReplayCatalog {
   registrations : ReadOnlyArray[AttemptRegistration]

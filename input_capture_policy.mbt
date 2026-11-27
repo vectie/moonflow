@@ -15,7 +15,7 @@ fn capture_policy_slot(
 /// explicit extension so old catalogs cannot silently change capture behavior.
 pub fn compile_capability_catalog_json_v1(bundle : Json) -> Json raise {
   let catalog = compile_capability_catalog_v1(bundle)
-  let output = catalog.to_json()
+  let output = ToJson::to_json(catalog)
   let fields = wire_object(output, "capability catalog")
   let policies : Array[Json] = []
   if catalog.conformant {
@@ -38,8 +38,8 @@ pub fn compile_capability_catalog_json_v1(bundle : Json) -> Json raise {
         let members : Array[Json] = @json.from_json(
           declared.get("operations").unwrap(),
         )
-        for member in members {
-          let owned = wire_object(member, "adapter operation")
+        for group_member in members {
+          let owned = wire_object(group_member, "adapter operation")
           if wire_string(owned, "operation_id") == operation.tool_id {
             if owned.get("input_capture") is Some(value) {
               policy = value
@@ -86,7 +86,7 @@ pub fn compile_capability_catalog_json_v1(bundle : Json) -> Json raise {
       })
     }
   }
-  fields["input_capture_policies"] = policies.to_json()
+  fields["input_capture_policies"] = ToJson::to_json(policies)
   output
 }
 

@@ -1,11 +1,12 @@
 ///|
 /// FLOW-6C Slice A: neutral, immutable authorization records.
+#derive(Eq)
 pub struct ReplayPosition {
   event_ref : @contracts.RecordRef
   sequence : Int64
   revision : Int64
   event_digest : @contracts.ContentDigest
-} derive(Eq)
+}
 
 ///|
 pub fn ReplayPosition::new(
@@ -45,12 +46,13 @@ pub fn ReplayPosition::event_digest(
 }
 
 ///|
+#derive(Eq)
 pub struct ProducerDescriptor {
   contract_id : String
   contract_version : String
   record_ref : @contracts.RecordRef
   record_digest : @contracts.ContentDigest
-} derive(Eq)
+}
 
 ///|
 pub fn ProducerDescriptor::new(
@@ -98,6 +100,7 @@ pub fn ProducerDescriptor::record_digest(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizationGovernanceBinding {
   decision_ref : @contracts.RecordRef
   decision_digest : @contracts.ContentDigest
@@ -106,7 +109,7 @@ pub struct AuthorizationGovernanceBinding {
   governed_subject : @contracts.RecordRef
   valid_from_inclusive : Int64
   valid_until_inclusive : Int64
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizationGovernanceBinding::new(
@@ -199,10 +202,11 @@ pub fn AuthorizationGovernanceBinding::accepts(
 }
 
 ///|
+#derive(Eq)
 pub struct EligibilityBinding {
   clock : Int64
   authoritative_head : ReplayPosition
-} derive(Eq)
+}
 
 ///|
 pub fn EligibilityBinding::new(
@@ -226,6 +230,7 @@ pub fn EligibilityBinding::authoritative_head(
 }
 
 ///|
+#derive(Eq)
 pub struct PlannedEffectTuple {
   workflow : @contracts.RecordRef
   subject : @contracts.RecordRef
@@ -240,7 +245,7 @@ pub struct PlannedEffectTuple {
   effect_request_ref : @contracts.RecordRef
   effect_request_digest : @contracts.ContentDigest
   artifact_digest : @contracts.ContentDigest
-} derive(Eq)
+}
 
 ///|
 pub fn PlannedEffectTuple::new(
@@ -382,10 +387,11 @@ pub fn PlannedEffectTuple::artifact_digest(
 }
 
 ///|
+#derive(Eq)
 pub struct CapabilityBinding {
   capability_ref : @contracts.RecordRef
   capability_digest : @contracts.ContentDigest
-} derive(Eq)
+}
 
 ///|
 pub fn CapabilityBinding::new(
@@ -413,11 +419,12 @@ pub fn CapabilityBinding::capability_digest(
 }
 
 ///|
+#derive(Eq)
 pub struct FencingBinding {
   fencing_ref : @contracts.RecordRef
   lease_epoch : Int64
   fencing_token : Int64
-} derive(Eq)
+}
 
 ///|
 pub fn FencingBinding::new(
@@ -448,10 +455,11 @@ pub fn FencingBinding::fencing_token(self : FencingBinding) -> Int64 {
 }
 
 ///|
+#derive(Eq)
 pub struct EvidenceBinding {
   evidence_ref : @contracts.RecordRef
   evidence_digest : @contracts.ContentDigest
-} derive(Eq)
+}
 
 ///|
 pub fn EvidenceBinding::new(
@@ -479,6 +487,7 @@ pub fn EvidenceBinding::evidence_digest(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizationControls {
   capability : CapabilityBinding?
   evidence : ReadOnlyArray[EvidenceBinding]
@@ -486,7 +495,7 @@ pub struct AuthorizationControls {
   fencing : FencingBinding?
   not_before_inclusive : Int64?
   deadline_inclusive : Int64
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizationControls::new(
@@ -599,6 +608,7 @@ pub fn AuthorizationControls::accepts(
 }
 
 ///|
+#derive(Eq)
 pub struct PreDispatchAuthorization {
   record_ref : @contracts.RecordRef
   record_digest : @contracts.ContentDigest
@@ -608,7 +618,7 @@ pub struct PreDispatchAuthorization {
   planned : PlannedEffectTuple
   controls : AuthorizationControls
   canonical : Bytes
-} derive(Eq)
+}
 
 ///|
 pub fn PreDispatchAuthorization::new(
@@ -659,7 +669,7 @@ pub fn PreDispatchAuthorization::new(
 pub fn PreDispatchAuthorization::canonical_bytes(
   self : PreDispatchAuthorization,
 ) -> Bytes {
-  self.canonical.copy()
+  self.canonical
 }
 
 ///|
@@ -712,11 +722,12 @@ pub fn PreDispatchAuthorization::controls(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizationLink {
   authorization_ref : @contracts.RecordRef
   authorization_digest : @contracts.ContentDigest
   committed_position : ReplayPosition
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizationLink::new(
@@ -752,6 +763,7 @@ pub fn AuthorizationLink::committed_position(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizedAttemptRegistration {
   record_ref : @contracts.RecordRef
   record_digest : @contracts.ContentDigest
@@ -762,7 +774,7 @@ pub struct AuthorizedAttemptRegistration {
   planned : PlannedEffectTuple
   controls : AuthorizationControls
   canonical : Bytes
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizedAttemptRegistration::new(
@@ -808,7 +820,7 @@ pub fn AuthorizedAttemptRegistration::new(
 pub fn AuthorizedAttemptRegistration::canonical_bytes(
   self : AuthorizedAttemptRegistration,
 ) -> Bytes {
-  self.canonical.copy()
+  self.canonical
 }
 
 ///|
@@ -868,11 +880,12 @@ pub fn AuthorizedAttemptRegistration::controls(
 }
 
 ///|
+#derive(Eq)
 pub struct AttemptLink {
   attempt_ref : @contracts.RecordRef
   attempt_digest : @contracts.ContentDigest
   committed_position : ReplayPosition
-} derive(Eq)
+}
 
 ///|
 pub fn AttemptLink::new(
@@ -904,6 +917,7 @@ pub fn AttemptLink::committed_position(self : AttemptLink) -> ReplayPosition {
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizedEffectIntent {
   record_ref : @contracts.RecordRef
   record_digest : @contracts.ContentDigest
@@ -915,7 +929,7 @@ pub struct AuthorizedEffectIntent {
   planned : PlannedEffectTuple
   controls : AuthorizationControls
   canonical : Bytes
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizedEffectIntent::new(
@@ -963,7 +977,7 @@ pub fn AuthorizedEffectIntent::new(
 pub fn AuthorizedEffectIntent::canonical_bytes(
   self : AuthorizedEffectIntent,
 ) -> Bytes {
-  self.canonical.copy()
+  self.canonical
 }
 
 ///|
@@ -1030,12 +1044,13 @@ pub fn AuthorizedEffectIntent::controls(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizationProof {
   authorization : AuthorizationLink
   attempt : AttemptLink
   intent_ref : @contracts.RecordRef
   intent_digest : @contracts.ContentDigest
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizationProof::new(
@@ -1077,10 +1092,11 @@ pub fn AuthorizationProof::intent_digest(
 }
 
 ///|
+#derive(Eq)
 pub struct EligibleAuthorizedIntent {
   intent : AuthorizedEffectIntent
   proof : AuthorizationProof
-} derive(Eq)
+}
 
 ///|
 pub fn EligibleAuthorizedIntent::new(
@@ -1115,11 +1131,12 @@ pub fn EligibleAuthorizedIntent::proof(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizationManifest {
   authorization_ref : @contracts.RecordRef
   attempt_ref : @contracts.RecordRef
   intent_ref : @contracts.RecordRef
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizationManifest::new(
@@ -1152,10 +1169,11 @@ pub fn AuthorizationManifest::intent_ref(
 }
 
 ///|
+#derive(Eq)
 pub struct AuthorizedDispatchEnvelope {
   eligible : EligibleAuthorizedIntent
   manifest : AuthorizationManifest
-} derive(Eq)
+}
 
 ///|
 pub fn AuthorizedDispatchEnvelope::new(

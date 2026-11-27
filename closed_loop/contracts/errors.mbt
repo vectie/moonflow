@@ -3,6 +3,7 @@
 ///
 /// Error values contain field names, public identities, versions, and digests
 /// only. They never contain opaque payload or extension bytes.
+#derive(Eq, Debug)
 pub(all) suberror ContractError {
   InvalidReferenceField(reference~ : String, field~ : String)
   InvalidDigestSyntax(field~ : String)
@@ -18,4 +19,4 @@ pub(all) suberror ContractError {
   ConflictingReferenceIdentity(kind~ : String, id~ : String, version~ : String)
   ConflictingEnvelopeIdentity(String)
   DecodeError(String)
-} derive(Eq, Debug)
+}

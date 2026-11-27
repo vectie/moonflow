@@ -441,6 +441,7 @@ pub fn CurrentGovernedClosedLoopProjectionV2::guarded_dispatch_authorization(
 }
 
 ///|
+#warnings("-unused_value")
 fn GuardedDispatchAuthorizationV2::require_current(
   self : GuardedDispatchAuthorizationV2,
   current : CurrentGovernedClosedLoopProjectionV2,
@@ -492,6 +493,7 @@ pub struct GuardedDispatchCallV2 {
 ///|
 /// Opaque inert fact returned by the guarded dispatcher. It binds the exact
 /// observation to the dispatch authorization and frozen governed prefix.
+#warnings("-struct_never_constructed")
 pub struct GuardedDispatchObservationV2 {
   observation : @effects.DispatchObservation
   dispatch_authorization_ref : @contracts.RecordRef
@@ -525,6 +527,7 @@ pub(open) trait GuardedEffectDispatcherPortV2 {
 /// fact transition. The external idempotency key is exact and mandatory.
 /// Multi-worker single-consumer claiming is intentionally deferred to Phase 2;
 /// this authority is replayable while its exact governed head remains current.
+#warnings("-unused_trait_bound")
 pub fn[P : GuardedEffectDispatcherPortV2] dispatch_guarded_effect_v2(
   port : P,
   current : CurrentGovernedClosedLoopProjectionV2,

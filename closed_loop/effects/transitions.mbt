@@ -578,6 +578,7 @@ fn prepare_fact_commit(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_dispatch_observation_commit(
   projection : EffectsProjection,
   event_id : String,
@@ -608,6 +609,7 @@ fn prepare_dispatch_observation_commit(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_effect_receipt_commit(
   projection : EffectsProjection,
   event_id : String,
@@ -643,6 +645,7 @@ fn prepare_effect_receipt_commit(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_reconciliation_request_commit(
   projection : EffectsProjection,
   event_id : String,
@@ -674,6 +677,7 @@ fn prepare_reconciliation_request_commit(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_reconciliation_resolution_commit(
   projection : EffectsProjection,
   event_id : String,

@@ -106,18 +106,20 @@ pub fn splice_declared_graph_v1(request : Json) -> Json raise {
       terminals.push(new_id)
     }
     mappings.push({
-      "source_work_item_id": old_id.to_json(),
+      "source_work_item_id": ToJson::to_json(old_id),
       "source_declaration_id": item["declaration_id"],
-      "work_item_id": new_id.to_json(),
-      "declaration_id": declaration.to_json(),
+      "work_item_id": ToJson::to_json(new_id),
+      "declaration_id": ToJson::to_json(declaration),
     })
-    item["work_item_id"] = new_id.to_json()
-    item["declaration_id"] = declaration.to_json()
-    item["depends_on"] = (if dependencies.is_empty() {
-      prerequisites.copy()
-    } else {
-      dependencies.map(id => module_alias + "." + id)
-    }).to_json()
+    item["work_item_id"] = ToJson::to_json(new_id)
+    item["declaration_id"] = ToJson::to_json(declaration)
+    item["depends_on"] = ToJson::to_json(
+      if dependencies.is_empty() {
+        prerequisites.copy()
+      } else {
+        dependencies.map(id => module_alias + "." + id)
+      },
+    )
     inserted.push(value)
   }
   let items : Array[Json] = []
@@ -142,39 +144,39 @@ pub fn splice_declared_graph_v1(request : Json) -> Json raise {
             after.push(dependency)
           }
         }
-        item["depends_on"] = after.to_json()
+        item["depends_on"] = ToJson::to_json(after)
         rewired.push({
-          "work_item_id": id.to_json(),
-          "before": dependencies.to_json(),
-          "after": after.to_json(),
+          "work_item_id": ToJson::to_json(id),
+          "before": ToJson::to_json(dependencies),
+          "after": ToJson::to_json(after),
         })
       }
       items.push(value)
     }
   }
   let graph : Json = {
-    "contract_id": protocol_id().to_json(),
-    "graph_id": graph_id.to_json(),
+    "contract_id": ToJson::to_json(protocol_id()),
+    "graph_id": ToJson::to_json(graph_id),
     "book_id": source_fields["book_id"],
     "declaration_revision": "splice-v1",
-    "source_digest": identity.to_json(),
-    "recorded_at": recorded_at.to_json(),
-    "items": items.to_json(),
+    "source_digest": ToJson::to_json(identity),
+    "recorded_at": ToJson::to_json(recorded_at),
+    "items": ToJson::to_json(items),
   }
   ignore(start_declared_plan_v1(graph, graph_id, "existing-graph", recorded_at))
   {
     "contract_id": "moonflow.graph-splice-result.v1",
-    "splice_digest": identity.to_json(),
-    "source_graph_id": source_id.to_json(),
-    "source_graph_digest": plan_digest(fields["graph"]).to_json(),
-    "module_graph_id": module_id.to_json(),
-    "module_graph_digest": plan_digest(fields["module"]).to_json(),
+    "splice_digest": ToJson::to_json(identity),
+    "source_graph_id": ToJson::to_json(source_id),
+    "source_graph_digest": ToJson::to_json(plan_digest(fields["graph"])),
+    "module_graph_id": ToJson::to_json(module_id),
+    "module_graph_digest": ToJson::to_json(plan_digest(fields["module"])),
     "replaced_item": replaced[0],
-    "inherited_prerequisite_ids": prerequisites.to_json(),
-    "inserted_root_ids": roots.to_json(),
-    "inserted_terminal_ids": terminals.to_json(),
-    "inserted_items": mappings.to_json(),
-    "rewired_dependents": rewired.to_json(),
+    "inherited_prerequisite_ids": ToJson::to_json(prerequisites),
+    "inserted_root_ids": ToJson::to_json(roots),
+    "inserted_terminal_ids": ToJson::to_json(terminals),
+    "inserted_items": ToJson::to_json(mappings),
+    "rewired_dependents": ToJson::to_json(rewired),
     "graph": graph,
     "dispatched": false,
   }

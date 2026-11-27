@@ -1,7 +1,7 @@
 ///|
 fn result_data_test_mapping(
-  pointer? : String = "/metrics/score",
-  index? : Int = 0,
+  pointer~ : String = "/metrics/score",
+  index~ : Int32 = 0,
 ) -> Json {
   {
     "contract_id": "moonflow.result-data-mapping.v1",
@@ -12,7 +12,7 @@ fn result_data_test_mapping(
 
 ///|
 fn result_data_test_run(
-  status? : String = "succeeded",
+  status~ : String = "succeeded",
 ) -> @moonflow.RunProjection raise {
   let events = owner_test_events()
   events.push(owner_test_result(status))
@@ -219,9 +219,15 @@ test "result mapping filters exact operation and retains empty run identity" {
   assert_eq(table.runs.length(), 1)
   assert_true(@moonflow.result_data_csv_v1(table).contains("value:all"))
   let run = result_data_test_run()
-  assert_true((try? @moonflow.result_data_table_v1([], mapping, {})) is Err(_))
   assert_true(
-    (try? @moonflow.result_data_table_v1([run, run], mapping, {})) is Err(_),
+    (Ok(@moonflow.result_data_table_v1([], mapping, {})) catch { e => Err(e) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@moonflow.result_data_table_v1([run, run], mapping, {})) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
   let root = @moonflow.result_data_table_v1(
     [run],
@@ -242,7 +248,10 @@ test "result data refuses missing malformed selected data and invalid pointers w
       { "evidence/exact-output.json": b"{\"metrics\":{}}" },
     ] {
     assert_true(
-      (try? @moonflow.result_data_table_v1([run], mapping, artifacts)) is Err(_),
+      (Ok(@moonflow.result_data_table_v1([run], mapping, artifacts)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
   for
@@ -250,19 +259,24 @@ test "result data refuses missing malformed selected data and invalid pointers w
       "not-a-pointer", "/bad~2escape", "/a/01", "/a/-", "/a/9", "/a/0/nested",
     ] {
     assert_true(
-      (try? @moonflow.result_data_table_v1(
-        [run],
-        result_data_test_mapping(pointer~),
-        { "evidence/exact-output.json": b"{\"a\":[1]}" },
-      ))
+      (Ok(
+        @moonflow.result_data_table_v1(
+          [run],
+          result_data_test_mapping(pointer~),
+          { "evidence/exact-output.json": b"{\"a\":[1]}" },
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
   assert_true(
-    (try? @moonflow.result_data_sources_v1(
-      [run],
-      result_data_test_mapping(index=2),
-    ))
+    (Ok(
+      @moonflow.result_data_sources_v1([run], result_data_test_mapping(index=2)),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   let unsafe_events = owner_test_events()
@@ -272,7 +286,10 @@ test "result data refuses missing malformed selected data and invalid pointers w
   })
   let unsafe_run = @moonflow.replay("flow-selene-r1", unsafe_events)
   assert_true(
-    (try? @moonflow.result_data_sources_v1([unsafe_run], mapping)) is Err(_),
+    (Ok(@moonflow.result_data_sources_v1([unsafe_run], mapping)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 
@@ -327,7 +344,10 @@ test "result mappings validate complete schema before any source requests" {
   ]
   for mapping in invalid {
     assert_true(
-      (try? @moonflow.result_data_sources_v1([run], mapping)) is Err(_),
+      (Ok(@moonflow.result_data_sources_v1([run], mapping)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
 }
@@ -356,20 +376,30 @@ test "shared output references are loaded once with per-run identities and expli
   assert_true(table.rows[0].values["score"] is Null)
   assert_eq(table.rows[1].source.run_id, "flow-selene-r2")
   assert_true(
-    (try? @moonflow.result_data_sources_v1(Array::make(65, first), mapping))
+    (Ok(@moonflow.result_data_sources_v1(Array::make(65, first), mapping)) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   let too_large = Bytes::make(1048577, 32)
   assert_true(
-    (try? @moonflow.result_data_table_v1([first], mapping, {
-      "evidence/exact-output.json": too_large,
-    }))
+    (Ok(
+      @moonflow.result_data_table_v1([first], mapping, {
+        "evidence/exact-output.json": too_large,
+      }),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @moonflow.result_data_table_v1([first], mapping, {
-      "evidence/exact-output.json": b"\xff",
-    }))
+    (Ok(
+      @moonflow.result_data_table_v1([first], mapping, {
+        "evidence/exact-output.json": b"\xff",
+      }),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
 }

@@ -127,9 +127,7 @@ pub fn RetryPolicyV2::decode(
   if class_count > 10000 {
     raise MalformedInput(field="retry_policy_v2_class_count")
   }
-  let retryable_failure_classes : Array[String] = Array::new(
-    capacity=class_count,
-  )
+  let retryable_failure_classes : Array[String] = Array(capacity=class_count)
   for index = 0; index < class_count; index = index + 1 {
     retryable_failure_classes.push(reader.read_string())
   }

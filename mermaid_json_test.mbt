@@ -8,7 +8,7 @@ fn mermaid_raw_binding(timeout : String) -> String {
 ///|
 fn mermaid_raw_import(
   bindings : String,
-  source? : String = plan_diamond_graph().stringify(),
+  source~ : String = plan_diamond_graph().stringify(),
 ) -> @moonflow.MermaidPlanImportV1 raise {
   @moonflow.declared_plan_from_mermaid_text_v1(
     source, bindings, "flowchart LR\none", "raw-mermaid", "2026-07-31T00:00:00Z",
@@ -23,7 +23,10 @@ test "Mermaid raw JSON refuses fractional timeouts that round to whole doubles" 
       "1e-1000", "1e10000000000000000000000", "0", "-0.0", "86400001", "1.1", "1e-1",
     ] {
     assert_true(
-      (try? mermaid_raw_import(mermaid_raw_binding(number))) is Err(_),
+      (Ok(mermaid_raw_import(mermaid_raw_binding(number))) catch {
+        e => Err(e)
+      })
+      is Err(_),
       msg=number,
     )
   }
@@ -104,7 +107,10 @@ test "Mermaid raw source JSON receives the same duplicate and exact timeout vali
     ] {
     assert_true(source != original)
     assert_true(
-      (try? mermaid_raw_import(mermaid_raw_binding("1"), source~)) is Err(_),
+      (Ok(mermaid_raw_import(mermaid_raw_binding("1"), source~)) catch {
+        e => Err(e)
+      })
+      is Err(_),
     )
   }
   let good = original.replace(
@@ -137,7 +143,10 @@ test "Mermaid exact reader preserves escaped text and rejects malformed raw inpu
       mermaid_raw_binding("1") + " false",
       "[".repeat(65) + "0" + "]".repeat(65),
     ] {
-    assert_true((try? mermaid_raw_import(bad)) is Err(_))
+    assert_true((Ok(mermaid_raw_import(bad)) catch { e => Err(e) }) is Err(_))
   }
-  assert_true((try? mermaid_raw_import(" ".repeat(2097153))) is Err(_))
+  assert_true(
+    (Ok(mermaid_raw_import(" ".repeat(2097153))) catch { e => Err(e) })
+    is Err(_),
+  )
 }

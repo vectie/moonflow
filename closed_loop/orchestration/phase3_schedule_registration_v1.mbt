@@ -99,7 +99,7 @@ fn decode_scheduled_action_registration_v1(
     time_observation_ref.digest() != time_observation_digest {
     raise ReplayBindingViolation(field="schedule_registration_binding_v1")
   }
-  let canonical = bytes.copy()
+  let canonical = bytes
   let digest = @contracts.sha256_digest(canonical)
   {
     registration_ref: self_ref(
@@ -167,7 +167,7 @@ fn require_scheduled_action_registration_transport_v1(
 fn scheduled_action_registration_event_consumption_v1(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   let record = decode_scheduled_action_registration_v1(
     event.payload().payload(),
   )

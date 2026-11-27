@@ -1,6 +1,7 @@
 ///|
 /// Package-private neutral state derived only from strict committed event bytes.
 /// It does not claim governance authorization; it is the retry provenance view.
+#warnings("-unused_field")
 priv struct StrictRetrySnapshot {
   workflow : @contracts.RecordRef
   policy_ref : @contracts.RecordRef

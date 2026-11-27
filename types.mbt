@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, Compare, Hash, ToJson)
 pub(all) enum RuntimeStatus {
   Proposed
   Ready
@@ -10,7 +11,7 @@ pub(all) enum RuntimeStatus {
   Failed
   Cancelled
   Superseded
-} derive(Debug, Eq, Compare, Hash, ToJson)
+}
 
 ///|
 pub fn RuntimeStatus::id(self : RuntimeStatus) -> String {
@@ -37,6 +38,7 @@ pub fn RuntimeStatus::is_terminal(self : RuntimeStatus) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq, Compare, Hash, ToJson)
 pub(all) enum EventKind {
   RunCreated
   ItemRegistered
@@ -55,7 +57,7 @@ pub(all) enum EventKind {
   AttemptReconciled
   CheckpointReused
   ResponsibilityChanged
-} derive(Debug, Eq, Compare, Hash, ToJson)
+}
 
 ///|
 pub fn EventKind::id(self : EventKind) -> String {
@@ -81,8 +83,9 @@ pub fn EventKind::id(self : EventKind) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct RuntimeEvent {
-  sequence : Int
+  sequence : Int32
   event_id : String
   run_id : String
   work_item_id : String
@@ -99,7 +102,7 @@ pub(all) struct RuntimeEvent {
   output_contracts : Array[String]
   required_claim : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   request_id : String
   result_id : String
   attempt_id : String
@@ -116,9 +119,10 @@ pub(all) struct RuntimeEvent {
   artifact_id : String
   authority_id : String
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct RuntimeItem {
   work_item_id : String
   declaration_id : String
@@ -130,10 +134,10 @@ pub(all) struct RuntimeItem {
   output_contracts : Array[String]
   required_claim : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   depends_on : Array[String]
   mut status : RuntimeStatus
-  mut attempt_count : Int
+  mut attempt_count : Int32
   mut request_id : String
   mut result_id : String
   mut active_attempt_id : String
@@ -150,27 +154,29 @@ pub(all) struct RuntimeItem {
   mut acceptance_reviewer_id : String
   artifacts : Array[String]
   approvals : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct RunProjection {
   run_id : String
   mut book_id : String
   mut declaration_revision : String
   mut source_digest : String
-  mut last_sequence : Int
+  mut last_sequence : Int32
   items : Array[RuntimeItem]
   applied_event_ids : Array[String]
   applied_events : Array[RuntimeEvent]
   mut outcome : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) suberror FlowError {
   EmptyEventId
   InvalidResponsibility(String)
   EmptyRunId
-  InvalidSequence(expected~ : Int, actual~ : Int)
+  InvalidSequence(expected~ : Int32, actual~ : Int32)
   ConflictingDuplicateEvent(String)
   RunIdMismatch(expected~ : String, actual~ : String)
   MissingWorkItem(String)
@@ -188,9 +194,9 @@ pub(all) suberror FlowError {
   AttemptIdentityMismatch(
     item_id~ : String,
     expected~ : String,
-    actual~ : String
+    actual~ : String,
   )
   UnsupportedAttemptStatus(item_id~ : String, status~ : String)
   MissingAcceptanceReview(String)
   MissingAcceptanceReviewField(item_id~ : String, field~ : String)
-} derive(Debug, Eq, ToJson)
+}

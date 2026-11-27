@@ -35,7 +35,7 @@ async fn prepared_test_workspace() -> String {
     "source_kind": "existing-graph",
     "source_graph": graph,
     "source_ref": "source.json",
-    "edits": plan_value(draft.to_json(), "edits"),
+    "edits": plan_value(ToJson::to_json(draft), "edits"),
   })
   root
 }
@@ -92,7 +92,7 @@ async test "v2 duplicated spatial operation captures nested evidence and imports
 }
 
 ///|
-async fn prepared_test_prepare(root : String, draft? : String = "test") -> Json {
+async fn prepared_test_prepare(root : String, draft~ : String = "test") -> Json {
   plan_prepare_form_result(
     root, "form.json", "catalog.json", draft, "2026-07-31T00:00:00Z",
   )
@@ -118,9 +118,9 @@ async test "prepared plan captures bytes imports once and recovers interrupted r
     plan_apply_prepared_result(root, id, "catalog.json", "2026-07-31T00:02:00Z"),
     applied,
   )
-  let ref = plan_prepared_ref(id)
+  let prepared_ref = plan_prepared_ref(id)
   // Lost response/process after run persisted but before final apply receipt.
-  @fs.remove(root + "/" + ref + "/applied.json")
+  @fs.remove(root + "/" + prepared_ref + "/applied.json")
   assert_eq(
     plan_apply_prepared_result(root, id, "catalog.json", "2026-07-31T00:03:00Z"),
     applied,
@@ -154,7 +154,7 @@ async test "prepared plan pins source catalog input capture graph and health on 
     defer @fs.rmdir(root, recursive=true)
     let prepared = prepared_test_prepare(root)
     let id = prepared_test_id(prepared)
-    let ref = plan_prepared_ref(id)
+    let prepared_ref = plan_prepared_ref(id)
     let path = match field {
       "source" => "source.json"
       "catalog" => "catalog.json"
@@ -165,13 +165,17 @@ async test "prepared plan pins source catalog input capture graph and health on 
         )
         captures[0].captured_ref
       }
-      "graph" => ref + "/graph.json"
-      "proposal" => ref + "/proposal.json"
-      "receipt" => ref + "/receipt.json"
+      "graph" => prepared_ref + "/graph.json"
+      "proposal" => prepared_ref + "/proposal.json"
+      "receipt" => prepared_ref + "/receipt.json"
       _ => ""
     }
     if path != "" {
-      @fs.write_file(root + "/" + path, @utf8.encode("{}"), truncate=true)
+      @fs.write_file(
+        root + "/" + path,
+        @utf8.encode("{}"),
+        create_mode=CreateOrTruncate,
+      )
     }
     let result = try
       plan_apply_prepared_result(
@@ -257,7 +261,7 @@ async test "prepared revision preserves original parent and exact preview; paren
   @fs.write_file(
     root + "/" + parent_ref,
     @utf8.encode(@utf8.decode(before) + "\n"),
-    truncate=true,
+    create_mode=CreateOrTruncate,
   )
   let result = try
     plan_apply_prepared_result(root, id, "catalog.json", "2026-07-31T00:02:00Z")
@@ -280,7 +284,8 @@ async test "spatial evidence is rebound while exact originals remain inspectable
   @fs.write_file(
     root + "/requests/reference.bin",
     b"\x00\xff\x7f",
-    create=0o600,
+    create_mode=CreateOrTruncate,
+    permission=0o600,
   )
   let prepared = prepared_test_prepare(root)
   let captures : Array[PlanInputCapture] = @json.from_json(
@@ -292,7 +297,7 @@ async test "spatial evidence is rebound while exact originals remain inspectable
   let rebound = plan_read_json(root, captures[2].captured_ref)
   assert_eq(
     plan_value(rebound, "reference_artifacts"),
-    [evidence.captured_ref].to_json(),
+    ToJson::to_json([evidence.captured_ref]),
   )
   ignore(
     plan_apply_prepared_result(
@@ -344,12 +349,16 @@ async test "opaque capture keeps original relative semantics and discloses limit
     fail("items")
   }
   plan_fields(items[0], "item")["input_contracts"] = ["opaque.input.v1"]
-  @fs.write_file(root + "/requests/model.json", b"\x00\xfe\xff", truncate=true)
+  @fs.write_file(
+    root + "/requests/model.json",
+    b"\x00\xfe\xff",
+    create_mode=CreateOrTruncate,
+  )
   let (captured, captures, _) = plan_capture_form(root, form)
   guard plan_value(captured, "edits") is Array(edits) else { fail("edits") }
   assert_eq(
     plan_value(edits[0], "input_artifacts"),
-    ["requests/model.json"].to_json(),
+    ToJson::to_json(["requests/model.json"]),
   )
   assert_eq(captures[0].binding_mode, "original-reference-revalidated")
   assert_eq(plan_read_bytes(root, captures[0].captured_ref), b"\x00\xfe\xff")

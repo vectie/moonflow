@@ -49,7 +49,7 @@ async fn plan_waves_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        selected.draft.to_json().stringify(indent=2),
+        ToJson::to_json(selected.draft).stringify(indent=2),
       )
     }
   }
@@ -59,8 +59,8 @@ async fn plan_waves_command(
         "contract_id": "moonflow.wave-plan-receipt.v1",
         "source_ref": source_ref,
         "max_parallel": selected.max_parallel,
-        "waves": selected.waves.to_json(),
-        "added_edges": selected.added_edges.to_json(),
+        "waves": ToJson::to_json(selected.waves),
+        "added_edges": ToJson::to_json(selected.added_edges),
         "item_count": selected.draft.edits.length(),
         "saved": save,
         "form": @moonflow.declared_plan_form_v1(selected.draft),

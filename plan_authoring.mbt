@@ -1,17 +1,19 @@
 ///|
 /// The editable generic portion of a declared work item. Operation, schemas,
 /// owner, authority and claim remain owned by the selected source graph.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanItemEditV1 {
   work_item_id : String
   input_artifacts : Array[String]
   depends_on : Array[String]
   acceptance_criteria : Array[String]
-  timeout_ms : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  timeout_ms : Int32
+}
 
 ///|
 /// A portable draft. The source is retained as serialized bytes so updates do
 /// not share mutable JSON objects with the selected graph or an older draft.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct DeclaredPlanDraftV1 {
   contract_id : String
   draft_id : String
@@ -21,9 +23,10 @@ pub struct DeclaredPlanDraftV1 {
   recorded_at : String
   edits : Array[PlanItemEditV1]
   added_templates : Map[String, String]?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct PreparedDeclaredPlanV1 {
   contract_id : String
   preparation_id : String
@@ -33,7 +36,7 @@ pub(all) struct PreparedDeclaredPlanV1 {
   graph : Json
   proposal : Json
   capability_report : GraphCapabilityReportV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn plan_canonical_json(value : Json) -> String {
@@ -44,7 +47,9 @@ fn plan_canonical_json(value : Json) -> String {
       "{" +
       keys
       .map(key => {
-        key.to_json().stringify() + ":" + plan_canonical_json(fields[key])
+        ToJson::to_json(key).stringify() +
+        ":" +
+        plan_canonical_json(fields[key])
       })
       .join(",") +
       "}"
@@ -204,34 +209,38 @@ fn plan_edited_graph(draft : DeclaredPlanDraftV1) -> Json raise {
           "source_graph_digest": draft.source_graph_digest,
           "work_item_id": edit.work_item_id,
           "template_item_id": template_id,
-        }).substring(start=7)
+        })[7:].to_owned()
       guard !items.any(original => {
         wire_string(wire_object(original, "work item"), "declaration_id") ==
         declaration_id
       }) else {
         fail("new declaration identity conflicts with source history")
       }
-      item_fields["work_item_id"] = edit.work_item_id.to_json()
-      item_fields["declaration_id"] = declaration_id.to_json()
+      item_fields["work_item_id"] = ToJson::to_json(edit.work_item_id)
+      item_fields["declaration_id"] = ToJson::to_json(declaration_id)
     }
-    item_fields["input_artifacts"] = edit.input_artifacts.to_json()
-    item_fields["depends_on"] = edit.depends_on.to_json()
-    item_fields["acceptance_criteria"] = edit.acceptance_criteria.to_json()
-    item_fields["timeout_ms"] = edit.timeout_ms.to_json()
+    item_fields["input_artifacts"] = ToJson::to_json(edit.input_artifacts)
+    item_fields["depends_on"] = ToJson::to_json(edit.depends_on)
+    item_fields["acceptance_criteria"] = ToJson::to_json(
+      edit.acceptance_criteria,
+    )
+    item_fields["timeout_ms"] = ToJson::to_json(edit.timeout_ms)
     next_items.push(item)
   }
-  fields["items"] = (if expanded {
-    next_items
-  } else {
-    source_ids.map(id => {
+  fields["items"] = ToJson::to_json(
+    if expanded {
       next_items
-      .filter(item => {
-        wire_string(wire_object(item, "work item"), "work_item_id") == id
+    } else {
+      source_ids.map(id => {
+        next_items
+        .filter(item => {
+          wire_string(wire_object(item, "work item"), "work_item_id") == id
+        })
+        .get(0)
+        .unwrap()
       })
-      .get(0)
-      .unwrap()
-    })
-  }).to_json()
+    },
+  )
   ignore(events_from_work_graph(graph))
   graph
 }
@@ -320,7 +329,7 @@ pub fn edit_declared_plan_item_v1(
     }
   })
   let next = { ..draft, edits, }
-  decode_declared_plan_draft_v1(next.to_json())
+  decode_declared_plan_draft_v1(ToJson::to_json(next))
 }
 
 ///|
@@ -369,7 +378,7 @@ pub fn declared_plan_from_form_v1(
       original.contract_id
     },
   }
-  decode_declared_plan_draft_v1(next.to_json())
+  decode_declared_plan_draft_v1(ToJson::to_json(next))
 }
 
 ///|
@@ -421,16 +430,16 @@ pub fn prepare_declared_plan_v1(
     guard capture.has_prefix("sha256:") && capture.length() == 71 else {
       fail("input capture identity must be a SHA-256 digest")
     }
-    identity_fields["input_capture_digest"] = capture.to_json()
-    fields["input_capture_digest"] = capture.to_json()
+    identity_fields["input_capture_digest"] = ToJson::to_json(capture)
+    fields["input_capture_digest"] = ToJson::to_json(capture)
   }
   let digest = plan_digest(Json::object(identity_fields))
-  let identity = "plan-" + digest.substring(start=7)
-  fields["graph_id"] = identity.to_json()
-  fields["declaration_revision"] = identity.to_json()
-  fields["source_digest"] = digest.to_json()
-  fields["recorded_at"] = draft.recorded_at.to_json()
-  let checked_catalog = decode_capability_catalog_v1(catalog.to_json())
+  let identity = "plan-" + digest[7:].to_owned()
+  fields["graph_id"] = ToJson::to_json(identity)
+  fields["declaration_revision"] = ToJson::to_json(identity)
+  fields["source_digest"] = ToJson::to_json(digest)
+  fields["recorded_at"] = ToJson::to_json(draft.recorded_at)
+  let checked_catalog = decode_capability_catalog_v1(ToJson::to_json(catalog))
   let report = compile_work_graph_capabilities_at_v1(
     graph, checked_catalog, evaluated_at,
   )
@@ -459,7 +468,7 @@ pub fn prepare_declared_plan_v1(
       "child_graph_id": identity,
       "child_revision": identity,
       "child_source_digest": digest,
-      "edited_items": draft.edits.to_json(),
+      "edited_items": ToJson::to_json(draft.edits),
       "recorded_at": draft.recorded_at,
       "dispatch_requested": false,
     },
@@ -474,7 +483,7 @@ pub fn preview_declared_plan_revision_v1(
   parent : RunProjection,
   proposal_ref : String,
   recorded_at : String,
-  input_digests? : Map[String, String] = Map([]),
+  input_digests~ : Map[String, String] = Map([]),
 ) -> RunRevisionResult raise {
   plan_validate_draft(draft)
   let source = wire_object(@json.parse(draft.source_graph_json), "source graph")

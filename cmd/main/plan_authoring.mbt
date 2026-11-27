@@ -50,7 +50,7 @@ async fn plan_start_command(
     @flow_host.atomic_replace_named_json_v1(
       directory,
       draft_id + ".json",
-      draft.to_json().stringify(indent=2),
+      ToJson::to_json(draft).stringify(indent=2),
     )
   }
   println(@moonflow.declared_plan_form_v1(draft).stringify(indent=2))
@@ -93,7 +93,7 @@ async fn plan_from_form_command(
     @flow_host.atomic_replace_named_json_v1(
       directory,
       draft_id + ".json",
-      draft.to_json().stringify(indent=2),
+      ToJson::to_json(draft).stringify(indent=2),
     )
   }
   println(@moonflow.declared_plan_form_v1(draft).stringify(indent=2))
@@ -136,7 +136,7 @@ async fn plan_edit_command(
     @flow_host.atomic_replace_named_json_v1(
       directory,
       draft_id + ".json",
-      next.to_json().stringify(indent=2),
+      ToJson::to_json(next).stringify(indent=2),
     )
   }
   println(@moonflow.declared_plan_form_v1(next).stringify(indent=2))
@@ -145,7 +145,7 @@ async fn plan_edit_command(
 ///|
 async fn plan_export_command(workspace : String, draft_id : String) -> Unit {
   let draft = plan_load_draft(workspace, draft_id)
-  println(draft.to_json().stringify(indent=2))
+  println(ToJson::to_json(draft).stringify(indent=2))
 }
 
 ///|
@@ -224,12 +224,12 @@ async fn plan_prepare_command(
     (
       {
         "contract_id": "moonflow.declared-plan-preparation-receipt.v1",
-        "prepared": prepared.to_json(),
+        "prepared": ToJson::to_json(prepared),
         "graph_ref": graph_ref,
         "proposal_ref": proposal_ref,
         "catalog_ref": catalog_ref,
         "evaluated_at": evaluated_at,
-        "migration_preview": migration.to_json(),
+        "migration_preview": ToJson::to_json(migration),
         "dispatched": false,
         "next_action": if migration is Some(_) {
           "revise-run"

@@ -19,6 +19,7 @@ pub fn sha256_digest(Bytes) -> ContentDigest
 pub fn sha256_hex(Bytes) -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ContractError {
   InvalidReferenceField(reference~ : String, field~ : String)
   InvalidDigestSyntax(field~ : String)
@@ -34,9 +35,10 @@ pub(all) suberror ContractError {
   ConflictingReferenceIdentity(kind~ : String, id~ : String, version~ : String)
   ConflictingEnvelopeIdentity(String)
   DecodeError(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct ArtifactRef {
   record : RecordRef
   locator : String
@@ -47,7 +49,7 @@ pub struct ArtifactRef {
   provenance_ref : RecordRef
   observed_digest : ContentDigest
   confidentiality : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn ArtifactRef::attempt_ref(Self) -> RecordRef?
 pub fn ArtifactRef::confidentiality(Self) -> String?
 pub fn ArtifactRef::locator(Self) -> String
@@ -59,22 +61,24 @@ pub fn ArtifactRef::record(Self) -> RecordRef
 pub fn ArtifactRef::run_ref(Self) -> RecordRef?
 pub fn ArtifactRef::stage_ref(Self) -> RecordRef?
 
+#derive(Compare, Eq, @debug.Debug)
 pub struct ContentDigest {
   algorithm : String
   hex : String
-} derive(Compare, Eq, @debug.Debug)
+}
 pub fn ContentDigest::algorithm(Self) -> String
 pub fn ContentDigest::hex(Self) -> String
 pub fn ContentDigest::parse(String) -> Self raise ContractError
 pub fn ContentDigest::text(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct EvidenceRef {
   record : RecordRef
   provenance_ref : RecordRef
   observed_digest : ContentDigest
   locator : String?
   media_type : String?
-} derive(Eq, @debug.Debug)
+}
 pub fn EvidenceRef::locator(Self) -> String?
 pub fn EvidenceRef::media_type(Self) -> String?
 pub fn EvidenceRef::new(RecordRef, RecordRef, String, locator? : String, media_type? : String) -> Self raise ContractError
@@ -93,30 +97,33 @@ pub fn OpaqueExtension::new(String, String, Bytes) -> Self raise ContractError
 pub fn OpaqueExtension::value(Self) -> Bytes
 pub impl Eq for OpaqueExtension
 
+#derive(Eq, @debug.Debug)
 pub struct RecordRef {
   kind : String
   id : String
   version : Version
   digest : ContentDigest
-} derive(Eq, @debug.Debug)
+}
 pub fn RecordRef::digest(Self) -> ContentDigest
 pub fn RecordRef::id(Self) -> String
 pub fn RecordRef::kind(Self) -> String
 pub fn RecordRef::new(String, String, String, String) -> Self raise ContractError
 pub fn RecordRef::version(Self) -> Version
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReplayDecision {
   ExactDuplicate
   NewIdentity
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct SchemaRef {
   contract_id : String
   contract_version : Version
   schema_id : String
   schema_version : Version
   schema_digest : ContentDigest
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaRef::contract_id(Self) -> String
 pub fn SchemaRef::contract_version(Self) -> Version
 pub fn SchemaRef::new(String, String, String, String, String) -> Self raise ContractError
@@ -124,21 +131,23 @@ pub fn SchemaRef::schema_digest(Self) -> ContentDigest
 pub fn SchemaRef::schema_id(Self) -> String
 pub fn SchemaRef::schema_version(Self) -> Version
 
+#derive(Compare, Eq, @debug.Debug)
 pub struct Version {
-  major : Int
-  minor : Int
-  patch : Int
+  major : Int32
+  minor : Int32
+  patch : Int32
   text : String
-} derive(Compare, Eq, @debug.Debug)
-pub fn Version::major(Self) -> Int
-pub fn Version::minor(Self) -> Int
+}
+pub fn Version::major(Self) -> Int32
+pub fn Version::minor(Self) -> Int32
 pub fn Version::parse(String) -> Self raise ContractError
-pub fn Version::patch(Self) -> Int
+pub fn Version::patch(Self) -> Int32
 pub fn Version::text(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub struct VersionProfile {
   versions : ReadOnlyArray[Version]
-} derive(Eq, @debug.Debug)
+}
 pub fn VersionProfile::new(Array[String]) -> Self raise ContractError
 pub fn VersionProfile::require_supported(Self, Version) -> Unit raise ContractError
 pub fn VersionProfile::supports(Self, Version) -> Bool

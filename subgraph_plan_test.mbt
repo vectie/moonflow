@@ -16,7 +16,7 @@ test "subgraph selects a branch with prerequisites and prepares editable child" 
   ])
   assert_eq(selected.draft.edits[1].depends_on, ["root"])
   let reopened = @moonflow.decode_declared_plan_draft_v1(
-    selected.draft.to_json(),
+    ToJson::to_json(selected.draft),
   )
   assert_eq(reopened, selected.draft)
   let catalog = @moonflow.compile_capability_catalog_v1(
@@ -106,7 +106,7 @@ test "subgraph closure is independent of source item ordering and detaches calle
   guard source is Object(fields) && fields["items"] is Array(items) else {
     fail("fixture")
   }
-  fields["items"] = [items[3], items[2], items[1], items[0]].to_json()
+  fields["items"] = ToJson::to_json([items[3], items[2], items[1], items[0]])
   let targets = ["left"]
   let selected = @moonflow.declared_plan_from_subgraph_v1(
     source, targets, "unordered", "2026-07-31T00:00:00Z",
@@ -124,12 +124,16 @@ test "subgraph closure is independent of source item ordering and detaches calle
 test "subgraph requires known distinct targets and a valid whole source graph" {
   for targets in [[], ["missing"], ["left", "left"], [""]] {
     assert_true(
-      (try? @moonflow.declared_plan_from_subgraph_v1(
-        plan_diamond_graph(),
-        targets,
-        "invalid",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_subgraph_v1(
+          plan_diamond_graph(),
+          targets,
+          "invalid",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -138,14 +142,18 @@ test "subgraph requires known distinct targets and a valid whole source graph" {
     guard source is { "items": Array(items), .. } && items[2] is Object(right) else {
       fail("fixture")
     }
-    right["depends_on"] = dependencies.to_json()
+    right["depends_on"] = ToJson::to_json(dependencies)
     assert_true(
-      (try? @moonflow.declared_plan_from_subgraph_v1(
-        source,
-        ["left"],
-        "invalid-source",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_subgraph_v1(
+          source,
+          ["left"],
+          "invalid-source",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -161,16 +169,16 @@ test "subgraph selects a long dependency chain at the 256 item boundary" {
   let expanded = Array::makei(257, index => {
     let value = @json.parse(template)
     guard value is Object(item) else { fail("fixture") }
-    item["work_item_id"] = "step-\{index}".to_json()
-    item["declaration_id"] = "step-\{index}".to_json()
+    item["work_item_id"] = ToJson::to_json("step-\{index}")
+    item["declaration_id"] = ToJson::to_json("step-\{index}")
     item["depends_on"] = if index == 0 {
-      ([] : Array[String]).to_json()
+      ToJson::to_json(([] : Array[String]))
     } else {
-      ["step-\{index - 1}"].to_json()
+      ToJson::to_json(["step-\{index - 1}"])
     }
     value
   })
-  fields["items"] = expanded[:256].to_array().to_json()
+  fields["items"] = ToJson::to_json(expanded[:256].to_owned())
   let selected = @moonflow.declared_plan_from_subgraph_v1(
     source,
     ["step-255"],
@@ -179,14 +187,18 @@ test "subgraph selects a long dependency chain at the 256 item boundary" {
   )
   assert_eq(selected.prerequisite_item_ids.length(), 255)
   assert_eq(selected.draft.edits.length(), 256)
-  fields["items"] = expanded.to_json()
+  fields["items"] = ToJson::to_json(expanded)
   assert_true(
-    (try? @moonflow.declared_plan_from_subgraph_v1(
-      source,
-      ["step-0"],
-      "oversize",
-      "2026-07-31T00:00:00Z",
-    ))
+    (Ok(
+      @moonflow.declared_plan_from_subgraph_v1(
+        source,
+        ["step-0"],
+        "oversize",
+        "2026-07-31T00:00:00Z",
+      ),
+    ) catch {
+      e => Err(e)
+    })
     is Err(_),
   )
 }

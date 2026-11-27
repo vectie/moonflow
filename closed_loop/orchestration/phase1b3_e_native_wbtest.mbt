@@ -110,7 +110,7 @@ fn phase1b3_e_require_filesystem_parity(label : String) -> Unit raise {
   try work_restart.commit(changed_same_key) catch {
     @storage.IdempotencyConflict(key~) =>
       assert_eq(key, terminal.terminal_request.command_idempotency_key())
-    error => fail("unexpected filesystem changed-body error: \{to_repr(error)}")
+    error => fail("unexpected filesystem changed-body error: \{Repr(error)}")
   } noraise {
     _ => fail("filesystem accepted changed body for same key: " + label)
   }
@@ -127,7 +127,7 @@ fn phase1b3_e_require_filesystem_parity(label : String) -> Unit raise {
   )
   try work_restart.commit(stale) catch {
     @storage.OptimisticRevisionConflict(..) => ()
-    error => fail("unexpected filesystem stale-head error: \{to_repr(error)}")
+    error => fail("unexpected filesystem stale-head error: \{Repr(error)}")
   } noraise {
     _ => fail("filesystem accepted stale terminal head: " + label)
   }
@@ -157,8 +157,7 @@ fn phase1b3_e_batch_end_revision(
     .committed_batches()
     .filter(boundary => boundary.command_idempotency_key() == command_key)
   assert_eq(matching.length(), 1)
-  matching[0].expected_revision() +
-  Int64::from_int(matching[0].event_refs().length())
+  matching[0].expected_revision() + matching[0].event_refs().length().to_int64()
 }
 
 ///|
@@ -405,7 +404,7 @@ fn phase1b3_e_require_boundary_restart(
             ()
           error =>
             fail(
-              "unexpected unavailable authority error: \{label}:\{to_repr(error)}",
+              "unexpected unavailable authority error: \{label}:\{Repr(error)}",
             )
         } noraise {
           _ => fail("unexpected reconciliation authority: " + label)
@@ -416,9 +415,7 @@ fn phase1b3_e_require_boundary_restart(
           CancellationPrecedenceViolation(field="inflight_resolution_scope") =>
             ()
           error =>
-            fail(
-              "unexpected memory authority error: \{label}:\{to_repr(error)}",
-            )
+            fail("unexpected memory authority error: \{label}:\{Repr(error)}")
         } noraise {
           _ => fail("unexpected memory reconciliation authority: " + label)
         }
@@ -429,7 +426,7 @@ fn phase1b3_e_require_boundary_restart(
             ()
           error =>
             fail(
-              "unexpected filesystem authority error: \{label}:\{to_repr(error)}",
+              "unexpected filesystem authority error: \{label}:\{Repr(error)}",
             )
         } noraise {
           _ => fail("unexpected filesystem reconciliation authority: " + label)

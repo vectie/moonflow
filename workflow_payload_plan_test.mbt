@@ -1,6 +1,6 @@
 ///|
 fn workflow_payload_spec(
-  ids? : Array[String] = ["root", "left", "right", "join"],
+  ids~ : Array[String] = ["root", "left", "right", "join"],
 ) -> Json {
   {
     "contract_id": "moonflow.workflow-payload-plan.v1",
@@ -40,9 +40,9 @@ fn workflow_payload_records() -> String {
 
 ///|
 fn workflow_payload_import(
-  source? : Json = plan_diamond_graph(),
-  spec? : Json = workflow_payload_spec(),
-  records? : String = workflow_payload_records(),
+  source~ : Json = plan_diamond_graph(),
+  spec~ : Json = workflow_payload_spec(),
+  records~ : String = workflow_payload_records(),
 ) -> @moonflow.WorkflowPayloadPlanImportV1 raise {
   @moonflow.declared_plan_from_workflow_payloads_v1(
     source, spec, records, "workflow-study", "2026-07-31T00:00:00Z",
@@ -51,9 +51,9 @@ fn workflow_payload_import(
 
 ///|
 fn workflow_payload_expect_failure(
-  source? : Json = plan_diamond_graph(),
-  spec? : Json = workflow_payload_spec(),
-  records? : String = workflow_payload_records(),
+  source~ : Json = plan_diamond_graph(),
+  spec~ : Json = workflow_payload_spec(),
+  records~ : String = workflow_payload_records(),
 ) -> Unit raise {
   try workflow_payload_import(source~, spec~, records~) catch {
     _ => ()
@@ -125,7 +125,7 @@ test "workflow payloads prepare exact contracts and fresh declarations without e
     )
   }
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(result.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(result.draft)),
     result.draft,
   )
   try
@@ -299,15 +299,15 @@ test "workflow payloads reject invalid records and ambiguous generated identitie
 test "workflow payloads accept exactly 256 expanded steps and reject the next record" {
   let jobs : Array[Json] = []
   for i in 0..<64 {
-    jobs.push({ "id": ("job" + i.to_string()).to_json(), "data": null })
+    jobs.push({ "id": ToJson::to_json("job" + i.to_string()), "data": null })
   }
   let result = workflow_payload_import(
-    records=({ "jobs": jobs.to_json() } : Json).stringify(),
+    records=({ "jobs": ToJson::to_json(jobs) } : Json).stringify(),
   )
   assert_eq(result.artifacts.length(), 256)
   jobs.push({ "id": "one-more", "data": null })
   workflow_payload_expect_failure(
-    records=({ "jobs": jobs.to_json() } : Json).stringify(),
+    records=({ "jobs": ToJson::to_json(jobs) } : Json).stringify(),
   )
 }
 
@@ -325,13 +325,13 @@ test "workflow payloads enforce combined request bytes across different steps" {
     }
     let id = "step" + i.to_string()
     ids.push(id)
-    item["work_item_id"] = id.to_json()
-    item["declaration_id"] = id.to_json()
+    item["work_item_id"] = ToJson::to_json(id)
+    item["declaration_id"] = ToJson::to_json(id)
     items.push(Json::object(item))
   }
-  source["items"] = items.to_json()
+  source["items"] = ToJson::to_json(items)
   let records : Json = {
-    "jobs": [{ "id": "one", "data": "x".repeat(530000).to_json() }],
+    "jobs": [{ "id": "one", "data": ToJson::to_json("x".repeat(530000)) }],
   }
   try
     workflow_payload_import(
@@ -349,7 +349,7 @@ test "workflow payloads enforce combined request bytes across different steps" {
 ///|
 test "workflow payloads retain inherited per-file byte limit for Unicode requests" {
   let records : Json = {
-    "jobs": [{ "id": "one", "data": "雪".repeat(360000).to_json() }],
+    "jobs": [{ "id": "one", "data": ToJson::to_json("雪".repeat(360000)) }],
   }
   try workflow_payload_import(records=records.stringify()) catch {
     error => {

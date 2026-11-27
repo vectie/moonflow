@@ -1,13 +1,14 @@
 ///|
+#derive(ToJson, FromJson)
 struct PlanInputCapture {
   work_item_id : String
   original_ref : String
   captured_ref : String
   sha256 : String
-  byte_length : Int
+  byte_length : Int32
   role : String
   binding_mode : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn plan_fields(value : Json, label : String) -> Map[String, Json] raise {
@@ -166,7 +167,7 @@ async fn plan_capture_one(
 async fn plan_capture_form(
   root : String,
   form : Json,
-  policies? : Array[Json] = [],
+  policies~ : Array[Json] = [],
 ) -> (Json, Array[PlanInputCapture], Map[String, String]) {
   let detached = @json.parse(form.stringify())
   let fields = plan_fields(detached, "plan form")
@@ -210,7 +211,7 @@ async fn plan_capture_form(
           plan_string(candidate, "operation_ref") ==
           plan_string(item, "operation") &&
           plan_value(item, "input_contracts") ==
-          [plan_string(candidate, "input_schema_ref")].to_json() {
+          ToJson::to_json([plan_string(candidate, "input_schema_ref")]) {
           guard policy is None else {
             fail("input capture policy is ambiguous")
           }
@@ -275,7 +276,7 @@ async fn plan_capture_form(
             captures.push(child)
             rebound.push(child.captured_ref)
           }
-          payload_fields[reference_field] = rebound.to_json()
+          payload_fields[reference_field] = ToJson::to_json(rebound)
           let bytes = @utf8.encode(payload.stringify(indent=2) + "\n")
           let rebound_ref = plan_capture_bytes(root, bytes)
           captures.push({
@@ -293,7 +294,7 @@ async fn plan_capture_form(
         next_refs.push(if rebind { capture.captured_ref } else { reference })
       }
     }
-    edit_fields["input_artifacts"] = next_refs.to_json()
+    edit_fields["input_artifacts"] = ToJson::to_json(next_refs)
   }
   (detached, captures, input_digests)
 }

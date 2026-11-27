@@ -1,7 +1,7 @@
 ///|
 fn conformance_source_bundle(
-  status? : String = "healthy",
-  valid_until? : String = "2026-08-01T00:00:00Z",
+  status~ : String = "healthy",
+  valid_until~ : String = "2026-08-01T00:00:00Z",
 ) -> Json {
   {
     "contract_id": "moonflow.capability-source-bundle.v1",
@@ -77,10 +77,10 @@ fn conformance_source_bundle(
 
 ///|
 fn conformant_work_graph(
-  product_id? : String = "moonmold",
-  operation? : String = "moonmold/spatial.operation.execute@0.2.0",
-  authority? : String = "workspace-mutation",
-  input_contract? : String = "moonmold/spatial-operation-request@1.0.0",
+  product_id~ : String = "moonmold",
+  operation~ : String = "moonmold/spatial.operation.execute@0.2.0",
+  authority~ : String = "workspace-mutation",
+  input_contract~ : String = "moonmold/spatial-operation-request@1.0.0",
 ) -> Json {
   {
     "contract_id": "moonsuite.work-model.v1",
@@ -141,7 +141,7 @@ test "pack manifest and observed adapter compile into executable capability trut
   assert_eq(
     @moonflow.capability_guarded_events_from_work_graph_v1(
       conformant_work_graph(),
-      catalog.to_json(),
+      ToJson::to_json(catalog),
       "2026-07-31T00:00:00Z",
     ).length(),
     3,
@@ -153,7 +153,9 @@ test "existing director consumes a compiled catalog without a parallel runtime" 
   let catalog = @moonflow.compile_capability_catalog_v1(
     conformance_source_bundle(),
   )
-  let capabilities = @moonflow.decode_adapter_capabilities(catalog.to_json())
+  let capabilities = @moonflow.decode_adapter_capabilities(
+    ToJson::to_json(catalog),
+  )
   assert_eq(capabilities.length(), 1)
   let decision = @moonflow.select_adapter(capabilities, {
     requirement_id: "make-model-a1",
@@ -167,7 +169,7 @@ test "existing director consumes a compiled catalog without a parallel runtime" 
   assert_true(decision.accepted)
   assert_eq(decision.selected_adapter_id, "moonmold-pack-local-v1")
   let expired_capabilities = @moonflow.decode_adapter_capabilities_at_v1(
-    catalog.to_json(),
+    ToJson::to_json(catalog),
     "2026-08-01T00:00:01Z",
   )
   assert_true(expired_capabilities.is_empty())

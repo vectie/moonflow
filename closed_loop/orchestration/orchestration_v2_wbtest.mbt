@@ -401,8 +401,8 @@ fn flow7_v2_planned() -> @effects_authorization.PlannedEffectTuple {
 
 ///|
 fn flow7_v2_controls(
-  include_capability? : Bool = true,
-  include_evidence? : Bool = true,
+  include_capability~ : Bool = true,
+  include_evidence~ : Bool = true,
 ) -> @effects_authorization.AuthorizationControls {
   let evidence_ref = flow7_v2_ref(
     "evidence", "proof-v2-evidence", b"proof-v2-evidence",
@@ -471,8 +471,8 @@ fn flow7_v2_envelope(
 
 ///|
 fn flow7_v2_admission(
-  include_capability? : Bool = true,
-  include_evidence? : Bool = true,
+  include_capability~ : Bool = true,
+  include_evidence~ : Bool = true,
 ) -> Flow7V2AdmissionFixture raise OrchestrationError {
   let authorization = @effects_authorization.PreDispatchAuthorization::new(
     "proof-v2-authorization",
@@ -683,7 +683,7 @@ test "FLOW-7 V2 valid lease claim" {
 ///|
 fn flow7_v2_replace_byte(
   bytes : Bytes,
-  index : Int,
+  index : Int32,
   replacement : Byte,
 ) -> Bytes {
   let copied : Array[Byte] = []
@@ -695,7 +695,7 @@ fn flow7_v2_replace_byte(
 }
 
 ///|
-fn flow7_v2_proper_prefix(bytes : Bytes, length : Int) -> Bytes {
+fn flow7_v2_proper_prefix(bytes : Bytes, length : Int32) -> Bytes {
   let copied : Array[Byte] = []
   for index = 0; index < length; index = index + 1 {
     copied.push(bytes[index])

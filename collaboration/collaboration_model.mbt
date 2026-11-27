@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum MembershipRoleV1 {
   Owner
   Contributor
   Reviewer
   Viewer
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MembershipRoleV1::id(self : MembershipRoleV1) -> String {
@@ -30,11 +31,12 @@ fn membership_role_v1_from_id(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum MembershipStatusV1 {
   Active
   Suspended
   Removed
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MembershipStatusV1::id(self : MembershipStatusV1) -> String {
@@ -58,6 +60,7 @@ fn membership_status_v1_from_id(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct MembershipV1 {
   membership_id : String
   principal : @capability.PrincipalRefV1
@@ -65,7 +68,7 @@ pub struct MembershipV1 {
   status : MembershipStatusV1
   added_by : @capability.PrincipalRefV1
   updated_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn MembershipV1::membership_id(self : MembershipV1) -> String {
@@ -92,13 +95,14 @@ pub fn MembershipV1::status(self : MembershipV1) -> MembershipStatusV1 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AssignmentStateV1 {
   Assigned
   InProgress
   Submitted
   Completed
   Cancelled
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AssignmentStateV1::id(self : AssignmentStateV1) -> String {
@@ -126,6 +130,7 @@ fn assignment_state_v1_from_id(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct AssignmentV1 {
   assignment_id : String
   assignee : @capability.PrincipalRefV1
@@ -136,11 +141,12 @@ pub struct AssignmentV1 {
   submitted_artifact : @capability.ContentAddressedEvidenceRefV1?
   approval_review_id : String?
   updated_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable receipt for acquiring or reclaiming a bounded assignment lease.
 /// Expiry is evaluated against `expires_at`; a reclaim names the expired lease.
+#derive(Debug, Eq)
 pub struct AssignmentClaimV1 {
   lease_id : String
   assignment_id : String
@@ -150,7 +156,7 @@ pub struct AssignmentClaimV1 {
   previous_lease_id : String?
   reclaimed_expired : Bool
   mutation_id : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AssignmentClaimV1::lease_id(self : AssignmentClaimV1) -> String {
@@ -209,6 +215,7 @@ pub fn AssignmentV1::subject_digest(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct AnchoredCommentV1 {
   comment_id : String
   author : @capability.PrincipalRefV1
@@ -217,7 +224,7 @@ pub struct AnchoredCommentV1 {
   body : @capability.ContentAddressedEvidenceRefV1
   mentions : ReadOnlyArray[@capability.PrincipalRefV1]
   created_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AnchoredCommentV1::comment_id(self : AnchoredCommentV1) -> String {
@@ -258,13 +265,14 @@ pub fn AnchoredCommentV1::mentions(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ReviewStateV1 {
   Requested
   InReview
   Approved
   ChangesRequested
   Withdrawn
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReviewStateV1::id(self : ReviewStateV1) -> String {
@@ -292,6 +300,7 @@ fn review_state_v1_from_id(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ReviewInboxItemV1 {
   review_id : String
   subject_digest : @capability.DigestRefV1
@@ -301,7 +310,7 @@ pub struct ReviewInboxItemV1 {
   state : ReviewStateV1
   decision_evidence : @capability.ContentAddressedEvidenceRefV1?
   updated_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ReviewInboxItemV1::review_id(self : ReviewInboxItemV1) -> String {
@@ -336,6 +345,7 @@ pub fn ReviewInboxItemV1::separation_of_duty_ok(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct CollaborationMutationEventV1 {
   mutation_id : String
   event_kind : String
@@ -344,9 +354,10 @@ pub struct CollaborationMutationEventV1 {
   payload_digest : @capability.DigestRefV1
   resulting_head : @capability.DigestRefV1
   recorded_at : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct CollaborationMutationReceiptV1 {
   mutation_id : String
   event_kind : String
@@ -354,7 +365,7 @@ pub struct CollaborationMutationReceiptV1 {
   payload_digest : @capability.DigestRefV1
   idempotent : Bool
   recorded_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CollaborationMutationReceiptV1::head_digest(
@@ -371,13 +382,14 @@ pub fn CollaborationMutationReceiptV1::idempotent(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct CollaborationConflictReceiptV1 {
   mutation_id : String
   expected_head : @capability.DigestRefV1
   actual_head : @capability.DigestRefV1
   reason : String
   recorded_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CollaborationConflictReceiptV1::expected_head(
@@ -394,17 +406,19 @@ pub fn CollaborationConflictReceiptV1::actual_head(
 }
 
 ///|
+#derive(Debug)
 pub(all) enum CollaborationMutationResultV1 {
   CollaborationApplied(
     CollaborationProjectionV1,
-    CollaborationMutationReceiptV1
+    CollaborationMutationReceiptV1,
   )
   CollaborationIdempotent(CollaborationMutationReceiptV1)
   CollaborationConflict(CollaborationConflictReceiptV1)
   CollaborationDenied(String)
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct CollaborationProjectionV1 {
   workspace : @capability.WorkspaceRefV1
   memberships : ReadOnlyArray[MembershipV1]
@@ -414,7 +428,7 @@ pub struct CollaborationProjectionV1 {
   reviews : ReadOnlyArray[ReviewInboxItemV1]
   events : ReadOnlyArray[CollaborationMutationEventV1]
   head_digest : @capability.DigestRefV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn CollaborationProjectionV1::workspace(

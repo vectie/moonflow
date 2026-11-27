@@ -1,5 +1,6 @@
 ///|
 /// A named operator's coordination record, never execution authority.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ResponsibilityChangeV1 {
   contract_id : String
   event_id : String
@@ -11,10 +12,10 @@ pub(all) struct ResponsibilityChangeV1 {
   action : String
   actor_id : String
   assigner_id : String
-  expected_sequence : Int
+  expected_sequence : Int32
   expected_event_id : String
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn decode_responsibility_change_v1(
@@ -122,7 +123,7 @@ pub fn responsibility_event_v1(
     declaration_revision: change.declaration_revision,
     source_digest: change.source_digest,
     kind: ResponsibilityChanged,
-    detail: change.to_json().stringify(),
+    detail: ToJson::to_json(change).stringify(),
     recorded_at: change.recorded_at,
   }
   // Validate on an independent replay; the caller's projection stays untouched.

@@ -1,9 +1,9 @@
 ///|
 fn responsibility_change(
-  run : RunProjection,
+  run : @moonflow.RunProjection,
   id : String,
   actor : String,
-) -> ResponsibilityChangeV1 {
+) -> @moonflow.ResponsibilityChangeV1 {
   {
     contract_id: "moonflow.responsibility-change.v1",
     event_id: id,
@@ -27,8 +27,8 @@ fn responsibility_change(
 
 ///|
 fn responsibility_rejects(
-  run : RunProjection,
-  change : ResponsibilityChangeV1,
+  run : @moonflow.RunProjection,
+  change : @moonflow.ResponsibilityChangeV1,
 ) -> Bool {
   try {
     ignore(@moonflow.responsibility_event_v1(run, change))
@@ -42,14 +42,14 @@ fn responsibility_rejects(
 test "responsibility assignment reassign clear round trips and leaves execution state intact" {
   let run = @moonflow.replay("flow-selene-r1", owner_test_events())
   let item = run.find_item("research").unwrap()
-  let item_before = item.to_json().stringify()
+  let item_before = ToJson::to_json(item).stringify()
   let runnable = run.runnable_item_ids().copy()
   let outcome = run.outcome
   let change = responsibility_change(run, "assign-one", "bob")
   let assigned = @moonflow.responsibility_event_v1(run, change)
   assert_eq(run.last_sequence, 3)
   run.apply(assigned)
-  assert_eq(item.to_json().stringify(), item_before)
+  assert_eq(ToJson::to_json(item).stringify(), item_before)
   assert_eq(run.runnable_item_ids(), runnable)
   assert_eq(run.outcome, outcome)
   assert_eq(@moonflow.owner_summary_v1(run).next_actor_id, Some("bob"))
@@ -91,7 +91,7 @@ test "responsibility assignment reassign clear round trips and leaves execution 
     "clear",
   )
   assert_eq(
-    reopened.find_item("research").unwrap().to_json().stringify(),
+    ToJson::to_json(reopened.find_item("research").unwrap()).stringify(),
     item_before,
   )
 }
@@ -176,7 +176,7 @@ test "responsibility survives nonterminal status changes with unchanged readines
 
 ///|
 test "responsibility terminal history retained without advertising a next actor" {
-  let terminal_events : Array[EventKind] = [
+  let terminal_events : Array[@moonflow.EventKind] = [
     ItemCancelled,
     ItemSuperseded,
     ItemFailed,
@@ -259,7 +259,7 @@ test "responsibility replay rejects tampered payload identity and stale-head wir
       { ..change, work_item_id: "different-item", },
       { ..change, event_id: "different-id", },
     ] {
-    let forged = { ..valid, detail: altered.to_json().stringify(), }
+    let forged = { ..valid, detail: ToJson::to_json(altered).stringify(), }
     let denied = try {
       run.apply(forged)
       false

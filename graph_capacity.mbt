@@ -1,41 +1,45 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphCapacityDemandV1 {
   resource_id : String
-  units : Int
-} derive(Debug, Eq, ToJson)
+  units : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphCapacityResourceV1 {
   resource_id : String
-  capacity : Int
-  peak_units : Int
-} derive(Debug, Eq, ToJson)
+  capacity : Int32
+  peak_units : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphCapacityItemV1 {
   work_item_id : String
-  duration_seconds : Int
-  dependency_ready_seconds : Int
-  start_seconds : Int
-  finish_seconds : Int
-  resource_wait_seconds : Int
+  duration_seconds : Int32
+  dependency_ready_seconds : Int32
+  start_seconds : Int32
+  finish_seconds : Int32
+  resource_wait_seconds : Int32
   demands : Array[GraphCapacityDemandV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GraphCapacityV1 {
   contract_id : String
   graph_id : String
   source_graph_digest : String
   scenario_digest : String
   policy : String
-  unlimited_capacity_lower_bound_seconds : Int
-  scenario_duration_seconds : Int
-  additional_seconds : Int
+  unlimited_capacity_lower_bound_seconds : Int32
+  scenario_duration_seconds : Int32
+  additional_seconds : Int32
   start_order : Array[String]
   resources : Array[GraphCapacityResourceV1]
   items : Array[GraphCapacityItemV1]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn capacity_known_fields(
@@ -51,7 +55,11 @@ fn capacity_known_fields(
 }
 
 ///|
-fn capacity_integer(value : Json, limit : Int, context : String) -> Int raise {
+fn capacity_integer(
+  value : Json,
+  limit : Int32,
+  context : String,
+) -> Int32 raise {
   guard value is Number(number, ..) &&
     number >= 1.0 &&
     number <= limit.to_double() &&
@@ -93,7 +101,7 @@ pub fn declared_graph_capacity_v1(
   }
   let resource_ids = capacities.keys().to_array()
   resource_ids.sort_by((left, right) => left.lexical_compare(right))
-  let limits : Map[String, Int] = {}
+  let limits : Map[String, Int32] = Map([])
   for id in resource_ids {
     guard catalog_safe_identifier(id) else {
       fail("invalid resource identifier: \{id}")
@@ -108,9 +116,9 @@ pub fn declared_graph_capacity_v1(
   for id, _ in specs {
     guard ids.contains(id) else { fail("unknown capacity item: \{id}") }
   }
-  let durations : Map[String, Int] = {}
-  let demands : Map[String, Array[GraphCapacityDemandV1]] = {}
-  let timing_durations : Map[String, Json] = {}
+  let durations : Map[String, Int32] = Map([])
+  let demands : Map[String, Array[GraphCapacityDemandV1]] = Map([])
+  let timing_durations : Map[String, Json] = Map([])
   for node in graph.nodes {
     let id = node.work_item_id
     let spec = match specs.get(id) {
@@ -127,7 +135,7 @@ pub fn declared_graph_capacity_v1(
       _ => fail("missing duration_seconds for \{id}")
     }
     durations[id] = duration
-    timing_durations[id] = duration.to_json()
+    timing_durations[id] = ToJson::to_json(duration)
     let item_demands = match spec.get("demands") {
       Some(Object(value)) => value
       _ => fail("demands for \{id} must be an object; use {} for no resources")
@@ -158,16 +166,16 @@ pub fn declared_graph_capacity_v1(
   let lower_bound = declared_graph_timing_v1(source_graph, {
       "contract_id": "moonflow.duration-estimates.v1",
       "graph_id": graph.graph_id,
-      "durations_seconds": timing_durations.to_json(),
+      "durations_seconds": ToJson::to_json(timing_durations),
     }).minimum_duration_seconds
-  let used : Map[String, Int] = {}
-  let peaks : Map[String, Int] = {}
+  let used : Map[String, Int32] = Map([])
+  let peaks : Map[String, Int32] = Map([])
   for id in resource_ids {
     used[id] = 0
     peaks[id] = 0
   }
-  let scheduled : Map[String, GraphCapacityItemV1] = {}
-  let completed : Map[String, Bool] = {}
+  let scheduled : Map[String, GraphCapacityItemV1] = Map([])
+  let completed : Map[String, Bool] = Map([])
   let start_order : Array[String] = []
   let mut now = 0
   while completed.length() < graph.nodes.length() {
@@ -214,7 +222,7 @@ pub fn declared_graph_capacity_v1(
       }
     }
     if completed.length() < graph.nodes.length() {
-      let mut next : Int? = None
+      let mut next : Int32? = None
       for _, item in scheduled {
         if item.finish_seconds > now {
           next = Some(
@@ -269,7 +277,7 @@ pub fn graph_capacity_csv_v1(report : GraphCapacityV1) -> String {
         item.start_seconds.to_string(),
         item.finish_seconds.to_string(),
         item.resource_wait_seconds.to_string(),
-        item.demands.to_json().stringify(),
+        ToJson::to_json(item.demands).stringify(),
         report.scenario_duration_seconds.to_string(),
         report.unlimited_capacity_lower_bound_seconds.to_string(),
       ]

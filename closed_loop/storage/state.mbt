@@ -384,7 +384,10 @@ fn latest_valid_checkpoint(
     if boundary != 0 {
       boundary
     } else {
-      left.checkpoint_ref.digest().compare(right.checkpoint_ref.digest())
+      Compare::compare(
+        left.checkpoint_ref.digest(),
+        right.checkpoint_ref.digest(),
+      )
     }
   })
   candidates

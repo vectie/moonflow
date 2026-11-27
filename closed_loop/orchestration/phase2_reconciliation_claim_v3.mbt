@@ -798,6 +798,7 @@ fn CurrentGovernedRecoveryProjectionV3::require_reconciliation_claim_transition_
 }
 
 ///|
+#warnings("-unused_field")
 priv struct ReconciliationClaimCandidateV3 {
   claim : ReconciliationClaimRecordV3
   started : ReconciliationQueryStartedV3

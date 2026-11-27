@@ -459,7 +459,7 @@ fn build_projection_v2(
   terminal_lease : TerminalLeaseV2?,
   epoch_floor : Int64,
   fencing_floor : Int64,
-  root_binding_verified? : Bool = false,
+  root_binding_verified~ : Bool = false,
 ) -> OrchestrationProjectionV2 raise OrchestrationError {
   if claim_event_refs.length() != claims.length() {
     raise RecoveryViolation(field="orchestration_v2_claim_event_cardinality")
@@ -554,7 +554,7 @@ pub fn OrchestrationProjectionV2::last_event_digest(
 ///|
 pub fn OrchestrationProjectionV2::schedule_count(
   self : OrchestrationProjectionV2,
-) -> Int {
+) -> Int32 {
   self.schedules.length()
 }
 
@@ -571,7 +571,7 @@ pub fn OrchestrationProjectionV2::latest_schedule_deadline(
 ///|
 pub fn OrchestrationProjectionV2::lease_count(
   self : OrchestrationProjectionV2,
-) -> Int {
+) -> Int32 {
   self.claims.length() + self.reclaims.length()
 }
 
@@ -796,7 +796,7 @@ fn verified_mixed_schedule_prefix_kind_v2(kind : String) -> Bool {
 fn require_mixed_schedule_admission_head_v2(
   workflow : @contracts.RecordRef,
   events : ArrayView[@storage.WorkflowEvent],
-  schedule_index : Int,
+  schedule_index : Int32,
   registration : ScheduleRegisteredV2,
 ) -> Unit raise OrchestrationError {
   if schedule_index == 0 {
@@ -1824,6 +1824,7 @@ fn prepare_lease_reclaimed_v2(
 ///|
 /// Append through the existing domain-neutral StoragePort. The storage CAS and
 /// idempotency rules remain the sole mutation boundary.
+#warnings("-unused_value")
 fn[S : @storage.StoragePort] commit_orchestration_v2(
   store : S,
   request : @storage.CommitRequest,

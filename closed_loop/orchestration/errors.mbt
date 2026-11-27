@@ -1,5 +1,6 @@
 ///|
 /// Closed typed failures for the pure FLOW-7A decision and projection protocol.
+#derive(Eq, Debug)
 pub(all) suberror OrchestrationError {
   UnsupportedVersion(field~ : String, version~ : String)
   MalformedInput(field~ : String)
@@ -27,4 +28,4 @@ pub(all) suberror OrchestrationError {
   CancellationPrecedenceViolation(field~ : String)
   ReplayBindingViolation(field~ : String)
   RecoveryViolation(field~ : String)
-} derive(Eq, Debug)
+}

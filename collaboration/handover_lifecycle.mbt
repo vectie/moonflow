@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum HandoverStateV1 {
   Draft
   Sealed
@@ -9,7 +10,7 @@ pub(all) enum HandoverStateV1 {
   Imported
   Resumed
   Completed
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandoverStateV1::id(self : HandoverStateV1) -> String {
@@ -45,13 +46,15 @@ fn handover_state_v1_from_id(
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CollaborationError {
   InvalidLifecycle(String)
   InvalidCollaboration(String)
   SnapshotDecode(String)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct HandoverTransitionV1 {
   transition_id : String
   from_state : HandoverStateV1
@@ -63,7 +66,7 @@ pub struct HandoverTransitionV1 {
   authority : @capability.AuthorityDecisionRefV1?
   quarantine : @capability.QuarantineMetadataV1?
   recorded_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandoverTransitionV1::transition_id(
@@ -94,6 +97,7 @@ pub fn HandoverTransitionV1::resulting_head(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct HandoverTransitionReceiptV1 {
   transition_id : String
   handover_id : String
@@ -102,7 +106,7 @@ pub struct HandoverTransitionReceiptV1 {
   payload_digest : @capability.DigestRefV1
   idempotent : Bool
   recorded_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandoverTransitionReceiptV1::state(
@@ -126,6 +130,7 @@ pub fn HandoverTransitionReceiptV1::idempotent(
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct HandoverConflictReceiptV1 {
   transition_id : String
   handover_id : String
@@ -133,7 +138,7 @@ pub struct HandoverConflictReceiptV1 {
   actual_head : @capability.DigestRefV1
   reason : String
   recorded_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandoverConflictReceiptV1::reason(
@@ -143,21 +148,23 @@ pub fn HandoverConflictReceiptV1::reason(
 }
 
 ///|
+#derive(Debug)
 pub(all) enum HandoverMutationResultV1 {
   Applied(HandoverProjectionV1, HandoverTransitionReceiptV1)
   Idempotent(HandoverTransitionReceiptV1)
   Conflict(HandoverConflictReceiptV1)
   Denied(String)
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct HandoverProjectionV1 {
   bundle : @capability.HandoverBundleV1
   envelope : @capability.HandoverControlEnvelopeV1
   state : HandoverStateV1
   head_digest : @capability.DigestRefV1
   transitions : ReadOnlyArray[HandoverTransitionV1]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn HandoverProjectionV1::bundle(

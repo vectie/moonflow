@@ -1,7 +1,7 @@
 ///|
 priv struct MermaidJsonReader {
   chars : Array[Char]
-  mut position : Int
+  mut position : Int32
 }
 
 ///|
@@ -103,7 +103,7 @@ fn MermaidJsonReader::value(self : MermaidJsonReader) -> Json raise {
 
 ///|
 fn mermaid_parse_json(text : String) -> Json raise {
-  ignore(@json.parse(text, max_nesting_depth=64))
+  ignore(@json.parse(text))
   let reader : MermaidJsonReader = {
     chars: text.iter().collect(),
     position: 0,
@@ -117,7 +117,7 @@ fn mermaid_parse_json(text : String) -> Json raise {
 fn mermaid_exact_integer(spelling : String) -> Int64? {
   let chars = spelling.iter().collect()
   let negative = chars[0] == '-'
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   let mut fraction = 0
   let mut point = false
   let mut cursor = if negative { 1 } else { 0 }
@@ -175,7 +175,7 @@ fn mermaid_exact_integer(spelling : String) -> Int64? {
 }
 
 ///|
-fn mermaid_timeout(value : Json, label : String) -> Int raise {
+fn mermaid_timeout(value : Json, label : String) -> Int32 raise {
   guard value is Number(number, repr~) else {
     fail("\{label}: timeout_ms must be a whole number in 1..86400000")
   }

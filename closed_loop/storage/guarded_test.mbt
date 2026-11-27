@@ -222,7 +222,7 @@ test "FLOW-4A stale MemoryStore guard returns current non-mutating receipt" {
   )
   try receipt.validate_current(store.replay(governance)) catch {
     @storage.ValidationFailure(field="guard_conflict_receipt_not_current") => ()
-    error => fail("unexpected stale receipt error: \{to_repr(error)}")
+    error => fail("unexpected stale receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("stale observation remained current after another advance")
   }
@@ -245,7 +245,7 @@ test "FLOW-4A raw or changed guard set cannot claim guarded idempotency" {
   ])
   try raw_store.guarded_commit(raw_guarded) catch {
     @storage.IdempotencyConflict(key="guarded-work-raw-command") => ()
-    error => fail("unexpected raw/guarded conflict: \{to_repr(error)}")
+    error => fail("unexpected raw/guarded conflict: \{Repr(error)}")
   } noraise {
     _ => fail("raw commit was reclassified as guarded")
   }
@@ -266,7 +266,7 @@ test "FLOW-4A raw or changed guard set cannot claim guarded idempotency" {
   ])
   try guarded_store.guarded_commit(changed) catch {
     @storage.IdempotencyConflict(key="guarded-work-raw-command") => ()
-    error => fail("unexpected changed guard conflict: \{to_repr(error)}")
+    error => fail("unexpected changed guard conflict: \{Repr(error)}")
   } noraise {
     _ => fail("changed guard set reused guarded command identity")
   }
@@ -304,9 +304,9 @@ test "FLOW-4A MemoryStore registry binds capability and blocks raw bypass" {
     @storage.GuardedCommitRequired(
       workflow_id="registry-memory-work",
       key="registry-memory-work-command",
-      binding_digest~
+      binding_digest~,
     ) => assert_eq(binding_digest, activation.registry_digest().text())
-    error => fail("unexpected raw registry rejection: \{to_repr(error)}")
+    error => fail("unexpected raw registry rejection: \{Repr(error)}")
   } noraise {
     _ => fail("registered MemoryStore accepted raw mutation")
   }
@@ -342,13 +342,13 @@ test "FLOW-4A MemoryStore registry binds capability and blocks raw bypass" {
   ])
   try bound.guarded_commit(substituted) catch {
     @storage.GuardedBindingConflict(field="guard_set", ..) => ()
-    error => fail("unexpected shadow-root rejection: \{to_repr(error)}")
+    error => fail("unexpected shadow-root rejection: \{Repr(error)}")
   } noraise {
     _ => fail("shadow guard workflow substituted the registry binding")
   }
   try store.activate_guarded_workflow(work, [shadow]) catch {
     @storage.GuardedBindingConflict(field="binding_configuration", ..) => ()
-    error => fail("unexpected changed binding rejection: \{to_repr(error)}")
+    error => fail("unexpected changed binding rejection: \{Repr(error)}")
   } noraise {
     _ => fail("active MemoryStore workflow was silently rebound")
   }

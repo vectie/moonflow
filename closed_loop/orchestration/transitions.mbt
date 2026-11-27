@@ -633,6 +633,7 @@ fn prepare_record_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_schedule_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -659,6 +660,7 @@ fn prepare_schedule_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_clock_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -692,6 +694,7 @@ fn prepare_clock_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_claim_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -724,6 +727,7 @@ fn prepare_claim_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_renewal_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -758,6 +762,7 @@ fn prepare_renewal_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_release_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -792,6 +797,7 @@ fn prepare_release_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_expiry_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -826,6 +832,7 @@ fn prepare_expiry_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_cancellation_event(
   projection : OrchestrationProjection,
   event_id : String,
@@ -854,6 +861,7 @@ fn prepare_cancellation_event(
 }
 
 ///|
+#warnings("-unused_value")
 fn prepare_retry_event(
   projection : OrchestrationProjection,
   event_id : String,

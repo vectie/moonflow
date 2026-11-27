@@ -4,48 +4,52 @@ pub fn ordered_http_json_contract_version() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OrderedJsonPostStep {
   field : String
   destination_url : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OrderedHttpJsonConfig {
   contract_version : String
   transfer_id : String
   source_url : String
   expected_source_digest : String
-  max_response_bytes : Int
-  max_attempts : Int
-  retry_delay_ms : Int
+  max_response_bytes : Int32
+  max_attempts : Int32
+  retry_delay_ms : Int32
   steps : Array[OrderedJsonPostStep]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OrderedHttpJsonStepReceipt {
-  ordinal : Int
+  ordinal : Int32
   field : String
   destination_url : String
   request_digest : String
   idempotency_key : String
-  attempt_count : Int
-  response_status : Int
+  attempt_count : Int32
+  response_status : Int32
   response_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OrderedHttpJsonReceipt {
   contract_version : String
   transfer_id : String
   source_url : String
   expected_source_digest : String
-  source_status : Int
+  source_status : Int32
   source_response_digest : String
-  max_attempts : Int
-  retry_delay_ms : Int
+  max_attempts : Int32
+  retry_delay_ms : Int32
   steps : Array[OrderedHttpJsonStepReceipt]
   receipt_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn digest(bytes : Bytes) -> String {
@@ -109,16 +113,16 @@ pub fn decode_ordered_http_json_config(
     )
   }
   ignore(@contracts.ContentDigest::parse(config.expected_source_digest))
-  guard config.max_response_bytes is (1..=16777216) else {
+  guard config.max_response_bytes is (1..<=16777216) else {
     fail("max_response_bytes must be between 1 and 16777216")
   }
-  guard config.max_attempts is (1..=10) else {
+  guard config.max_attempts is (1..<=10) else {
     fail("max_attempts must be between 1 and 10")
   }
-  guard config.retry_delay_ms is (0..=60000) else {
+  guard config.retry_delay_ms is (0..<=60000) else {
     fail("retry_delay_ms must be between 0 and 60000")
   }
-  guard config.steps.length() is (1..=32) else {
+  guard config.steps.length() is (1..<=32) else {
     fail("steps must contain between 1 and 32 ordered entries")
   }
   let seen : Array[String] = []
@@ -166,10 +170,10 @@ fn json_signals_error(value : Json) -> Bool {
 ///|
 fn decode_success_body(
   bytes : Bytes,
-  status : Int,
+  status : Int32,
   label : String,
 ) -> Json raise {
-  guard status is (200..=299) else { fail("\{label} returned HTTP \{status}") }
+  guard status is (200..<=299) else { fail("\{label} returned HTTP \{status}") }
   let text = @utf8.decode(bytes) catch {
     _ => fail("\{label} response is not UTF-8 JSON")
   }
@@ -183,7 +187,7 @@ fn decode_success_body(
 }
 
 ///|
-async fn get_json(url : String, ceiling : Int) -> (Int, Bytes, Json) {
+async fn get_json(url : String, ceiling : Int32) -> (Int32, Bytes, Json) {
   let response = fixed_http_json_request(url, "GET", b"", ceiling, None)
   let value = decode_success_body(response.body, response.code, "source GET")
   (response.code, response.body, value)
@@ -193,9 +197,9 @@ async fn get_json(url : String, ceiling : Int) -> (Int, Bytes, Json) {
 async fn post_json(
   url : String,
   body : Bytes,
-  ceiling : Int,
+  ceiling : Int32,
   idempotency_key : String,
-) -> (Int, Bytes, Json) {
+) -> (Int32, Bytes, Json) {
   let response = fixed_http_json_request(
     url,
     "POST",
@@ -214,7 +218,7 @@ async fn post_json(
 ///|
 fn step_idempotency_key(
   transfer_id : String,
-  ordinal : Int,
+  ordinal : Int32,
   field : String,
   destination_url : String,
   request_digest : String,
@@ -234,11 +238,11 @@ fn step_idempotency_key(
 async fn post_json_with_retry(
   url : String,
   body : Bytes,
-  ceiling : Int,
+  ceiling : Int32,
   idempotency_key : String,
-  max_attempts : Int,
-  retry_delay_ms : Int,
-) -> (Int, Bytes, Json, Int) {
+  max_attempts : Int32,
+  retry_delay_ms : Int32,
+) -> (Int32, Bytes, Json, Int32) {
   let mut attempt_count = 1
   for ;; {
     try post_json(url, body, ceiling, idempotency_key) catch {
@@ -263,10 +267,10 @@ fn receipt_core(
   transfer_id : String,
   source_url : String,
   expected_source_digest : String,
-  source_status : Int,
+  source_status : Int32,
   source_response_digest : String,
-  max_attempts : Int,
-  retry_delay_ms : Int,
+  max_attempts : Int32,
+  retry_delay_ms : Int32,
   steps : Array[OrderedHttpJsonStepReceipt],
 ) -> Json {
   {
@@ -278,14 +282,14 @@ fn receipt_core(
     "source_response_digest": source_response_digest,
     "max_attempts": max_attempts,
     "retry_delay_ms": retry_delay_ms,
-    "steps": steps.to_json(),
+    "steps": ToJson::to_json(steps),
   }
 }
 
 ///|
 fn build_receipt(
   config : OrderedHttpJsonConfig,
-  source_status : Int,
+  source_status : Int32,
   source_body : Bytes,
   steps : Array[OrderedHttpJsonStepReceipt],
 ) -> OrderedHttpJsonReceipt {
@@ -318,7 +322,7 @@ fn build_receipt(
 pub fn OrderedHttpJsonReceipt::canonical_json(
   self : OrderedHttpJsonReceipt,
 ) -> String {
-  self.to_json().stringify()
+  ToJson::to_json(self).stringify()
 }
 
 ///|

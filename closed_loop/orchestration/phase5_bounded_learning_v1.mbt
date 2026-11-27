@@ -138,13 +138,14 @@ pub fn OpaqueThreeGapAssessmentV1::digest(
 ///|
 /// Exactly one bounded target surface. The enum is routing metadata only; it
 /// does not grant authority to modify that surface.
+#derive(Eq, Debug)
 pub(all) enum ImprovementRouteV1 {
   MemoryRouteV1
   SkillRouteV1
   FlowRouteV1
   CodeRouteV1
   PolicyRouteV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn ImprovementRouteV1::wire(self : ImprovementRouteV1) -> String {
@@ -326,14 +327,14 @@ pub fn BoundedImprovementProposalV1::expires_at(
 
 ///|
 pub fn BoundedImprovementProposalV1::automatic_activation_permitted(
-  self : BoundedImprovementProposalV1,
+  _self : BoundedImprovementProposalV1,
 ) -> Bool {
   false
 }
 
 ///|
 pub fn BoundedImprovementProposalV1::recursive_proposal_permitted(
-  self : BoundedImprovementProposalV1,
+  _self : BoundedImprovementProposalV1,
 ) -> Bool {
   false
 }
@@ -346,11 +347,12 @@ pub fn BoundedImprovementProposalV1::canonical_bytes(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum OfflineEvaluationOutcomeV1 {
   OfflineEvaluationPassedV1
   OfflineEvaluationFailedV1
   OfflineEvaluationInconclusiveV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn OfflineEvaluationOutcomeV1::wire(
@@ -655,16 +657,17 @@ pub fn OfflineProposalEvaluationV1::digest(
 
 ///|
 pub fn OfflineProposalEvaluationV1::external_effects_permitted(
-  self : OfflineProposalEvaluationV1,
+  _self : OfflineProposalEvaluationV1,
 ) -> Bool {
   false
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum HumanVersionDecisionOutcomeV1 {
   VersionAdoptedV1
   VersionRejectedV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn HumanVersionDecisionOutcomeV1::wire(
@@ -865,14 +868,14 @@ pub fn HumanVersionDecisionV1::decided_at(
 
 ///|
 pub fn HumanVersionDecisionV1::requires_manual_application(
-  self : HumanVersionDecisionV1,
+  _self : HumanVersionDecisionV1,
 ) -> Bool {
   true
 }
 
 ///|
 pub fn HumanVersionDecisionV1::automatic_deployment_permitted(
-  self : HumanVersionDecisionV1,
+  _self : HumanVersionDecisionV1,
 ) -> Bool {
   false
 }

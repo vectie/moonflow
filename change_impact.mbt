@@ -1,18 +1,20 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ChangeImpactItemV1 {
   work_item_id : String
-  dependency_distance : Int
+  dependency_distance : Int32
   impacted_prerequisite_ids : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ChangeImpactV1 {
   contract_id : String
   source_graph_digest : String
   changed_item_ids : Array[String]
   affected_items : Array[ChangeImpactItemV1]
   unaffected_item_ids : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Explore the declared downstream impact of explicit potential changes.
@@ -27,7 +29,7 @@ pub fn declared_change_impact_v1(
     fail("change impact source must contain at most 256 work items")
   }
   plan_unique_strings(changed_item_ids, "changed_item_ids", nonempty=true)
-  let distance : Map[String, Int] = {}
+  let distance : Map[String, Int32] = Map([])
   for id in changed_item_ids {
     guard edits.any(edit => edit.work_item_id == id) else {
       fail("unknown changed work item: \{id}")

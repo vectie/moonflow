@@ -14,13 +14,14 @@ let recovery_work_terminal_magic_v3 = b"FLOW7/RECOVERY-WORK-TERMINAL-V3/3.0.0"
 let recovery_lifecycle_candidate_magic_v3 = b"FLOW7/RECOVERY-LIFECYCLE-CANDIDATE-V3/3.0.0"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoverySettlementKindV3 {
   RecoverySettlementKnownSuccessV3
   RecoverySettlementKnownFailureV3
   RecoverySettlementReconciledSuccessV3
   RecoverySettlementReconciledFailureV3
   RecoverySettlementConfirmedNotAppliedV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn RecoverySettlementKindV3::wire(self : RecoverySettlementKindV3) -> String {
@@ -659,11 +660,12 @@ pub fn RecoveryEvidenceHeadV3::digest(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryWorkTerminalOutcomeV3 {
   RecoveryWorkSucceededV3
   RecoveryWorkFailedV3
   RecoveryWorkCancelledAfterConfirmedNotAppliedV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn RecoveryWorkTerminalOutcomeV3::wire(
@@ -691,6 +693,7 @@ fn recovery_work_terminal_outcome_from_wire_v3(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct DecodedRecoveryWorkTerminalV3 {
   outcome : RecoveryWorkTerminalOutcomeV3
   workflow : @contracts.RecordRef
@@ -1002,12 +1005,13 @@ pub fn prepare_recovery_cancelled_terminal_candidate_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryLifecycleTerminalCommitResultV3 {
   RecoveryLifecycleTerminalFreshV3
   RecoveryLifecycleTerminalAlreadyCommittedV3
   RecoveryLifecycleTerminalRaceLostV3
   RecoveryLifecycleTerminalGuardStaleV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] commit_recovery_lifecycle_terminal_v3(
@@ -1073,7 +1077,7 @@ pub fn RecoveryLifecycleTerminalCandidateV3::digest(
 fn recovery_terminal_event_consumption_v3(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   if event.payload().envelope_kind() != recovery_work_terminal_event_kind_v3 {
     return 0
   }

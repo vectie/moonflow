@@ -70,7 +70,7 @@ fn wb_event(
 }
 
 ///|
-fn wb_changed(bytes : Bytes, offset : Int) -> Bytes {
+fn wb_changed(bytes : Bytes, offset : Int32) -> Bytes {
   let changed = bytes.to_array()
   changed[offset] = changed[offset] ^ 1
   Bytes::from_array(changed)

@@ -40,7 +40,7 @@ async fn plan_subgraph_command(
       @flow_host.atomic_replace_named_json_v1(
         directory,
         draft_id + ".json",
-        selected.draft.to_json().stringify(indent=2),
+        ToJson::to_json(selected.draft).stringify(indent=2),
       )
     }
   }

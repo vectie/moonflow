@@ -20,7 +20,7 @@ fn wb_evidence(id : String) -> @contracts.EvidenceRef {
 ///|
 fn wb_forged_event(
   event_kind : String,
-  mutation : Int,
+  mutation : Int32,
 ) -> (
   @storage.WorkflowEvent,
   @contracts.RecordRef,
@@ -164,7 +164,7 @@ fn wb_forged_event(
 ///|
 fn wb_expect_wrapper_rejected(
   event_kind : String,
-  mutation : Int,
+  mutation : Int32,
 ) -> Unit raise {
   try {
     let (event, subject, attempt, event_key, envelope_key, previous, evidence) = wb_forged_event(

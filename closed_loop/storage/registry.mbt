@@ -463,6 +463,7 @@ fn new_guarded_workflow_binding_profiles(
 }
 
 ///|
+#warnings("-unused_value")
 fn new_guarded_workflow_binding(
   store_domain : String,
   workspace_identity : String,
@@ -790,6 +791,7 @@ fn profiles_configuration_matches(
 }
 
 ///|
+#warnings("-unused_value")
 fn binding_configuration_matches(
   binding : GuardedWorkflowBinding,
   store_domain : String,

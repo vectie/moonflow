@@ -47,7 +47,7 @@ test "JSON records import nested arrays and forward dependencies into an editabl
   ])
   assert_eq(imported.draft.edits[1].timeout_ms, 90000)
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(imported.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(imported.draft)),
     imported.draft,
   )
   let catalog = @moonflow.compile_capability_catalog_v1(
@@ -215,7 +215,7 @@ test "JSON records repeat deterministically and distinguish input and mapping id
   assert_true(first.records_digest != whitespace.records_digest)
   assert_eq(first.draft, whitespace.draft)
   guard records_mapping() is Object(fields) else { fail("mapping") }
-  let reordered : Map[String, Json] = {}
+  let reordered : Map[String, Json] = Map([])
   for key in fields.keys().to_array().rev() {
     reordered[key] = fields[key]
   }
@@ -237,20 +237,24 @@ test "JSON records refuse malformed missing scalar or incorrectly typed selector
       "/data/jobs/0/identity/key/x", "/absent",
     ] {
     guard records_mapping() is Object(mapping) else { fail("mapping") }
-    mapping["records_pointer"] = pointer.to_json()
+    mapping["records_pointer"] = ToJson::to_json(pointer)
     assert_true(
-      (try? @moonflow.declared_plan_from_records_v1(
-        plan_diamond_graph(),
-        Json::object(mapping),
-        records_export(),
-        "bad",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_records_v1(
+          plan_diamond_graph(),
+          Json::object(mapping),
+          records_export(),
+          "bad",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
   guard records_mapping() is Object(mapping) else { fail("mapping") }
-  mapping["input_artifacts_pointer"] = "/request/absent".to_json()
+  mapping["input_artifacts_pointer"] = ToJson::to_json("/request/absent")
   try
     @moonflow.declared_plan_from_records_v1(
       plan_diamond_graph(),
@@ -266,25 +270,29 @@ test "JSON records refuse malformed missing scalar or incorrectly typed selector
   }
   for
     (key, value) in [
-      ("records_pointer", "/data/jobs/0".to_json()),
-      ("input_artifacts_pointer", "/request/files/0".to_json()),
-      ("work_item_id_pointer", "/request/timeout".to_json()),
-      ("timeout_ms_pointer", "/identity/key".to_json()),
-      ("acceptance_criteria_pointer", "/request/timeout".to_json()),
-      ("operation_pointer", "/operation".to_json()),
-      ("template_work_item_id", "absent".to_json()),
-      ("contract_id", "unknown".to_json()),
+      ("records_pointer", ToJson::to_json("/data/jobs/0")),
+      ("input_artifacts_pointer", ToJson::to_json("/request/files/0")),
+      ("work_item_id_pointer", ToJson::to_json("/request/timeout")),
+      ("timeout_ms_pointer", ToJson::to_json("/identity/key")),
+      ("acceptance_criteria_pointer", ToJson::to_json("/request/timeout")),
+      ("operation_pointer", ToJson::to_json("/operation")),
+      ("template_work_item_id", ToJson::to_json("absent")),
+      ("contract_id", ToJson::to_json("unknown")),
     ] {
     guard records_mapping() is Object(mapping) else { fail("mapping") }
     mapping[key] = value
     assert_true(
-      (try? @moonflow.declared_plan_from_records_v1(
-        plan_diamond_graph(),
-        Json::object(mapping),
-        records_export(),
-        "bad",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_records_v1(
+          plan_diamond_graph(),
+          Json::object(mapping),
+          records_export(),
+          "bad",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -368,13 +376,17 @@ test "JSON records retain whole-batch graph and typed field validation" {
     }
     records[2] = replacement
     assert_true(
-      (try? @moonflow.declared_plan_from_records_v1(
-        plan_diamond_graph(),
-        records_mapping(),
-        ({ "data": { "jobs": records } } : Json).stringify(),
-        "bad",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_records_v1(
+          plan_diamond_graph(),
+          records_mapping(),
+          ({ "data": { "jobs": records } } : Json).stringify(),
+          "bad",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -412,13 +424,17 @@ test "JSON records accept 256 items and refuse empty oversized or malformed expo
       " ".repeat(1048577),
     ] {
     assert_true(
-      (try? @moonflow.declared_plan_from_records_v1(
-        plan_diamond_graph(),
-        records_mapping(),
-        value,
-        "bad",
-        "2026-07-31T00:00:00Z",
-      ))
+      (Ok(
+        @moonflow.declared_plan_from_records_v1(
+          plan_diamond_graph(),
+          records_mapping(),
+          value,
+          "bad",
+          "2026-07-31T00:00:00Z",
+        ),
+      ) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }

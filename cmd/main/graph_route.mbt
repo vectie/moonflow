@@ -15,10 +15,10 @@ async fn show_graph_route(
     println("Source file: " + input_file.stringify())
     println(@moonflow.declared_graph_route_text_v1(report))
   } else {
-    guard report.to_json() is Object(fields) else {
+    guard ToJson::to_json(report) is Object(fields) else {
       fail("Invalid route report")
     }
     fields["input_file"] = input_file
-    println(fields.to_json().stringify(indent=2))
+    println(ToJson::to_json(fields).stringify(indent=2))
   }
 }

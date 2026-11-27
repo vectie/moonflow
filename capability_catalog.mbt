@@ -24,13 +24,15 @@ pub fn graph_capability_report_contract_v1() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PackSchemaDescriptorV1 {
   id : String
   version : String
   path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PackToolDescriptorV1 {
   id : String
   owner_product : String
@@ -39,26 +41,29 @@ pub(all) struct PackToolDescriptorV1 {
   authority : String
   idempotent : Bool
   review_required : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PackCapabilityManifestV1 {
   pack_id : String
   product_id : String
   pack_version : String
   schemas : Array[PackSchemaDescriptorV1]
   tools : Array[PackToolDescriptorV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterOperationDeclarationV1 {
   operation_id : String
   claim_ceiling : String
   supports_cancel : Bool
   supports_reconcile : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterDeclarationV1 {
   contract_id : String
   adapter_id : String
@@ -67,9 +72,10 @@ pub(all) struct AdapterDeclarationV1 {
   pack_version : String
   protocol : String
   operations : Array[AdapterOperationDeclarationV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AdapterHealthAttestationV1 {
   contract_id : String
   adapter_id : String
@@ -83,16 +89,18 @@ pub(all) struct AdapterHealthAttestationV1 {
   operation_refs : Array[String]
   evidence_ref : String
   evidence_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityProductV1 {
   product_id : String
   pack_id : String
   pack_version : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityOperationV1 {
   operation_ref : String
   product_id : String
@@ -113,17 +121,19 @@ pub(all) struct CapabilityOperationV1 {
   health_valid_until : String
   health_evidence_ref : String
   health_evidence_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityConformanceIssueV1 {
   code : String
   subject : String
   detail : String
   suggestions : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityCatalogV1 {
   contract_id : String
   catalog_id : String
@@ -132,9 +142,10 @@ pub(all) struct CapabilityCatalogV1 {
   products : Array[CapabilityProductV1]
   operations : Array[CapabilityOperationV1]
   issues : Array[CapabilityConformanceIssueV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphCapabilityBindingV1 {
   work_item_id : String
   operation_ref : String
@@ -144,9 +155,10 @@ pub(all) struct GraphCapabilityBindingV1 {
   authority : String
   claim_ceiling : String
   review_required : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GraphCapabilityReportV1 {
   contract_id : String
   catalog_id : String
@@ -155,7 +167,7 @@ pub(all) struct GraphCapabilityReportV1 {
   bindings : Array[GraphCapabilityBindingV1]
   issues : Array[CapabilityConformanceIssueV1]
   catalog_issues : Array[CapabilityConformanceIssueV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn catalog_json_values(
@@ -377,7 +389,7 @@ fn catalog_add_issue(
   code : String,
   subject : String,
   detail : String,
-  suggestions? : Array[String] = [],
+  suggestions~ : Array[String] = [],
 ) -> Unit {
   issues.push({ code, subject, detail, suggestions, })
 }

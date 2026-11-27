@@ -123,7 +123,7 @@ async test "serialized approved revised Proj attempt replays once and reviews ex
   assert_eq(accepted.find_item(request.work_item_id).unwrap().attempt_count, 1)
   @fs.write_file(
     workspace + "/flow-review.json",
-    review.to_json().stringify(indent=2),
+    ToJson::to_json(review).stringify(indent=2),
     create_mode=@fs.CreateOrTruncate,
   )
   let parent = workspace[:workspace.rev_find("/").unwrap()].to_owned()

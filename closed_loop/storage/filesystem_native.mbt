@@ -281,6 +281,7 @@ pub fn FileSystemStore::storage_root(self : FileSystemStore) -> String {
 /// contains a current binding for this exact store and workflow. Native hosts
 /// use this to reopen registry-bound profiles without reconstructing registry
 /// authority from configuration bytes.
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::current_guarded_activation_receipt(
   self : FileSystemStore,
   workflow : @contracts.RecordRef,
@@ -307,6 +308,7 @@ pub fn FileSystemStore::current_guarded_activation_receipt(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::commit(
   self : FileSystemStore,
   request : CommitRequest,
@@ -358,6 +360,7 @@ pub fn FileSystemStore::commit(
 /// Guarded transaction for the case where mutation and all guarded workflows
 /// share this one storage root. The workspace-global exclusive lock covers
 /// guard replay, ordinary work CAS, and publication.
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::guarded_commit(
   self : FileSystemStore,
   request : GuardedCommitRequest,
@@ -425,6 +428,7 @@ pub fn FileSystemStore::guarded_commit(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::replay(
   self : FileSystemStore,
   workflow : @contracts.RecordRef,
@@ -448,6 +452,7 @@ pub fn FileSystemStore::replay(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::write_checkpoint(
   self : FileSystemStore,
   checkpoint : CheckpointRecord,
@@ -494,6 +499,7 @@ pub fn FileSystemStore::write_checkpoint(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::read_checkpoint(
   self : FileSystemStore,
   workflow : @contracts.RecordRef,
@@ -521,6 +527,7 @@ pub fn FileSystemStore::read_checkpoint(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::head(
   self : FileSystemStore,
   workflow : @contracts.RecordRef,
@@ -544,6 +551,7 @@ pub fn FileSystemStore::head(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::events(
   self : FileSystemStore,
   workflow : @contracts.RecordRef,
@@ -569,6 +577,7 @@ pub fn FileSystemStore::events(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::intents(
   self : FileSystemStore,
   workflow : @contracts.RecordRef,
@@ -680,6 +689,7 @@ pub fn FileSystemStore::activate_guarded_workflow_profiles(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 fn FileSystemStore::activate_guarded_workflow_profiles_internal(
   self : FileSystemStore,
   mutation_workflow : @contracts.RecordRef,
@@ -858,6 +868,7 @@ fn FileSystemStore::activate_guarded_workflow_profiles_internal(
 ///|
 /// Appends one exact profile to the current durable binding. The prior receipt
 /// is a compare-and-swap token over registry generation and digest.
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::add_guard_profile(
   self : FileSystemStore,
   mutation_workflow : @contracts.RecordRef,
@@ -955,6 +966,7 @@ pub fn FileSystemStore::add_guard_profile(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemStore::registered_guard_profiles(
   self : FileSystemStore,
   mutation_workflow : @contracts.RecordRef,
@@ -1141,6 +1153,7 @@ pub fn FileSystemGuardedStore::intents(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 pub fn FileSystemGuardedStore::guarded_commit(
   self : FileSystemGuardedStore,
   request : GuardedCommitRequest,
@@ -1237,6 +1250,7 @@ pub fn FileSystemGuardedStore::guarded_commit(
 ///|
 /// Recovery-aware variant of the same workspace-global guarded transaction.
 /// It preserves the existing method and only exposes publication freshness.
+#warnings("-fragile_catch_all")
 fn FileSystemGuardedStore::classified_guarded_commit(
   self : FileSystemGuardedStore,
   request : GuardedCommitRequest,
@@ -1387,6 +1401,7 @@ pub struct RegistryBoundFileSystemStore {
 }
 
 ///|
+#warnings("-fragile_catch_all")
 fn require_filesystem_activation_receipt(
   mutation : FileSystemStore,
   receipt : GuardedWorkflowActivationReceipt,
@@ -1491,6 +1506,7 @@ pub fn RegistryBoundFileSystemStore::new_for_profile(
 }
 
 ///|
+#warnings("-fragile_catch_all")
 fn RegistryBoundFileSystemStore::current_binding(
   self : RegistryBoundFileSystemStore,
 ) -> GuardedWorkflowBinding raise StorageError {

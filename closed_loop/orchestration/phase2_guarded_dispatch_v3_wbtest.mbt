@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 priv enum Phase2ProviderBehaviorV3 {
   Phase2ProviderSucceedsV3
   Phase2ProviderFailsV3
@@ -7,7 +8,7 @@ priv enum Phase2ProviderBehaviorV3 {
   Phase2ProviderMalformedSuccessV3
   Phase2ProviderEvidenceTimeMismatchV3
   Phase2ProviderThrowsV3
-} derive(Eq)
+}
 
 ///|
 priv struct Phase2GuardedProviderSpyV3 {
@@ -21,7 +22,7 @@ priv struct Phase2GuardedProviderSpyV3 {
   cancellation_before_return : CancellationRequestV2?
   cancellation_committed : Ref[Bool]
   cancellation_error : Ref[String]
-  calls : Ref[Int]
+  calls : Ref[Int32]
   durable_at_entry : Ref[Bool]
 }
 
@@ -77,7 +78,7 @@ impl GuardedEffectProviderPortV3 for Phase2GuardedProviderSpyV3 with fn create_g
         }
         self.cancellation_committed.val = true
       } catch {
-        error => self.cancellation_error.val = "\{to_repr(error)}"
+        error => self.cancellation_error.val = "\{Repr(error)}"
       }
   }
   let evidence_kind = match self.behavior {
@@ -131,7 +132,7 @@ fn CurrentGovernedRecoveryProjectionV3::current_claim_by_ref_v3(
 fn phase2_guarded_memory_fixture_v3(
   suffix : String,
   behavior : Phase2ProviderBehaviorV3,
-  cancel_before_return? : Bool = false,
+  cancel_before_return~ : Bool = false,
 ) -> (
   Phase1bPendingFixture,
   @storage.MemoryStore,
@@ -514,8 +515,7 @@ fn phase2_assert_terminal_sibling_rejects_activation_v3(
     )
   catch {
     RecoveryViolation(field="recovery_activation_v3_dirty_capability") => ()
-    error =>
-      fail("unexpected dirty terminal activation error: \{to_repr(error)}")
+    error => fail("unexpected dirty terminal activation error: \{Repr(error)}")
   } noraise {
     _ => fail("terminal V2 sibling crossed the V3 activation boundary")
   }
@@ -616,7 +616,7 @@ test "Phase2 V2 dispatch is retired before provider entry" {
     )
   catch {
     RecoveryViolation(field="guarded_dispatch_v2_retired_phase2") => ()
-    error => fail("unexpected V2 retirement error: \{to_repr(error)}")
+    error => fail("unexpected V2 retirement error: \{Repr(error)}")
   } noraise {
     _ => fail("retired V2 dispatch reached its provider")
   }
@@ -686,7 +686,7 @@ test "Phase2 invalid observation metadata commits no claim and calls no provider
     )
   catch {
     MalformedInput(field="dispatch_observation_v3_event_id") => ()
-    error => fail("unexpected empty event-id error: \{to_repr(error)}")
+    error => fail("unexpected empty event-id error: \{Repr(error)}")
   } noraise {
     _ => fail("empty observation event id published a claim")
   }
@@ -706,8 +706,7 @@ test "Phase2 invalid observation metadata commits no claim and calls no provider
     )
   catch {
     MalformedInput(field="dispatch_observation_v3_bounds") => ()
-    error =>
-      fail("unexpected negative observation-time error: \{to_repr(error)}")
+    error => fail("unexpected negative observation-time error: \{Repr(error)}")
   } noraise {
     _ => fail("negative observation time published a claim")
   }
@@ -727,8 +726,7 @@ test "Phase2 invalid observation metadata commits no claim and calls no provider
     )
   catch {
     MalformedInput(field="dispatch_observation_v3_bounds") => ()
-    error =>
-      fail("unexpected pre-claim observation-time error: \{to_repr(error)}")
+    error => fail("unexpected pre-claim observation-time error: \{Repr(error)}")
   } noraise {
     _ => fail("pre-claim observation time published a claim")
   }
@@ -1058,7 +1056,7 @@ test "Phase2 strict replay rejects confirmed-not-applied in Slice 4" {
     ReplayBindingViolation(field="dispatch_observation_v3_not_applied_proof") =>
       ()
     error =>
-      fail("unexpected confirmed-not-applied replay error: \{to_repr(error)}")
+      fail("unexpected confirmed-not-applied replay error: \{Repr(error)}")
   } noraise {
     _ => fail("Slice 4 replay accepted confirmed-not-applied")
   }
@@ -1098,7 +1096,7 @@ test "Phase2 observation uses fresh work head after pending cancellation" {
     ]
     fail(
       "pending cancellation missing from fresh-head replay: " +
-      "\{to_repr(kinds)}; committed=\{spy.cancellation_committed.val}; error=\{spy.cancellation_error.val}",
+      "\{Repr(kinds)}; committed=\{spy.cancellation_committed.val}; error=\{spy.cancellation_error.val}",
     )
   }
   assert_true(
@@ -1129,7 +1127,7 @@ test "Phase2 activated capability rejects a provider profile fork" {
     )
   catch {
     RecoveryViolation(field="recovery_activation_v3_profile_fork") => ()
-    error => fail("unexpected profile-fork error: \{to_repr(error)}")
+    error => fail("unexpected profile-fork error: \{Repr(error)}")
   } noraise {
     _ => fail("activated capability accepted a provider profile fork")
   }
@@ -1174,7 +1172,7 @@ test "Phase2 ownership survives and rejects every post-activation legacy fact" {
     )
   catch {
     RecoveryViolation(field="legacy_effect_transition_retired_phase2") => ()
-    error => fail("unexpected public legacy mutation error: \{to_repr(error)}")
+    error => fail("unexpected public legacy mutation error: \{Repr(error)}")
   } noraise {
     _ =>
       fail("public V2 observation mutation remained available after activation")
@@ -1187,7 +1185,7 @@ test "Phase2 ownership survives and rejects every post-activation legacy fact" {
     )
   catch {
     RecoveryViolation(field="legacy_effect_transition_retired_phase2") => ()
-    error => fail("unexpected in-flight authority error: \{to_repr(error)}")
+    error => fail("unexpected in-flight authority error: \{Repr(error)}")
   } noraise {
     _ => fail("V3-owned intent minted a legacy in-flight authority")
   }
@@ -1204,7 +1202,7 @@ test "Phase2 ownership survives and rejects every post-activation legacy fact" {
   )
   try store.commit(raw_observation.mutation()) catch {
     @storage.GuardedCommitRequired(_) => ()
-    error => fail("unexpected raw host rejection: \{to_repr(error)}")
+    error => fail("unexpected raw host rejection: \{Repr(error)}")
   } noraise {
     _ => fail("registered workflow accepted an unguarded legacy write")
   }
@@ -1229,7 +1227,7 @@ test "Phase2 ownership survives and rejects every post-activation legacy fact" {
     strict_observed.strict_recovery_target_v3(fixture.intent.intent_ref())
   catch {
     @effects.InvalidState(field="intent_not_dispatch_eligible") => ()
-    error => fail("unexpected post-observation target error: \{to_repr(error)}")
+    error => fail("unexpected post-observation target error: \{Repr(error)}")
   } noraise {
     _ => fail("legacy observation preserved V3 dispatch eligibility")
   }
@@ -1241,7 +1239,7 @@ test "Phase2 ownership survives and rejects every post-activation legacy fact" {
     )
   catch {
     RecoveryViolation(field="legacy_effect_transition_retired_phase2") => ()
-    error => fail("unexpected V3 replay rejection: \{to_repr(error)}")
+    error => fail("unexpected V3 replay rejection: \{Repr(error)}")
   } noraise {
     _ => fail("V3 replay accepted a post-activation legacy observation")
   }
@@ -1298,7 +1296,7 @@ test "Phase2 ownership survives and rejects every post-activation legacy fact" {
     )
   catch {
     RecoveryViolation(field="legacy_effect_transition_retired_phase2") => ()
-    error => fail("unexpected V3 terminal-source rejection: \{to_repr(error)}")
+    error => fail("unexpected V3 terminal-source rejection: \{Repr(error)}")
   } noraise {
     _ => fail("legacy receipt became a V3 terminal source")
   }
@@ -1312,7 +1310,7 @@ test "Phase2 activated stream rejects legacy reconciliation and retry protocol" 
   )
   try current.current.require_legacy_effect_protocol_v2() catch {
     RecoveryViolation(field="legacy_effect_protocol_retired_phase2") => ()
-    error => fail("unexpected legacy protocol gate error: \{to_repr(error)}")
+    error => fail("unexpected legacy protocol gate error: \{Repr(error)}")
   } noraise {
     _ => fail("activated stream retained legacy reconciliation/retry protocol")
   }
@@ -1350,7 +1348,7 @@ test "Phase2 terminal remains closed until strict V3 settlement exists" {
   )
   try replayed.require_work_terminal_ready_v3() catch {
     RecoveryViolation(field="work_terminal_requires_v3_settlement") => ()
-    error => fail("unexpected V3 settlement gate error: \{to_repr(error)}")
+    error => fail("unexpected V3 settlement gate error: \{Repr(error)}")
   } noraise {
     _ => fail("known V3 outcome terminalized through a legacy source")
   }
@@ -1421,8 +1419,7 @@ test "Phase2 activation owns every eligible intent sharing its capability" {
   assert_eq(replayed.v3_owned_intent_refs().length(), 2)
   try replayed.require_work_terminal_ready_v3() catch {
     RecoveryViolation(field="work_terminal_requires_recovery_v3") => ()
-    error =>
-      fail("unexpected shared-capability terminal error: \{to_repr(error)}")
+    error => fail("unexpected shared-capability terminal error: \{Repr(error)}")
   } noraise {
     _ => fail("second shared-capability intent bypassed the terminal gate")
   }
@@ -1461,7 +1458,7 @@ test "Phase2 activation owns every eligible intent sharing its capability" {
   assert_eq(strict_transitioned.strict_recovery_intent_catalog_v3().length(), 2)
   try strict_transitioned.strict_recovery_target_v3(second.intent_ref()) catch {
     @effects.InvalidState(field="intent_not_dispatch_eligible") => ()
-    error => fail("unexpected shared-capability state error: \{to_repr(error)}")
+    error => fail("unexpected shared-capability state error: \{Repr(error)}")
   } noraise {
     _ => fail("legacy transition left shared intent dispatch eligible")
   }
@@ -1473,8 +1470,7 @@ test "Phase2 activation owns every eligible intent sharing its capability" {
     )
   catch {
     RecoveryViolation(field="legacy_effect_transition_retired_phase2") => ()
-    error =>
-      fail("unexpected shared-capability replay error: \{to_repr(error)}")
+    error => fail("unexpected shared-capability replay error: \{Repr(error)}")
   } noraise {
     _ => fail("shared-capability ownership vanished after V2 state transition")
   }
@@ -1511,7 +1507,7 @@ test "Phase2 activation rejects a pending same-capability V2 intent without muta
     )
   catch {
     RecoveryViolation(field="recovery_activation_v3_dirty_capability") => ()
-    error => fail("unexpected dirty activation error: \{to_repr(error)}")
+    error => fail("unexpected dirty activation error: \{Repr(error)}")
   } noraise {
     _ => fail("pending V2 sibling crossed the V3 activation boundary")
   }
@@ -1578,7 +1574,7 @@ test "Phase2 strict replay rejects an injected dirty capability activation" {
   catch {
     ReplayBindingViolation(field="recovery_activation_v3_dirty_capability") =>
       ()
-    error => fail("unexpected injected activation error: \{to_repr(error)}")
+    error => fail("unexpected injected activation error: \{Repr(error)}")
   } noraise {
     _ => fail("strict replay accepted an injected dirty capability activation")
   }

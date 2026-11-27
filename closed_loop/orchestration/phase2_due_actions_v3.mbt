@@ -2,6 +2,7 @@
 /// Domain-neutral work a host may surface from the exact Phase-2 replay. These
 /// values are inert projections: enumerating them performs no provider call,
 /// mutation, scheduling, or policy choice.
+#derive(Eq, Debug)
 pub(all) enum RecoveryDueActionKindV3 {
   RecoveryPolicyBindingRequiredActionV3
   EffectRetryPolicyBindingRequiredActionV3
@@ -12,7 +13,7 @@ pub(all) enum RecoveryDueActionKindV3 {
   ManualInterventionHeldActionV3
   RecoverySettlementReadyActionV3
   RecoveryTerminalReadyActionV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn RecoveryDueActionKindV3::wire(self : RecoveryDueActionKindV3) -> String {
@@ -64,7 +65,7 @@ fn make_recovery_due_action_v3(
       raise OrderingViolation(field="recovery_due_action_deadline_v3")
     _ => ()
   }
-  let intent_key = match intent_ref {
+  let _intent_key = match intent_ref {
     None => "workflow"
     Some(value) => value.id()
   }

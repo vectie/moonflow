@@ -190,7 +190,7 @@ fn operator_opaque_entry_json_v1(
   value : OperatorOpaqueEntryV1,
   identity_key : String,
 ) -> Json {
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   fields[identity_key] = Json::string(value.entry_id)
   fields["state"] = Json::string(value.state)
   fields["summary"] = Json::string(value.summary)
@@ -278,7 +278,7 @@ fn operator_quarantine_json_v1(
   disposition : QuarantineDispositionRecordV1?,
 ) -> Json {
   let record = entry.record()
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   fields["quarantine_id"] = Json::string(entry.digest().text())
   fields["state"] = Json::string(
     disposition
@@ -433,7 +433,7 @@ fn operator_recovery_item_json_v1(
     .filter(value => value.intent_ref() == intent_ref)
     .length() +
     dispatch_attempt_count
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   fields["intent_ref"] = Json::string(operator_record_ref_text_v1(intent_ref))
   fields["state"] = Json::string(operator_recovery_state_wire_v1(state))
   fields["owner"] = operator_optional_string_json_v1(owner)
@@ -559,7 +559,7 @@ fn moonflow_operator_surface_from_projections_v1(
       )
     }
   ]
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   fields["contract_id"] = Json::string(operator_surface_contract_id_v1)
   fields["run_id"] = Json::string(run_id)
   fields["available"] = Json::boolean(true)
@@ -668,7 +668,7 @@ fn operator_durable_record_json_v1(
   value : FinalLearningDurableRecordV1,
   identity_key : String,
 ) -> Json {
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   fields[identity_key] = Json::string(value.primary_ref().id())
   fields["state"] = Json::string(value.state_tag())
   fields["summary"] = Json::string(value.kind().wire())
@@ -753,7 +753,7 @@ pub fn MoonFlowOperatorSurfaceV1::from_complete_projections_v1(
     [],
     [],
   )
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   match base.json {
     Object(values) =>
       for key, value in values {

@@ -1,20 +1,23 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EvidenceSourceSpec {
   artifact_ref : String
   producer_product_id : String
   contract_id : String
   claim_class : String
   result_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EvidenceBundleSpec {
   contract_id : String
   bundle_id : String
   sources : Array[EvidenceSourceSpec]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EvidenceBundleEntry {
   artifact_ref : String
   object_ref : String
@@ -23,17 +26,18 @@ pub(all) struct EvidenceBundleEntry {
   claim_class : String
   result_id : String
   sha256 : String
-  size_bytes : Int
-} derive(Debug, Eq, ToJson)
+  size_bytes : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct EvidenceBundleManifest {
   contract_id : String
   bundle_id : String
   content_digest : String
   entries : Array[EvidenceBundleEntry]
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn decode_evidence_source(value : Json) -> EvidenceSourceSpec raise {

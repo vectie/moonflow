@@ -589,7 +589,7 @@ fn known_effect_payload(bytes : Bytes) -> Bool {
 fn peek_intent_ref(
   bytes : Bytes,
   tag : Bytes,
-  version_fields : Int,
+  version_fields : Int32,
   field : String,
 ) -> @contracts.RecordRef raise EffectsError {
   let reader = EffectsReader::new(bytes)

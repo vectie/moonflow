@@ -296,13 +296,13 @@ async fn apply_automatic_recovery_revision(
   }
   if @fs.exists(migration_path) {
     if read_json(migration_path).stringify() !=
-      result.receipt.to_json().stringify() {
+      ToJson::to_json(result.receipt).stringify() {
       fail("automatic recovery migration identity conflict")
     }
   }
   ignore(persist_run(workspace, child_id, events_to_persist))
   if !@fs.exists(migration_path) {
-    write_json(migration_path, result.receipt.to_json())
+    write_json(migration_path, ToJson::to_json(result.receipt))
   }
   child_id
 }
@@ -544,7 +544,8 @@ async fn run_unattended_item(
         run_id,
         events,
         item_id,
-        "no conforming healthy adapter: " + decision.to_json().stringify(),
+        "no conforming healthy adapter: " +
+        ToJson::to_json(decision).stringify(),
         recorded_at,
       ),
     )
@@ -564,7 +565,7 @@ async fn run_unattended_item(
   ensure_directory(dispatch_dir)
   write_json(
     dispatch_dir + "/" + requirement.requirement_id + ".decision.json",
-    decision.to_json(),
+    ToJson::to_json(decision),
   )
   let request_ref = if current_item.status == @moonflow.Ready {
     let input_digest = declared_input_digest(
@@ -578,7 +579,7 @@ async fn run_unattended_item(
       "/" +
       fresh_request.request_id +
       ".request.json"
-    write_json(root + "/" + fresh_ref, fresh_request.to_json())
+    write_json(root + "/" + fresh_ref, ToJson::to_json(fresh_request))
     events.push(@moonflow.adapter_submission_event(projection, fresh_request))
     ignore(persist_run(root, run_id, events))
     fresh_ref
@@ -730,7 +731,7 @@ async fn run_unattended_item(
       "attempt_id": active_item.active_attempt_id,
       "result_id": result.result_id,
       "draft_digest": verified_digest,
-      "draft_artifacts": immutable_drafts.to_json(),
+      "draft_artifacts": ToJson::to_json(immutable_drafts),
       "recorded_at": recorded_at,
     },
   )
@@ -811,7 +812,7 @@ async fn run_unattended_item(
     "/final-result-" +
     active_item.active_attempt_id +
     ".json"
-  write_json(root + "/" + final_result_ref, final_result.to_json())
+  write_json(root + "/" + final_result_ref, ToJson::to_json(final_result))
   if active_item.status != @moonflow.Review {
     events.push(@moonflow.adapter_reconciliation_event(active, final_result))
     ignore(persist_run(root, run_id, events))
@@ -834,8 +835,8 @@ async fn run_unattended_item(
           "output_digest": "binds MoonFlow's immutable evidence snapshots presented to this review",
           "comparison_rule": "verify each digest against its declared stage; the two digests are not expected to be equal because their artifact identities differ",
         },
-        "acceptance_criteria": active_item.acceptance_criteria.to_json(),
-        "evidence_refs": final_result.output_artifacts.to_json(),
+        "acceptance_criteria": ToJson::to_json(active_item.acceptance_criteria),
+        "evidence_refs": ToJson::to_json(final_result.output_artifacts),
         "product_attestation_ref": attestation_ref,
         "reviewer_id": driver.reviewer_id,
         "review_authority_id": driver.review_authority_id,
@@ -1082,7 +1083,7 @@ async fn run_unattended(
     "finalization_findings": if observer_finding.is_empty() {
       Json::array([])
     } else {
-      [observer_finding].to_json()
+      ToJson::to_json([observer_finding])
     },
     "recorded_at": recorded_at,
   })

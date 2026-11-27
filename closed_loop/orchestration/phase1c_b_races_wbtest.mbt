@@ -1,4 +1,5 @@
 ///|
+#warnings("-unused_value")
 fn phase1c_b_terminal_loss(
   outcome : WorkTerminalOutcomeV2,
 ) -> LifecycleRaceLossReasonV2 {
@@ -343,7 +344,7 @@ fn phase1c_b_tamper_current_replay_digest(
 ///|
 test "FLOW-7 Phase1C-B retry preparation is pure and classifies only exact staleness" {
   let retry = try phase1c_b_atomic_retry("retry-currentness") catch {
-    error => fail("retry fixture failed: \{to_repr(error)}")
+    error => fail("retry fixture failed: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -385,7 +386,7 @@ test "FLOW-7 Phase1C-B retry preparation is pure and classifies only exact stale
   }
   try ignore(wrong_prepared.validate_current(retry.outcome.current)) catch {
     WorkflowMismatch(field="retry_preparation_currentness_workflow") => ()
-    error => fail("unexpected retry workflow error: \{to_repr(error)}")
+    error => fail("unexpected retry workflow error: \{Repr(error)}")
   } noraise {
     _ => fail("retry preparation accepted a different workflow")
   }
@@ -394,7 +395,7 @@ test "FLOW-7 Phase1C-B retry preparation is pure and classifies only exact stale
   try ignore(prepared.validate_current(corrupt)) catch {
     CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
       ()
-    error => fail("unexpected retry corruption error: \{to_repr(error)}")
+    error => fail("unexpected retry corruption error: \{Repr(error)}")
   } noraise {
     _ => fail("retry preparation downgraded replay corruption to staleness")
   }
@@ -440,7 +441,7 @@ test "FLOW-7 Phase1C-B retry preparation is pure and classifies only exact stale
       "retry-currentness",
     )
   catch {
-    error => fail("retry cancellation fixture failed: \{to_repr(error)}")
+    error => fail("retry cancellation fixture failed: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -473,7 +474,7 @@ test "FLOW-7 Phase1C-B retry preparation is pure and classifies only exact stale
       retry.outcome.governance_replay,
     )
   } catch {
-    error => fail("retry durable advance failed: \{to_repr(error)}")
+    error => fail("retry durable advance failed: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -510,7 +511,7 @@ test "FLOW-7 Phase1C-B retry preparation is pure and classifies only exact stale
     )
   catch {
     CancellationPrecedenceViolation(field="open_work_authority_scope") => ()
-    error => fail("unexpected stale atomic retry error: \{to_repr(error)}")
+    error => fail("unexpected stale atomic retry error: \{Repr(error)}")
   } noraise {
     _ => fail("stale retry preparation became atomic authority")
   }
@@ -735,7 +736,7 @@ fn phase1c_b_require_candidate_cancellation_race(
           ()
         error =>
           fail(
-            "unexpected cancellation authority error: \{label}:\{to_repr(error)}",
+            "unexpected cancellation authority error: \{label}:\{Repr(error)}",
           )
       } noraise {
         _ =>
@@ -958,7 +959,7 @@ fn phase1c_b_lease_lifecycle(suffix : String) -> Phase1cBLeaseLifecycle raise {
 ///|
 test "FLOW-7 Phase1C-B lease expiry and reclaim race cancellation" {
   let lease = try phase1c_b_lease_lifecycle("races") catch {
-    error => fail("lease lifecycle fixture failed: \{to_repr(error)}")
+    error => fail("lease lifecycle fixture failed: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -1223,7 +1224,7 @@ test "FLOW-7 Phase1C-B loss receipt is stable after later legal append" {
   first_loss.validate_replay_binding(later_replay)
   try first_loss.validate_current(later_replay) catch {
     RecoveryViolation(field="lifecycle_race_receipt_not_current") => ()
-    error => fail("unexpected loss currentness error: \{to_repr(error)}")
+    error => fail("unexpected loss currentness error: \{Repr(error)}")
   } noraise {
     _ => fail("historical loss receipt remained diagnostically current")
   }
@@ -1366,9 +1367,7 @@ test "FLOW-7 Phase1C-B cancellation and lease claim race in both seeded orders" 
         CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
           ()
         error =>
-          fail(
-            "unexpected cancellation-winner authority error: \{to_repr(error)}",
-          )
+          fail("unexpected cancellation-winner authority error: \{Repr(error)}")
       } noraise {
         _ => fail("lease loser retained post-cancellation authority")
       }
@@ -1460,7 +1459,7 @@ fn phase1c_b_require_terminal_cancel_order(
   try ignore(current.open_work_authority()) catch {
     CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
       ()
-    error => fail("unexpected post-race authority error: \{to_repr(error)}")
+    error => fail("unexpected post-race authority error: \{Repr(error)}")
   } noraise {
     _ => fail("losing path minted later authority: " + label)
   }
@@ -1474,7 +1473,7 @@ test "FLOW-7 Phase1C-B independent effect terminal outcomes race cancellation in
       try phase1c_b_require_terminal_cancel_order(label, terminal_first) catch {
         error =>
           fail(
-            "terminal/cancellation race failed: \{label}:terminal_first=\{terminal_first}:\{to_repr(error)}",
+            "terminal/cancellation race failed: \{label}:terminal_first=\{terminal_first}:\{Repr(error)}",
           )
       } noraise {
         _ => ()
@@ -1503,9 +1502,7 @@ test "FLOW-7 Phase1C-B cancellation-dependent terminals cannot mint open authori
       )
     catch {
       error =>
-        fail(
-          "cancellation-dependent terminal failed: \{label}:\{to_repr(error)}",
-        )
+        fail("cancellation-dependent terminal failed: \{label}:\{Repr(error)}")
     } noraise {
       _ => ()
     }
@@ -1539,7 +1536,7 @@ fn phase1c_b_require_cancellation_dependent_terminal(
       ()
     error =>
       fail(
-        "unexpected cancellation-dependent authority error: \{label}:\{to_repr(error)}",
+        "unexpected cancellation-dependent authority error: \{label}:\{Repr(error)}",
       )
   } noraise {
     _ => fail("cancellation-dependent terminal minted open authority: " + label)
@@ -1655,7 +1652,7 @@ test "FLOW-7 Phase1C-B cancellation factory rejects an alternate-governance requ
     )
   catch {
     ReplayBindingViolation(..) | CancellationPrecedenceViolation(..) => ()
-    error => fail("unexpected cancellation provenance error: \{to_repr(error)}")
+    error => fail("unexpected cancellation provenance error: \{Repr(error)}")
   } noraise {
     _ => fail("alternate-governance cancellation request was resealed")
   }
@@ -1716,7 +1713,7 @@ test "FLOW-7 Phase1C-B duplicate terminal derivations are identical and changed 
   try ignore(store.commit(changed)) catch {
     @storage.GuardedCommitRequired(key~, ..) =>
       assert_eq(key, request.command_idempotency_key())
-    error => fail("unexpected changed-body error: \{to_repr(error)}")
+    error => fail("unexpected changed-body error: \{Repr(error)}")
   } noraise {
     _ => fail("changed-body terminal duplicate survived")
   }

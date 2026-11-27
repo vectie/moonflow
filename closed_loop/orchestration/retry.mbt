@@ -1,5 +1,6 @@
 ///|
 /// Only exact known generic failures and reconciled not-applied may be eligible.
+#derive(Eq, Debug)
 pub(all) enum RetryabilityDecision {
   KnownFailureClass(String)
   ReconciledNotApplied
@@ -9,7 +10,7 @@ pub(all) enum RetryabilityDecision {
   ProcessCrash
   LeaseExpired
   ElapsedTimeOnly
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct RetryPolicy {

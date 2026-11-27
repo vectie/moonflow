@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 struct SingleStepConfig {
   contract_id : String
   capability_ref : String
@@ -8,7 +9,7 @@ struct SingleStepConfig {
   gate_sha256 : String
   adapter_executable : String
   adapter_sha256 : String
-} derive(FromJson)
+}
 
 ///|
 fn single_step_id(value : String) -> String raise {
@@ -53,7 +54,7 @@ async fn single_step_process(
   executable : String,
   arguments : Array[String],
   root : String,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> UnattendedCommandResult {
   let result = @async.with_timeout_opt(timeout_ms, () => {
     @async.with_task_group(group => {
@@ -208,7 +209,7 @@ async fn single_step_gate(
     _ => fail("MoonGate returned no valid decision")
   }
   guard output.status == 0 &&
-    plan_value(decision, "accepted") == true.to_json() &&
+    plan_value(decision, "accepted") == ToJson::to_json(true) &&
     plan_string(decision, "contract_id") == "moongate.autonomy-decision.v1" &&
     plan_string(decision, "decision_id") == decision_id &&
     plan_string(decision, "envelope_id") == envelope.envelope_id &&

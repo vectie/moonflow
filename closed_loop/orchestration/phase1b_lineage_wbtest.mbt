@@ -179,7 +179,7 @@ test "FLOW-7 Phase1B pairs a retry intent to its attempt and rejects the pre-int
   ignore(ready.fixture.store.commit(committed.commit_request()))
   try before_intent.validate_current(phase1b_lineage_current(ready)) catch {
     OrchestrationError::ReplayBindingViolation(
-      field="cancellation_source_lineage"
+      field="cancellation_source_lineage",
     ) => ()
     _ => fail("unexpected re-chained proposal mismatch error")
   } noraise {

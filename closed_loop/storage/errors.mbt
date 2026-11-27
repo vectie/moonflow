@@ -1,20 +1,21 @@
 ///|
 /// Typed storage failures contain only safe identities, versions, digests,
 /// paths, and operating-system status codes. They never contain opaque bytes.
+#derive(Eq, Debug)
 pub(all) suberror StorageError {
   ValidationFailure(field~ : String)
   UnsupportedVersion(record_kind~ : String, version~ : String)
   OptimisticRevisionConflict(
     workflow_id~ : String,
     expected~ : Int64,
-    actual~ : Int64
+    actual~ : Int64,
   )
   IdentityConflict(kind~ : String, id~ : String, version~ : String)
   IdempotencyConflict(key~ : String)
   GuardedCommitRequired(
     workflow_id~ : String,
     key~ : String,
-    binding_digest~ : String
+    binding_digest~ : String,
   )
   GuardedBindingConflict(workflow_id~ : String, field~ : String)
   GuardedBindingFork(workflow_id~ : String)
@@ -26,13 +27,13 @@ pub(all) suberror StorageError {
     record_kind~ : String,
     record_id~ : String,
     expected~ : String,
-    actual~ : String
+    actual~ : String,
   )
   CorruptCommittedData(name~ : String)
   UnsafePath(path~ : String)
   SymlinkRejected(path~ : String)
-  IoFailure(operation~ : String, status~ : Int)
-} derive(Eq, Debug)
+  IoFailure(operation~ : String, status~ : Int32)
+}
 
 ///|
 fn require_storage_text(

@@ -90,7 +90,7 @@ fn test_envelope(
 }
 
 ///|
-fn changed_byte(bytes : Bytes, offset : Int, value : Byte) -> Bytes {
+fn changed_byte(bytes : Bytes, offset : Int32, value : Byte) -> Bytes {
   let changed = bytes.to_array()
   changed[offset] = value
   Bytes::from_array(changed)
@@ -556,7 +556,7 @@ impl @contracts.EnvelopeCodec for NeutralEnvelopeCodec with fn encode_envelope(
   value,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.EnvelopeCodec::supported_versions(self).require_supported(version)
   @contracts.encode_wire_envelope(value)
 }
 
@@ -566,7 +566,7 @@ impl @contracts.EnvelopeCodec for NeutralEnvelopeCodec with fn decode_envelope(
   bytes,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.EnvelopeCodec::supported_versions(self).require_supported(version)
   @contracts.decode_wire_envelope(bytes)
 }
 
@@ -589,7 +589,9 @@ impl @contracts.ReceiptExchangePort for NeutralReceiptPort with fn encode_receip
   value,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.ReceiptExchangePort::supported_versions(self).require_supported(
+    version,
+  )
   @contracts.encode_wire_envelope(value)
 }
 
@@ -599,7 +601,9 @@ impl @contracts.ReceiptExchangePort for NeutralReceiptPort with fn decode_receip
   bytes,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.ReceiptExchangePort::supported_versions(self).require_supported(
+    version,
+  )
   @contracts.decode_wire_envelope(bytes)
 }
 
@@ -622,7 +626,9 @@ impl @contracts.WorkExchangePort for NeutralWorkPort with fn encode_request(
   value,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.WorkExchangePort::supported_versions(self).require_supported(
+    version,
+  )
   @contracts.encode_wire_envelope(value)
 }
 
@@ -632,7 +638,9 @@ impl @contracts.WorkExchangePort for NeutralWorkPort with fn decode_request(
   bytes,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.WorkExchangePort::supported_versions(self).require_supported(
+    version,
+  )
   @contracts.decode_wire_envelope(bytes)
 }
 
@@ -642,7 +650,9 @@ impl @contracts.WorkExchangePort for NeutralWorkPort with fn encode_result(
   value,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.WorkExchangePort::supported_versions(self).require_supported(
+    version,
+  )
   @contracts.encode_wire_envelope(value)
 }
 
@@ -652,7 +662,9 @@ impl @contracts.WorkExchangePort for NeutralWorkPort with fn decode_result(
   bytes,
   version,
 ) {
-  self.supported_versions().require_supported(version)
+  @contracts.WorkExchangePort::supported_versions(self).require_supported(
+    version,
+  )
   @contracts.decode_wire_envelope(bytes)
 }
 

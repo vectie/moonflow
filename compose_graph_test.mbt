@@ -42,7 +42,7 @@ test "composition combines exact declarations and feeds existing editing prepara
   for item in run.items {
     assert_eq(item.attempt_count, 0)
     assert_eq(item.approvals, [])
-    assert_true(item.declaration_id.starts_with("composition:sha256:"))
+    assert_true(item.declaration_id.has_prefix("composition:sha256:"))
     assert_eq(item.operation, "moonmold/spatial.operation.execute@0.2.0")
     assert_eq(item.requested_authority, "workspace-mutation")
   }
@@ -133,7 +133,8 @@ test "composition rejects ambiguous names bad links cycles source reuse and inva
     }
     let before = request.stringify()
     assert_true(
-      (try? @moonflow.compose_declared_graph_v1(request)) is Err(_),
+      (Ok(@moonflow.compose_declared_graph_v1(request)) catch { e => Err(e) })
+      is Err(_),
       msg=scenario,
     )
     assert_eq(request.stringify(), before)
@@ -159,18 +160,21 @@ test "composition permits disconnected sources and rejects aggregate overflow" {
   let expanded = Array::makei(253, i => {
     let value = @json.parse(template)
     guard value is Object(item) else { fail("item") }
-    item["work_item_id"] = "step-\{i}".to_json()
-    item["declaration_id"] = "step-\{i}".to_json()
+    item["work_item_id"] = ToJson::to_json("step-\{i}")
+    item["declaration_id"] = ToJson::to_json("step-\{i}")
     value
   })
-  source["items"] = expanded[:252].to_array().to_json()
+  source["items"] = ToJson::to_json(expanded[:252].to_owned())
   let boundary = @moonflow.compose_declared_graph_v1(request)
   guard boundary is { "graph": { "items": Array(composed), .. }, .. } else {
     fail("result")
   }
   assert_eq(composed.length(), 256)
-  source["items"] = expanded.to_json()
-  assert_true((try? @moonflow.compose_declared_graph_v1(request)) is Err(_))
+  source["items"] = ToJson::to_json(expanded)
+  assert_true(
+    (Ok(@moonflow.compose_declared_graph_v1(request)) catch { e => Err(e) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -192,8 +196,11 @@ test "composition rejects namespace collisions even when source aliases are uniq
   second["alias"] = "a.b"
   root1["work_item_id"] = "b.c"
   root2["work_item_id"] = "c"
-  g1["items"] = [i1[0]].to_json()
-  g2["items"] = [i2[0]].to_json()
+  g1["items"] = ToJson::to_json([i1[0]])
+  g2["items"] = ToJson::to_json([i2[0]])
   fields["links"] = []
-  assert_true((try? @moonflow.compose_declared_graph_v1(request)) is Err(_))
+  assert_true(
+    (Ok(@moonflow.compose_declared_graph_v1(request)) catch { e => Err(e) })
+    is Err(_),
+  )
 }

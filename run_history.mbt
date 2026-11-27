@@ -1,12 +1,13 @@
 ///|
 /// Recorded item state immediately before or after one applied event. Retained
 /// artifacts and approvals are cumulative, not necessarily this event's evidence.
+#derive(Debug, Eq, ToJson)
 pub(all) struct RunHistoryStateV1 {
   declaration_id : String
   product_id : String
   operation : String
   status : String
-  attempt_count : Int
+  attempt_count : Int32
   request_id : String
   attempt_id : String
   idempotency_key : String
@@ -23,36 +24,38 @@ pub(all) struct RunHistoryStateV1 {
   reviewer_id : String
   retained_artifacts : Array[String]
   recorded_approvals : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// `event` is the normalized known event contract, without fields inferred from
 /// later state. Null item snapshots represent run-level events or pre-registration.
+#derive(Debug, Eq)
 pub(all) struct RunHistoryEntryV1 {
   event : Json
   before : RunHistoryStateV1?
   after : RunHistoryStateV1?
   run_outcome_before : String
   run_outcome_after : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RunHistoryV1 {
   contract_id : String
   head : ResultsRunV1
   selected_work_item_id : String?
-  input_event_count : Int
-  canonical_event_count : Int
-  duplicate_event_count : Int
+  input_event_count : Int32
+  canonical_event_count : Int32
+  duplicate_event_count : Int32
   entries : Array[RunHistoryEntryV1]
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl ToJson for RunHistoryEntryV1 with fn to_json(self) -> Json {
   {
     "event": self.event,
-    "before": self.before.map(s => s.to_json()).unwrap_or(Json::null()),
-    "after": self.after.map(s => s.to_json()).unwrap_or(Json::null()),
+    "before": self.before.map(s => ToJson::to_json(s)).unwrap_or(Json::null()),
+    "after": self.after.map(s => ToJson::to_json(s)).unwrap_or(Json::null()),
     "run_outcome_before": self.run_outcome_before,
     "run_outcome_after": self.run_outcome_after,
   }
@@ -62,14 +65,14 @@ pub impl ToJson for RunHistoryEntryV1 with fn to_json(self) -> Json {
 pub impl ToJson for RunHistoryV1 with fn to_json(self) -> Json {
   {
     "contract_id": self.contract_id,
-    "head": self.head.to_json(),
+    "head": ToJson::to_json(self.head),
     "selected_work_item_id": self.selected_work_item_id
-    .map(s => s.to_json())
+    .map(s => ToJson::to_json(s))
     .unwrap_or(Json::null()),
     "input_event_count": self.input_event_count,
     "canonical_event_count": self.canonical_event_count,
     "duplicate_event_count": self.duplicate_event_count,
-    "entries": self.entries.to_json(),
+    "entries": ToJson::to_json(self.entries),
   }
 }
 
@@ -172,9 +175,9 @@ fn run_history_text_state(state : RunHistoryStateV1?) -> String {
       } else {
         base +
         " attempt=" +
-        s.attempt_id.to_json().stringify() +
+        ToJson::to_json(s.attempt_id).stringify() +
         " attempt_status=" +
-        s.attempt_status.to_json().stringify()
+        ToJson::to_json(s.attempt_status).stringify()
       }
     }
   }
@@ -188,19 +191,19 @@ pub fn run_history_text_v1(history : RunHistoryV1) -> String raise {
   let head = history.head
   let lines = [
     "Run " +
-    head.run_id.to_json().stringify() +
+    ToJson::to_json(head.run_id).stringify() +
     " | outcome=" +
-    head.run_outcome.to_json().stringify() +
+    ToJson::to_json(head.run_outcome).stringify() +
     " | event head=" +
     head.last_sequence.to_string() +
     " " +
-    head.last_event_id.to_json().stringify(),
+    ToJson::to_json(head.last_event_id).stringify(),
     "Book " +
-    head.book_id.to_json().stringify() +
+    ToJson::to_json(head.book_id).stringify() +
     " revision=" +
-    head.declaration_revision.to_json().stringify() +
+    ToJson::to_json(head.declaration_revision).stringify() +
     " source=" +
-    head.source_digest.to_json().stringify(),
+    ToJson::to_json(head.source_digest).stringify(),
     "Showing " +
     history.entries.length().to_string() +
     " of " +
@@ -211,7 +214,7 @@ pub fn run_history_text_v1(history : RunHistoryV1) -> String raise {
     "Recorded internal state only; acceptance does not establish customer approval or payment.",
   ]
   if history.selected_work_item_id is Some(id) {
-    lines.push("Selected work item " + id.to_json().stringify())
+    lines.push("Selected work item " + ToJson::to_json(id).stringify())
   }
   for entry in history.entries {
     let fields = wire_object(entry.event, "history event")
@@ -223,13 +226,13 @@ pub fn run_history_text_v1(history : RunHistoryV1) -> String raise {
       "#" +
       wire_int(fields, "sequence").to_string() +
       " " +
-      recorded_at.to_json().stringify() +
+      ToJson::to_json(recorded_at).stringify() +
       " " +
-      kind.to_json().stringify() +
+      ToJson::to_json(kind).stringify() +
       " event=" +
-      id.to_json().stringify() +
+      ToJson::to_json(id).stringify() +
       " item=" +
-      item_id.to_json().stringify(),
+      ToJson::to_json(item_id).stringify(),
     )
     lines.push(
       "  item: " +
@@ -237,9 +240,9 @@ pub fn run_history_text_v1(history : RunHistoryV1) -> String raise {
       " -> " +
       run_history_text_state(entry.after) +
       " | run: " +
-      entry.run_outcome_before.to_json().stringify() +
+      ToJson::to_json(entry.run_outcome_before).stringify() +
       " -> " +
-      entry.run_outcome_after.to_json().stringify(),
+      ToJson::to_json(entry.run_outcome_after).stringify(),
     )
     let evidence : Array[String] = []
     for
@@ -249,12 +252,12 @@ pub fn run_history_text_v1(history : RunHistoryV1) -> String raise {
       ] {
       let value = wire_string(fields, key, allow_empty=true)
       if !value.is_empty() {
-        evidence.push(key + "=" + value.to_json().stringify())
+        evidence.push(key + "=" + ToJson::to_json(value).stringify())
       }
     }
     let outputs = wire_strings(fields, "output_artifacts", required=false)
     if !outputs.is_empty() {
-      evidence.push("output_artifacts=" + outputs.to_json().stringify())
+      evidence.push("output_artifacts=" + ToJson::to_json(outputs).stringify())
     }
     if !evidence.is_empty() {
       lines.push("  event: " + evidence.join(" "))
@@ -262,11 +265,11 @@ pub fn run_history_text_v1(history : RunHistoryV1) -> String raise {
     if entry.after is Some(state) && !state.review_id.is_empty() {
       lines.push(
         "  recorded review: " +
-        state.review_id.to_json().stringify() +
+        ToJson::to_json(state.review_id).stringify() +
         " reviewer=" +
-        state.reviewer_id.to_json().stringify() +
+        ToJson::to_json(state.reviewer_id).stringify() +
         " artifact=" +
-        state.review_artifact.to_json().stringify(),
+        ToJson::to_json(state.review_artifact).stringify(),
       )
     }
   }

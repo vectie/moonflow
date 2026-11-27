@@ -25,9 +25,9 @@ async fn plan_joined_workflow_command(
     fail("joined workflow CLI inputs exceed 4 MiB total")
   }
   let result = @moonflow.declared_plan_from_joined_workflow_v1(
-    @json.parse(@utf8.decode(source), max_nesting_depth=64),
-    @json.parse(@utf8.decode(workflow), max_nesting_depth=64),
-    @json.parse(@utf8.decode(join), max_nesting_depth=64),
+    @json.parse(@utf8.decode(source)),
+    @json.parse(@utf8.decode(workflow)),
+    @json.parse(@utf8.decode(join)),
     @utf8.decode(primary),
     @utf8.decode(lookup),
     draft_id,
@@ -53,11 +53,11 @@ async fn plan_joined_workflow_command(
         "lookup_digest": result.lookup_digest,
         "join_digest": result.join_digest,
         "workflow_digest": result.workflow.workflow_digest,
-        "joined_records": result.joined_records.to_json(),
-        "unmatched_primary_rows": result.unmatched_primary_rows.to_json(),
-        "unused_lookup_rows": result.unused_lookup_rows.to_json(),
-        "record_ids": result.workflow.record_ids.to_json(),
-        "artifacts": result.workflow.artifacts.to_json(),
+        "joined_records": ToJson::to_json(result.joined_records),
+        "unmatched_primary_rows": ToJson::to_json(result.unmatched_primary_rows),
+        "unused_lookup_rows": ToJson::to_json(result.unused_lookup_rows),
+        "record_ids": ToJson::to_json(result.workflow.record_ids),
+        "artifacts": ToJson::to_json(result.workflow.artifacts),
         "saved": save,
         "form": @moonflow.declared_plan_form_v1(result.workflow.draft),
         "next_action": if save {

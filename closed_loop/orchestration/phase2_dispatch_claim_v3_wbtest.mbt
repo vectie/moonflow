@@ -156,7 +156,7 @@ test "Phase2 dispatch claim chooses one owner and classifies exact replay" {
     phase2_active_pending_fixture("single-owner")
   catch {
     ReplayBindingViolation(field~) => fail("active fixture: " + field)
-    error => fail("active fixture: \{to_repr(error)}")
+    error => fail("active fixture: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -164,7 +164,7 @@ test "Phase2 dispatch claim chooses one owner and classifies exact replay" {
     fold_governed_recovery_v3(fixture.empty_effects, work, governance)
   catch {
     ReplayBindingViolation(field~) => fail("recovery fold: " + field)
-    error => fail("recovery fold: \{to_repr(error)}")
+    error => fail("recovery fold: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -187,7 +187,7 @@ test "Phase2 dispatch claim chooses one owner and classifies exact replay" {
     )
   catch {
     ReplayBindingViolation(field~) => fail("prepare first: " + field)
-    error => fail("prepare first: \{to_repr(error)}")
+    error => fail("prepare first: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -204,7 +204,7 @@ test "Phase2 dispatch claim chooses one owner and classifies exact replay" {
   let first_outcome = try commit_dispatch_claim_v3(bound, first) catch {
     RecoveryViolation(field~) => fail("commit first: " + field)
     ReplayBindingViolation(field~) => fail("commit first replay: " + field)
-    error => fail("commit first: \{to_repr(error)}")
+    error => fail("commit first: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -255,7 +255,7 @@ test "Phase2 dispatch claim chooses one owner and classifies exact replay" {
   first_receipt.validate_current(claimed, 11L)
   try first_receipt.validate_current(claimed, 12L) catch {
     RecoveryViolation(field="dispatch_claim_v3_not_current") => ()
-    error => fail("unexpected expired receipt error: \{to_repr(error)}")
+    error => fail("unexpected expired receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("expired dispatch claim receipt remained current")
   }
@@ -271,7 +271,7 @@ test "Phase2 dispatch claim chooses one owner and classifies exact replay" {
     )
   catch {
     RecoveryViolation(field="dispatch_claim_v3_existing_claim") => ()
-    error => fail("unexpected existing-claim error: \{to_repr(error)}")
+    error => fail("unexpected existing-claim error: \{Repr(error)}")
   } noraise {
     _ => fail("prepared a second claim from claimed recovery state")
   }
@@ -462,7 +462,7 @@ fn phase2_require_claim_transport_rejected_by_every_fold_v3(
 ) -> Unit raise {
   try fold_closed_loop_v2(fixture.empty_effects, work) catch {
     ReplayBindingViolation(field="dispatch_claim_v3_event_binding") => ()
-    error => fail("unexpected legacy V2 " + label + " error: \{to_repr(error)}")
+    error => fail("unexpected legacy V2 " + label + " error: \{Repr(error)}")
   } noraise {
     _ => fail("legacy V2 accepted substituted claim transport: " + label)
   }
@@ -470,13 +470,13 @@ fn phase2_require_claim_transport_rejected_by_every_fold_v3(
     fold_governed_closed_loop_v2(fixture.empty_effects, work, governance)
   catch {
     ReplayBindingViolation(field="dispatch_claim_v3_event_binding") => ()
-    error => fail("unexpected root V2 " + label + " error: \{to_repr(error)}")
+    error => fail("unexpected root V2 " + label + " error: \{Repr(error)}")
   } noraise {
     _ => fail("root V2 accepted substituted claim transport: " + label)
   }
   try fold_governed_recovery_v3(fixture.empty_effects, work, governance) catch {
     ReplayBindingViolation(field="dispatch_claim_v3_event_binding") => ()
-    error => fail("unexpected V3 " + label + " error: \{to_repr(error)}")
+    error => fail("unexpected V3 " + label + " error: \{Repr(error)}")
   } noraise {
     _ => fail("V3 accepted substituted claim transport: " + label)
   }
@@ -593,7 +593,7 @@ test "Phase2 claim event versions cannot bypass the shared transport binding" {
     catch {
       @storage.UnsupportedVersion(record_kind~, version="1.0.1") =>
         assert_eq(record_kind, expected_kind)
-      error => fail("unexpected event-version error: \{to_repr(error)}")
+      error => fail("unexpected event-version error: \{Repr(error)}")
     } noraise {
       _ => fail("storage admitted a substituted claim event version")
     }
@@ -611,7 +611,7 @@ test "Phase2 full aggregate rejects malformed known claim and wrong wrapper" {
       phase2_active_pending_fixture(suffix)
     catch {
       ReplayBindingViolation(field~) => fail("active fixture: " + field)
-      error => fail("active fixture: \{to_repr(error)}")
+      error => fail("active fixture: \{Repr(error)}")
     } noraise {
       value => value
     }
@@ -619,7 +619,7 @@ test "Phase2 full aggregate rejects malformed known claim and wrong wrapper" {
       fold_governed_recovery_v3(fixture.empty_effects, work, governance)
     catch {
       ReplayBindingViolation(field~) => fail("recovery fold: " + field)
-      error => fail("recovery fold: \{to_repr(error)}")
+      error => fail("recovery fold: \{Repr(error)}")
     } noraise {
       value => value
     }
@@ -637,7 +637,7 @@ test "Phase2 full aggregate rejects malformed known claim and wrong wrapper" {
       )
     catch {
       ReplayBindingViolation(field~) => fail("prepare tamper: " + field)
-      error => fail("prepare tamper: \{to_repr(error)}")
+      error => fail("prepare tamper: \{Repr(error)}")
     } noraise {
       value => value
     }
@@ -723,7 +723,7 @@ test "Phase2 recovery fold rejects raw unguarded claim publication" {
   catch {
     ReplayBindingViolation(field="dispatch_claim_v3_commit_guards")
     | ReplayBindingViolation(field="recovery_activation_v3_commit_shape") => ()
-    error => fail("unexpected raw-origin error: \{to_repr(error)}")
+    error => fail("unexpected raw-origin error: \{Repr(error)}")
   } noraise {
     _ => fail("raw unguarded claim publication entered recovery state")
   }
@@ -793,7 +793,7 @@ test "Phase2 recovery fold rejects old claim replayed under current governance" 
       ReplayBindingViolation(field="dispatch_claim_v3_commit_shape")
       | ReplayBindingViolation(field="dispatch_claim_v3_commit_guard_binding") =>
         ()
-      error => fail("unexpected substituted-origin error: \{to_repr(error)}")
+      error => fail("unexpected substituted-origin error: \{Repr(error)}")
     } noraise {
       _ => fail("substituted governance transaction entered recovery state")
     }
@@ -804,7 +804,7 @@ test "Phase2 recovery fold rejects old claim replayed under current governance" 
       | ReplayBindingViolation(field="dispatch_claim_v3_commit_shape")
       | ReplayBindingViolation(field="dispatch_claim_v3_commit_guard_binding") =>
         ()
-      error => fail("unexpected substituted receipt error: \{to_repr(error)}")
+      error => fail("unexpected substituted receipt error: \{Repr(error)}")
     } noraise {
       _ => fail("substituted governance transaction minted a claim receipt")
     }

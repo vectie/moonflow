@@ -15,11 +15,12 @@ pub fn is_canonical_text(String) -> Bool
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum NonNegativeArithmeticResult {
   Value(Int64)
   Negative
   Overflow
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

@@ -42,10 +42,10 @@ fn phase1b_governance_chain(
   proposal : CancellationProposalV2,
   evidence : Array[@contracts.EvidenceRef],
   suffix : String,
-  expires_at? : Int64? = Some(19L),
-  bound_at? : Int64 = 15L,
-  review_outcome? : @governance.ReviewOutcome = @governance.Approved,
-  bind_receipt? : Bool = true,
+  expires_at~ : Int64? = Some(19L),
+  bound_at~ : Int64 = 15L,
+  review_outcome~ : @governance.ReviewOutcome = @governance.Approved,
+  bind_receipt~ : Bool = true,
 ) -> Phase1bGovernanceChain raise {
   let criterion = phase1a_wb_ref(
     "criterion",
@@ -279,7 +279,7 @@ fn phase1b_pending_fixture(
       retry_policy_override?=retry_policy,
     )
   catch {
-    error => fail("pending effects fixture: \{to_repr(error)}")
+    error => fail("pending effects fixture: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -323,7 +323,7 @@ fn phase1b_pending_fixture(
       "pending-" + suffix,
     )
   catch {
-    error => fail("pending cancellation governance: \{to_repr(error)}")
+    error => fail("pending cancellation governance: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -359,7 +359,7 @@ fn phase1b_pending_fixture(
 ///|
 priv struct Phase1bDispatchPort {
   observation : @effects.DispatchObservation
-  calls : Ref[Int]
+  calls : Ref[Int32]
 }
 
 ///|
@@ -398,9 +398,9 @@ fn phase1b_legacy_guarded_observation_fixture_v2(
 
 ///|
 fn phase1b_fixture(
-  suffix? : String = "base",
-  expires_at? : Int64? = Some(19L),
-  bound_at? : Int64 = 15L,
+  suffix~ : String = "base",
+  expires_at~ : Int64? = Some(19L),
+  bound_at~ : Int64 = 15L,
 ) -> Phase1bFixture raise {
   let initial = phase1a_wb_initial()
   let policy = phase1a_wb_policy()
@@ -546,7 +546,7 @@ fn phase1b_readdress(
 }
 
 ///|
-fn phase1b_terminal_option_offsets(bytes : Bytes) -> (Int, Int) raise {
+fn phase1b_terminal_option_offsets(bytes : Bytes) -> (Int32, Int32) raise {
   let reader = OrchestrationReader::new(bytes)
   ignore(reader.read_bytes())
   for _ in 0..<3 {
@@ -577,7 +577,7 @@ fn phase1b_terminal_option_offsets(bytes : Bytes) -> (Int, Int) raise {
 ///|
 fn phase1b_replace_int64_marker(
   source : Bytes,
-  offset : Int,
+  offset : Int32,
   marker : Byte,
 ) -> Bytes {
   let values = source.to_array()
@@ -726,7 +726,7 @@ fn phase1b_rechained_governance_replay(
   stream : @contracts.RecordRef,
   templates : ArrayView[@storage.WorkflowEvent],
   suffix : String,
-  tampered_key_at? : Int = -1,
+  tampered_key_at~ : Int32 = -1,
 ) -> @storage.ReplayResult raise {
   let events : Array[@storage.WorkflowEvent] = []
   for index, source in templates {
@@ -1476,7 +1476,7 @@ test "FLOW-7 Phase1B recomputed proposal bytes reject mismatched attempt and old
   assert_true(decoded.source_intent_ref() == Some(old_intent_ref))
   try decoded.validate_current(fixture.current) catch {
     OrchestrationError::ReplayBindingViolation(
-      field="cancellation_source_lineage"
+      field="cancellation_source_lineage",
     ) => ()
     _ => fail("unexpected recomputed proposal lineage error")
   } noraise {
@@ -1753,7 +1753,7 @@ test "FLOW-7 Phase1B governance binding equality mints no receipt or authorizati
     )
   catch {
     @governance.GovernanceError::ReceiptBindingFailure(
-      field="authority_expired_at_binding"
+      field="authority_expired_at_binding",
     ) => ()
     error => raise error
   } noraise {
@@ -1786,7 +1786,7 @@ test "FLOW-7 Phase1B governance binding equality mints no receipt or authorizati
     authorization_minted = true
   } catch {
     OrchestrationError::ReplayBindingViolation(
-      field="cancellation_governance_event_membership"
+      field="cancellation_governance_event_membership",
     ) => ()
     error => raise error
   }
@@ -1797,7 +1797,7 @@ test "FLOW-7 Phase1B governance binding equality mints no receipt or authorizati
 ///|
 test "FLOW-7 Phase1B.2 safe cancellation is exact and invalidates open work" {
   let fixture = try phase1b_fixture(suffix="safe-commit") catch {
-    error => fail("safe fixture: \{to_repr(error)}")
+    error => fail("safe fixture: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -1806,7 +1806,7 @@ test "FLOW-7 Phase1B.2 safe cancellation is exact and invalidates open work" {
   let prepared = try
     prepare_cancellation_v2(fixture.current, fixture.request)
   catch {
-    error => fail("safe prepare: \{to_repr(error)}")
+    error => fail("safe prepare: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -1830,7 +1830,7 @@ test "FLOW-7 Phase1B.2 safe cancellation is exact and invalidates open work" {
     "sha256:3b3f76f39d6ff6c79335ad56dff72476fcccda2d0a3774f327f665f67f8b99b7",
   )
   ignore(fixture.work_store.commit(prepared.commit_request())) catch {
-    error => fail("safe commit: \{to_repr(error)}")
+    error => fail("safe commit: \{Repr(error)}")
   }
   let replayed = try
     fold_governed_closed_loop_v2(
@@ -1839,21 +1839,21 @@ test "FLOW-7 Phase1B.2 safe cancellation is exact and invalidates open work" {
       fixture.governance.store.replay(fixture.receipt.governance_stream_ref),
     )
   catch {
-    error => fail("safe replay: \{to_repr(error)}")
+    error => fail("safe replay: \{Repr(error)}")
   } noraise {
     value => value
   }
   try open.validate_current(replayed) catch {
     CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
       ()
-    error => fail("unexpected stale-open error: \{to_repr(error)}")
+    error => fail("unexpected stale-open error: \{Repr(error)}")
   } noraise {
     _ => fail("safe cancellation must invalidate open work")
   }
   try replayed.open_work_authority() catch {
     CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
       ()
-    error => fail("unexpected terminal-open error: \{to_repr(error)}")
+    error => fail("unexpected terminal-open error: \{Repr(error)}")
   } noraise {
     _ => fail("terminal work must not mint open authority")
   }
@@ -1922,7 +1922,7 @@ test "FLOW-7 Phase1B.2 safe cancellation is exact and invalidates open work" {
     @storage.StorageError::IdempotencyConflict(key~) =>
       assert_eq(key, prepared.commit_request().command_idempotency_key())
     error =>
-      fail("unexpected changed safe-cancellation conflict: \{to_repr(error)}")
+      fail("unexpected changed safe-cancellation conflict: \{Repr(error)}")
   } noraise {
     _ => fail("same command key accepted changed safe-cancellation bytes")
   }
@@ -1999,7 +1999,7 @@ test "FLOW-7 Phase1B.2 target-bound open scope rejects substitution" {
     )
   catch {
     CancellationPrecedenceViolation(field="open_work_authority_scope") => ()
-    error => fail("unexpected scope-substitution error: \{to_repr(error)}")
+    error => fail("unexpected scope-substitution error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted an effect-intent scope for a lease claim")
   }
@@ -2098,7 +2098,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
   try fixture.work_store.commit(changed_same_key) catch {
     @storage.StorageError::IdempotencyConflict(key~) =>
       assert_eq(key, prepared.commit_request().command_idempotency_key())
-    error => fail("unexpected changed cancellation conflict: \{to_repr(error)}")
+    error => fail("unexpected changed cancellation conflict: \{Repr(error)}")
   } noraise {
     _ => fail("same command key accepted changed cancellation bytes")
   }
@@ -2116,7 +2116,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
   assert_true(current.committed_work_terminal_receipt() is None)
   try dispatch_guarded_effect_v2(port, current, dispatch_authorization) catch {
     RecoveryViolation(field="guarded_dispatch_v2_retired_phase2") => ()
-    error => fail("unexpected stale dispatch error: \{to_repr(error)}")
+    error => fail("unexpected stale dispatch error: \{Repr(error)}")
   } noraise {
     _ => fail("stale pre-cancellation dispatch authorization reached port")
   }
@@ -2140,7 +2140,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected wrong-state error: \{to_repr(error)}")
+    error => fail("unexpected wrong-state error: \{Repr(error)}")
   } noraise {
     _ => fail("minted receipt authority while dispatch observation is absent")
   }
@@ -2158,7 +2158,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected wrong-target error: \{to_repr(error)}")
+    error => fail("unexpected wrong-target error: \{Repr(error)}")
   } noraise {
     _ => fail("in-flight authority accepted a substituted target")
   }
@@ -2179,7 +2179,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     catch {
       CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
         ()
-      error => fail("unexpected blocked new-work error: \{to_repr(error)}")
+      error => fail("unexpected blocked new-work error: \{Repr(error)}")
     } noraise {
       _ => fail("cancellation allowed new-work scope " + scope)
     }
@@ -2208,7 +2208,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
   try inflight.validate_current(observed_current) catch {
     ReplayBindingViolation(field="inflight_resolution_authority_not_current") =>
       ()
-    error => fail("unexpected stale observation authority: \{to_repr(error)}")
+    error => fail("unexpected stale observation authority: \{Repr(error)}")
   } noraise {
     _ => fail("observation authority survived its committed fact")
   }
@@ -2220,7 +2220,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected post-observation state denial: \{to_repr(error)}")
+    error => fail("unexpected post-observation state denial: \{Repr(error)}")
   } noraise {
     _ => fail("observation state allowed a second dispatch fact")
   }
@@ -2228,8 +2228,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     dispatch_guarded_effect_v2(port, observed_current, dispatch_authorization)
   catch {
     RecoveryViolation(field="guarded_dispatch_v2_retired_phase2") => ()
-    error =>
-      fail("unexpected post-observation dispatch denial: \{to_repr(error)}")
+    error => fail("unexpected post-observation dispatch denial: \{Repr(error)}")
   } noraise {
     _ => fail("post-observation head reached the dispatcher")
   }
@@ -2336,7 +2335,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected receipt target denial: \{to_repr(error)}")
+    error => fail("unexpected receipt target denial: \{Repr(error)}")
   } noraise {
     _ => fail("receipt authority accepted a substituted receipt")
   }
@@ -2365,7 +2364,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
   try receipt_authority.validate_current(unknown_current) catch {
     ReplayBindingViolation(field="inflight_resolution_authority_not_current") =>
       ()
-    error => fail("unexpected stale receipt authority: \{to_repr(error)}")
+    error => fail("unexpected stale receipt authority: \{Repr(error)}")
   } noraise {
     _ => fail("receipt authority survived its committed fact")
   }
@@ -2377,7 +2376,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected post-receipt state denial: \{to_repr(error)}")
+    error => fail("unexpected post-receipt state denial: \{Repr(error)}")
   } noraise {
     _ => fail("unknown outcome allowed a second receipt")
   }
@@ -2385,7 +2384,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     dispatch_guarded_effect_v2(port, unknown_current, dispatch_authorization)
   catch {
     RecoveryViolation(field="guarded_dispatch_v2_retired_phase2") => ()
-    error => fail("unexpected post-receipt dispatch denial: \{to_repr(error)}")
+    error => fail("unexpected post-receipt dispatch denial: \{Repr(error)}")
   } noraise {
     _ => fail("post-receipt head reached the dispatcher")
   }
@@ -2417,7 +2416,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
     error =>
-      fail("unexpected reconciliation-request target denial: \{to_repr(error)}")
+      fail("unexpected reconciliation-request target denial: \{Repr(error)}")
   } noraise {
     _ => fail("reconciliation-request authority accepted a substituted target")
   }
@@ -2452,9 +2451,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     ReplayBindingViolation(field="inflight_resolution_authority_not_current") =>
       ()
     error =>
-      fail(
-        "unexpected stale reconciliation-request authority: \{to_repr(error)}",
-      )
+      fail("unexpected stale reconciliation-request authority: \{Repr(error)}")
   } noraise {
     _ => fail("reconciliation-request authority survived its committed fact")
   }
@@ -2466,7 +2463,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected post-request state denial: \{to_repr(error)}")
+    error => fail("unexpected post-request state denial: \{Repr(error)}")
   } noraise {
     _ => fail("pending reconciliation allowed a second request")
   }
@@ -2474,7 +2471,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     dispatch_guarded_effect_v2(port, requested_current, dispatch_authorization)
   catch {
     RecoveryViolation(field="guarded_dispatch_v2_retired_phase2") => ()
-    error => fail("unexpected post-request dispatch denial: \{to_repr(error)}")
+    error => fail("unexpected post-request dispatch denial: \{Repr(error)}")
   } noraise {
     _ => fail("post-request head reached the dispatcher")
   }
@@ -2585,7 +2582,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected resolution target denial: \{to_repr(error)}")
+    error => fail("unexpected resolution target denial: \{Repr(error)}")
   } noraise {
     _ => fail("resolution authority accepted a substituted target")
   }
@@ -2612,7 +2609,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
   try resolution_authority.validate_current(resolved_current) catch {
     ReplayBindingViolation(field="inflight_resolution_authority_not_current") =>
       ()
-    error => fail("unexpected stale resolution authority: \{to_repr(error)}")
+    error => fail("unexpected stale resolution authority: \{Repr(error)}")
   } noraise {
     _ => fail("resolution authority survived its committed fact")
   }
@@ -2628,7 +2625,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
       )
     catch {
       CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-      error => fail("unexpected resolved-state denial: \{to_repr(error)}")
+      error => fail("unexpected resolved-state denial: \{Repr(error)}")
     } noraise {
       _ => fail("resolved state minted in-flight scope " + scope)
     }
@@ -2637,7 +2634,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     dispatch_guarded_effect_v2(port, resolved_current, dispatch_authorization)
   catch {
     RecoveryViolation(field="guarded_dispatch_v2_retired_phase2") => ()
-    error => fail("unexpected resolved dispatch denial: \{to_repr(error)}")
+    error => fail("unexpected resolved dispatch denial: \{Repr(error)}")
   } noraise {
     _ => fail("resolved head reached the dispatcher")
   }
@@ -2666,7 +2663,7 @@ test "FLOW-7 Phase1B.2 pending cancellation preserves in-flight facts and blocks
     )
   catch {
     CancellationPrecedenceViolation(field="inflight_resolution_scope") => ()
-    error => fail("unexpected restart resolution denial: \{to_repr(error)}")
+    error => fail("unexpected restart resolution denial: \{Repr(error)}")
   } noraise {
     _ => fail("restart reminted completed resolution authority")
   }
@@ -2753,7 +2750,7 @@ test "FLOW-7 Phase1B.3 success terminal is source-derived replayable and idempot
     evidence,
   )
   let calls = Ref(0)
-  let port = Phase1bDispatchPort::{ observation, calls, }
+  let _port = Phase1bDispatchPort::{ observation, calls, }
   let open = fixture.current.open_work_authority()
   let dispatch_authorization = fixture.current.guarded_dispatch_authorization(
     open,
@@ -2890,7 +2887,7 @@ test "FLOW-7 Phase1B.3 success terminal is source-derived replayable and idempot
   catch {
     CancellationPrecedenceViolation(field="late_event_after_work_terminal") =>
       ()
-    error => fail("unexpected late terminal error: \{to_repr(error)}")
+    error => fail("unexpected late terminal error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted a second event after success terminal")
   }
@@ -2930,7 +2927,7 @@ test "FLOW-7 Phase1B.3 not-applied exhausts only without cancellation at exact b
     evidence,
   )
   let calls = Ref(0)
-  let port = Phase1bDispatchPort::{ observation, calls, }
+  let _port = Phase1bDispatchPort::{ observation, calls, }
   let open = fixture.current.open_work_authority()
   let dispatch_authorization = fixture.current.guarded_dispatch_authorization(
     open,
@@ -3061,7 +3058,7 @@ test "FLOW-7 Phase1B.3 not-applied exhausts only without cancellation at exact b
   let prepared = try
     prepare_retry_exhausted_work_terminal_v2(resolved, retry_receipt)
   catch {
-    error => fail("not-applied exhausted prepare: \{to_repr(error)}")
+    error => fail("not-applied exhausted prepare: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -3117,7 +3114,7 @@ test "FLOW-7 Phase1B.3 known failure exhaustion uses exact retry proof" {
     11L,
     evidence,
   )
-  let calls = Ref(0)
+  let _calls = Ref(0)
   let open = fixture.current.open_work_authority()
   let dispatch_authorization = fixture.current.guarded_dispatch_authorization(
     open,
@@ -3237,7 +3234,7 @@ test "FLOW-7 Phase1B.3 failure policy classification is exact and counter-bound"
   catch {
     CancellationPrecedenceViolation(field="work_terminal_retry_still_open") =>
       ()
-    error => fail("unexpected under-bound failure error: \{to_repr(error)}")
+    error => fail("unexpected under-bound failure error: \{Repr(error)}")
   } noraise {
     _ => fail("under-bound retryable failure terminalized without cancellation")
   }
@@ -3254,7 +3251,7 @@ test "FLOW-7 Phase1B.3 failure policy classification is exact and counter-bound"
       )
     catch {
       RetryBoundViolation(field="work_terminal_failure_counter") => ()
-      error => fail("unexpected over-bound failure error: \{to_repr(error)}")
+      error => fail("unexpected over-bound failure error: \{Repr(error)}")
     } noraise {
       _ => fail("over-bound failure counters were accepted")
     }
@@ -3374,7 +3371,7 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
       governance.store.replay(root.governance_stream_ref()),
     )
   catch {
-    error => fail("active cancellation replay: \{to_repr(error)}")
+    error => fail("active cancellation replay: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -3385,9 +3382,9 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
   )
   try component_receipt.validate_governed_current_v2(cancelled, 10L) catch {
     CancellationPrecedenceViolation(
-      field="lease_authority_v2_not_governed_current"
+      field="lease_authority_v2_not_governed_current",
     ) => ()
-    error => fail("unexpected stale lease receipt error: \{to_repr(error)}")
+    error => fail("unexpected stale lease receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("historical lease receipt remained aggregate-current")
   }
@@ -3506,7 +3503,7 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
   try expired.open_work_authority() catch {
     CancellationPrecedenceViolation(field="open_work_authority_not_current") =>
       ()
-    error => fail("unexpected expired open-work error: \{to_repr(error)}")
+    error => fail("unexpected expired open-work error: \{Repr(error)}")
   } noraise {
     _ => fail("expiry settlement reopened cancelled work")
   }
@@ -3525,9 +3522,9 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
     )
   catch {
     CancellationPrecedenceViolation(
-      field="lease_settlement_authority_not_current"
+      field="lease_settlement_authority_not_current",
     ) => ()
-    error => fail("unexpected settlement target error: \{to_repr(error)}")
+    error => fail("unexpected settlement target error: \{Repr(error)}")
   } noraise {
     _ => fail("settlement authority accepted a substituted release target")
   }
@@ -3541,7 +3538,7 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
       release,
     )
   catch {
-    error => fail("active release settlement prepare: \{to_repr(error)}")
+    error => fail("active release settlement prepare: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -3555,7 +3552,7 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
       governance.store.replay(root.governance_stream_ref()),
     )
   catch {
-    error => fail("active release settlement replay: \{to_repr(error)}")
+    error => fail("active release settlement replay: \{Repr(error)}")
   } noraise {
     value => value
   }
@@ -3583,7 +3580,7 @@ test "FLOW-7 Phase1B.2 active lease cancellation allows exact release or expiry 
     )
   catch {
     ScheduleStateViolation(field="lease_settlement_no_active") => ()
-    error => fail("unexpected stale settlement error: \{to_repr(error)}")
+    error => fail("unexpected stale settlement error: \{Repr(error)}")
   } noraise {
     _ => fail("stale settlement authority was reusable after release")
   }
@@ -3611,7 +3608,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     MalformedInput(field="work_terminal_v22_cancellation_option") => ()
-    error => fail("unexpected cancellation option error: \{to_repr(error)}")
+    error => fail("unexpected cancellation option error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted invalid cancellation option marker")
   }
@@ -3625,7 +3622,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     MalformedInput(field="work_terminal_v22_retry_policy_option") => ()
-    error => fail("unexpected retry option error: \{to_repr(error)}")
+    error => fail("unexpected retry option error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted invalid retry-policy option marker")
   }
@@ -3642,7 +3639,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     decode_work_terminal_record_v22(forged_terminal_ref, terminal_id_tamper)
   catch {
     ReplayBindingViolation(field="work_record_byte_binding") => ()
-    error => fail("unexpected terminal id error: \{to_repr(error)}")
+    error => fail("unexpected terminal id error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted self-consistent noncanonical terminal id")
   }
@@ -3659,7 +3656,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     ReplayBindingViolation(field="work_record_byte_binding") => ()
-    error => fail("unexpected terminal event-key error: \{to_repr(error)}")
+    error => fail("unexpected terminal event-key error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted self-consistent noncanonical terminal event key")
   }
@@ -3673,7 +3670,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     MalformedInput(field="work_terminal_v22_tag") => ()
-    error => fail("unexpected terminal tag error: \{to_repr(error)}")
+    error => fail("unexpected terminal tag error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted re-addressed terminal tag tamper")
   }
@@ -3690,7 +3687,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     ReplayBindingViolation(field="work_record_byte_binding") => ()
-    error => fail("unexpected terminal source error: \{to_repr(error)}")
+    error => fail("unexpected terminal source error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted re-addressed terminal source tamper")
   }
@@ -3707,7 +3704,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     ReplayBindingViolation(field="work_record_byte_binding") => ()
-    error => fail("unexpected terminal prefix error: \{to_repr(error)}")
+    error => fail("unexpected terminal prefix error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted re-addressed terminal prefix tamper")
   }
@@ -3773,7 +3770,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     ReplayBindingViolation(field="work_terminal_source") => ()
-    error => fail("unexpected source-event-bytes tamper: \{to_repr(error)}")
+    error => fail("unexpected source-event-bytes tamper: \{Repr(error)}")
   } noraise {
     _ => fail("accepted re-addressed terminal source-event bytes tamper")
   }
@@ -3817,7 +3814,7 @@ test "FLOW-7 Phase1B.2 terminal source prefix and batch tamper are rejected" {
     )
   catch {
     ReplayBindingViolation(field="work_batch_boundary_shape") => ()
-    error => fail("unexpected split batch error: \{to_repr(error)}")
+    error => fail("unexpected split batch error: \{Repr(error)}")
   } noraise {
     _ => fail("accepted cancellation request and terminal split across batches")
   }
@@ -3931,7 +3928,7 @@ test "FLOW-7 Phase1B.2 persisted self-addressed forged chain remains untrusted" 
   let forged_replay = forged_store.replay(fixture.registration.workflow())
   let untrusted = fold_closed_loop_v2(fixture.empty_effects, forged_replay) catch {
     ReplayBindingViolation(field~) => fail("forged generic fold: " + field)
-    error => fail("forged generic fold other: \{to_repr(error)}")
+    error => fail("forged generic fold other: \{Repr(error)}")
   }
   guard untrusted.cancellation is Some(candidate) else {
     fail("generic replay did not retain the forged cancellation candidate")

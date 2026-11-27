@@ -1,6 +1,7 @@
 ///|
 /// Closed implementation categories for reviewed lifecycle batches. The public
 /// facade owns the nominal API and translates these values explicitly.
+#derive(Eq, Debug)
 pub(all) enum LifecycleBatchKind {
   CancellationRequest
   LeaseClaim
@@ -16,10 +17,11 @@ pub(all) enum LifecycleBatchKind {
   LeaseExpiry
   LeaseReclaim
   OtherDurableAdvance
-} derive(Eq, Debug)
+}
 
 ///|
 /// Stable implementation reason derived from the complete winning batch.
+#derive(Eq, Debug)
 pub(all) enum LifecycleLossKind {
   CancellationCommitted
   ClaimCommitted
@@ -35,7 +37,7 @@ pub(all) enum LifecycleLossKind {
   LeaseExpiryCommitted
   LeaseReclaimCommitted
   OtherDurableAdvanceCommitted
-} derive(Eq, Debug)
+}
 
 ///|
 fn exact_kinds(
@@ -128,6 +130,6 @@ pub fn loss_for_winner(kind : LifecycleBatchKind) -> LifecycleLossKind {
 ///|
 /// Deterministic command-order key used by property tests. It deliberately
 /// consumes an explicit recorded seed and never reads ambient time/randomness.
-pub fn recorded_order_key(seed : Int64, ordinal : Int) -> Int64 {
+pub fn recorded_order_key(seed : Int64, ordinal : Int32) -> Int64 {
   hash_mod(@utf8.encode("phase1c-b:\{seed}:\{ordinal}"), 2147483647L).unwrap()
 }

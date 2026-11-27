@@ -218,6 +218,7 @@ pub fn bind_learning_loop_filesystem_store_v1(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum FinalLearningRecordKindV1 {
   DurableDeliverableCandidateV1
   DurableDeliverableDecisionV1
@@ -228,7 +229,7 @@ pub(all) enum FinalLearningRecordKindV1 {
   DurableImprovementProposalV1
   DurableOfflineEvaluationV1
   DurableHumanVersionDecisionV1
-} derive(Eq, Debug)
+}
 
 ///|
 fn FinalLearningRecordKindV1::wire(self : FinalLearningRecordKindV1) -> String {

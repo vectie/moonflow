@@ -1,13 +1,14 @@
 ///|
 /// An explicit target selection plus every declared prerequisite. IDs are in
 /// source order; the draft is an ordinary editable removal-only v2 plan.
+#derive(Debug, Eq, ToJson)
 pub(all) struct SubgraphPlanSelectionV1 {
   contract_id : String
   target_item_ids : Array[String]
   prerequisite_item_ids : Array[String]
   omitted_item_ids : Array[String]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Keep selected outputs and their transitive dependency closure. This does
@@ -26,14 +27,14 @@ pub fn declared_plan_from_subgraph_v1(
     fail("subgraph source must contain at most 256 work items")
   }
   plan_unique_strings(target_item_ids, "target_item_ids", nonempty=true)
-  let items : Map[String, PlanItemEditV1] = {}
+  let items : Map[String, PlanItemEditV1] = Map([])
   for edit in original.edits {
     items[edit.work_item_id] = edit
   }
   for id in target_item_ids {
     guard items.contains(id) else { fail("unknown subgraph target: \{id}") }
   }
-  let included : Map[String, Bool] = {}
+  let included : Map[String, Bool] = Map([])
   let pending = target_item_ids.copy()
   let mut cursor = 0
   while cursor < pending.length() {
@@ -52,7 +53,7 @@ pub fn declared_plan_from_subgraph_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
+      "edits": ToJson::to_json(edits),
       "added_templates": {},
     },
     draft_id,

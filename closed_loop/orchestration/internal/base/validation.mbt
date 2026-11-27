@@ -1,10 +1,11 @@
 ///|
 /// The closed result used by facade adapters to preserve their own error type.
+#derive(Eq, Debug)
 pub(all) enum NonNegativeArithmeticResult {
   Value(Int64)
   Negative
   Overflow
-} derive(Eq, Debug)
+}
 
 ///|
 /// True when text has non-whitespace content and is already trim-canonical.

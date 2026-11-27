@@ -39,7 +39,7 @@ fn mermaid_diagram() -> String {
 ///|
 fn mermaid_import(
   text : String,
-  bindings? : Json = mermaid_bindings(),
+  bindings~ : Json = mermaid_bindings(),
 ) -> @moonflow.MermaidPlanImportV1 raise {
   @moonflow.declared_plan_from_mermaid_v1(
     plan_diamond_graph(),
@@ -106,7 +106,7 @@ test "Mermaid diamond creates editable exact-template work with original diagram
   )
   assert_eq(source.stringify(), before)
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(result.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(ToJson::to_json(result.draft)),
     result.draft,
   )
 }
@@ -178,7 +178,10 @@ test "Mermaid refuses cycles duplicate edges self edges and unsupported semantic
       "flowchart LR\nend",
       "\u{FEFF}" + mermaid_diagram(),
     ] {
-    assert_true((try? mermaid_import(text)) is Err(_), msg=text)
+    assert_true(
+      (Ok(mermaid_import(text)) catch { e => Err(e) }) is Err(_),
+      msg=text,
+    )
   }
 }
 
@@ -193,7 +196,9 @@ test "Mermaid requires every binding exactly and freezes contracts" {
     guard mermaid_bindings() is Object(fields) else { fail("bindings") }
     fields[key] = value
     assert_true(
-      (try? mermaid_import(mermaid_diagram(), bindings=Json::object(fields)))
+      (Ok(mermaid_import(mermaid_diagram(), bindings=Json::object(fields))) catch {
+        e => Err(e)
+      })
       is Err(_),
     )
   }
@@ -217,7 +222,8 @@ test "Mermaid requires every binding exactly and freezes contracts" {
     }
     fields[key] = value
     assert_true(
-      (try? mermaid_import(mermaid_diagram(), bindings~)) is Err(_),
+      (Ok(mermaid_import(mermaid_diagram(), bindings~)) catch { e => Err(e) })
+      is Err(_),
       msg=key,
     )
   }
@@ -225,14 +231,20 @@ test "Mermaid requires every binding exactly and freezes contracts" {
   guard missing is { "nodes": Object(fields), .. } else { fail("bindings") }
   fields.remove("publish")
   assert_true(
-    (try? mermaid_import(mermaid_diagram(), bindings=missing)) is Err(_),
+    (Ok(mermaid_import(mermaid_diagram(), bindings=missing)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
   fields["absent"] = {
     "template_work_item_id": "join",
     "input_artifacts": ["a"],
   }
   assert_true(
-    (try? mermaid_import(mermaid_diagram(), bindings=missing)) is Err(_),
+    (Ok(mermaid_import(mermaid_diagram(), bindings=missing)) catch {
+      e => Err(e)
+    })
+    is Err(_),
   )
 }
 
@@ -250,15 +262,20 @@ test "Mermaid node byte and arrow limits remain bounded" {
   }
   let bindings : Json = {
     "contract_id": "moonflow.mermaid-plan-bindings.v1",
-    "nodes": nodes.to_json(),
+    "nodes": ToJson::to_json(nodes),
   }
   assert_eq(mermaid_import(lines.join("\n"), bindings~).nodes.length(), 256)
   lines.push("job_256")
-  assert_true((try? mermaid_import(lines.join("\n"), bindings~)) is Err(_))
-  assert_true((try? mermaid_import(" ".repeat(1048577))) is Err(_))
+  assert_true(
+    (Ok(mermaid_import(lines.join("\n"), bindings~)) catch { e => Err(e) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(mermaid_import(" ".repeat(1048577))) catch { e => Err(e) }) is Err(_),
+  )
   let unicode = "%%" + "茶".repeat(349526)
   assert_true(unicode.length() < 1048576)
-  assert_true((try? mermaid_import(unicode)) is Err(_))
+  assert_true((Ok(mermaid_import(unicode)) catch { e => Err(e) }) is Err(_))
   let many = ["flowchart LR"]
   for from in 0..<128 {
     for to in 128..<161 {

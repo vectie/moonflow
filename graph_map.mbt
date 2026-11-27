@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DeclaredGraphNodeV1 {
   work_item_id : String
   product_id : String
   operation : String
   depends_on : Array[String]
-  layer : Int
-} derive(Debug, Eq, ToJson)
+  layer : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct DeclaredGraphMapV1 {
   contract_id : String
   graph_id : String
@@ -16,8 +18,8 @@ pub(all) struct DeclaredGraphMapV1 {
   layers : Array[Array[String]]
   root_item_ids : Array[String]
   leaf_item_ids : Array[String]
-  edge_count : Int
-} derive(Debug, Eq, ToJson)
+  edge_count : Int32
+}
 
 ///|
 /// Inspect declared topology only. Layers are longest prerequisite-path
@@ -30,7 +32,7 @@ pub fn declared_graph_map_v1(source_graph : Json) -> DeclaredGraphMapV1 raise {
   guard events.length() <= 256 else {
     fail("graph map source must contain at most 256 work items")
   }
-  let depths : Map[String, Int] = {}
+  let depths : Map[String, Int32] = Map([])
   let layers : Array[Array[String]] = []
   while depths.length() < events.length() {
     let frontier = events.filter(event => {
@@ -43,7 +45,7 @@ pub fn declared_graph_map_v1(source_graph : Json) -> DeclaredGraphMapV1 raise {
       depths[event.work_item_id] = layers.length() - 1
     }
   }
-  let consumers : Map[String, Bool] = {}
+  let consumers : Map[String, Bool] = Map([])
   let mut edge_count = 0
   for event in events {
     // Repeated prerequisites are one structural edge.
@@ -111,7 +113,7 @@ pub fn declared_graph_dot_v1(source_graph : Json) -> String raise {
     ", labelloc=t];",
     "  node [shape=box];",
   ]
-  let indexes : Map[String, Int] = {}
+  let indexes : Map[String, Int32] = Map([])
   for index, node in report.nodes {
     indexes[node.work_item_id] = index
     let label = graph_dot_quote(

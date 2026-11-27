@@ -6,13 +6,15 @@ pub fn capability_loop_contract_version() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityRecordRefV1 {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityActivationRequestV1 {
   contract_version : String
   request : CapabilityRecordRefV1
@@ -20,7 +22,7 @@ pub(all) struct CapabilityActivationRequestV1 {
   scope_id : String
   rollout_mode : String
   challenger_participant_ids : Array[String]
-  max_observations : Int
+  max_observations : Int32
   experiment : CapabilityRecordRefV1
   old_capability : CapabilityRecordRefV1
   new_capability : CapabilityRecordRefV1
@@ -32,9 +34,10 @@ pub(all) struct CapabilityActivationRequestV1 {
   adoption_authorized : Bool
   source_side_effects_applied : Bool
   activation_side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityObservationV1 {
   observation_id : String
   scope_id : String
@@ -45,9 +48,10 @@ pub(all) struct CapabilityObservationV1 {
   reward_evidence : CapabilityRecordRefV1
   accepted : Bool
   recorded_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilitySettlementRequestV1 {
   contract_version : String
   settlement_id : String
@@ -58,9 +62,10 @@ pub(all) struct CapabilitySettlementRequestV1 {
   reviewer_authority_ref : String
   review_evidence : CapabilityRecordRefV1
   settled_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityActivationProjectionV1 {
   contract_version : String
   activation_id : String
@@ -70,7 +75,7 @@ pub(all) struct CapabilityActivationProjectionV1 {
   rollout_mode : String
   status : String
   challenger_participant_ids : Array[String]
-  max_observations : Int
+  max_observations : Int32
   experiment : CapabilityRecordRefV1
   old_capability : CapabilityRecordRefV1
   new_capability : CapabilityRecordRefV1
@@ -81,9 +86,10 @@ pub(all) struct CapabilityActivationProjectionV1 {
   activated_at : Int64
   observations : Array[CapabilityObservationV1]
   settlement : CapabilitySettlementRequestV1?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityResolutionV1 {
   contract_version : String
   scope_id : String
@@ -94,7 +100,7 @@ pub(all) struct CapabilityResolutionV1 {
   activation_id : String
   experiment : CapabilityRecordRefV1
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn capability_ref_valid(reference : CapabilityRecordRefV1) -> Bool {

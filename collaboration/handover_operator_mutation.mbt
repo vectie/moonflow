@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 priv struct HandoverOperatorMutationWireV1 {
   contract_id : String
   handover_id : String
@@ -12,15 +13,16 @@ priv struct HandoverOperatorMutationWireV1 {
   bundle : Json?
   envelope : Json?
   recorded_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum HandoverOperatorMutationResultV1 {
   HandoverOperatorApplied(HandoverProjectionV1, HandoverTransitionReceiptV1)
   HandoverOperatorIdempotent(HandoverProjectionV1, HandoverTransitionReceiptV1)
   HandoverOperatorConflict(HandoverConflictReceiptV1)
   HandoverOperatorDenied(String)
-} derive(Debug)
+}
 
 ///|
 pub fn apply_handover_operator_mutation_v1(

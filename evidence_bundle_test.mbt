@@ -1,6 +1,6 @@
 ///|
 test "evidence bundle requires governed workspace-relative sources" {
-  let spec = decode_evidence_bundle_spec({
+  let spec = @moonflow.decode_evidence_bundle_spec({
     "contract_id": "moonflow.evidence-bundle-request.v1",
     "bundle_id": "bundle-robot-research",
     "sources": [
@@ -14,7 +14,7 @@ test "evidence bundle requires governed workspace-relative sources" {
     ],
   })
   let digest = "sha256:" + "a".repeat(64)
-  let manifest = evidence_bundle_manifest(
+  let manifest = @moonflow.evidence_bundle_manifest(
     spec,
     [
       {
@@ -56,7 +56,7 @@ test "evidence bundle rejects source traversal and unknown claims" {
       },
     ] {
     try
-      decode_evidence_bundle_spec({
+      @moonflow.decode_evidence_bundle_spec({
         "contract_id": "moonflow.evidence-bundle-request.v1",
         "bundle_id": "invalid",
         "sources": [source],

@@ -525,6 +525,7 @@ fn recovery_activation_capability_is_clean_v3(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct RecoveryActivationCandidateV3 {
   activation : RecoveryProtocolActivatedV3
   request : @storage.CommitRequest
@@ -532,12 +533,13 @@ priv struct RecoveryActivationCandidateV3 {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryProtocolActivationResultV3 {
   RecoveryProtocolActivationFreshV3
   RecoveryProtocolActivationAlreadyCommittedV3
   RecoveryProtocolActivationRaceLostV3
   RecoveryProtocolActivationStaleGovernanceV3
-} derive(Eq, Debug)
+}
 
 ///|
 fn prepare_recovery_activation_v3(

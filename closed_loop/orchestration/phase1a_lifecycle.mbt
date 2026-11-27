@@ -1,8 +1,8 @@
 ///|
-let cancellation_proposed_event_kind_v22 = "cancellation.proposed.v2"
+let _cancellation_proposed_event_kind_v22 = "cancellation.proposed.v2"
 
 ///|
-let cancellation_authorized_event_kind_v22 = "cancellation.authorized.v2"
+let _cancellation_authorized_event_kind_v22 = "cancellation.authorized.v2"
 
 ///|
 let cancellation_requested_event_kind_v22 = "work.cancellation.requested.v2"
@@ -11,6 +11,7 @@ let cancellation_requested_event_kind_v22 = "work.cancellation.requested.v2"
 let work_terminal_event_kind_v22 = "work.terminal.v2"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum WorkTerminalOutcomeV2 {
   SucceededV2
   FailedNonRetryableV2
@@ -18,7 +19,7 @@ pub(all) enum WorkTerminalOutcomeV2 {
   FailedCancellationStoppedRetryV2
   CancelledBeforeEffectIntentV2
   CancelledAfterReconciledNotAppliedV2
-} derive(Eq, Debug)
+}
 
 ///|
 fn WorkTerminalOutcomeV2::wire(self : WorkTerminalOutcomeV2) -> String {
@@ -50,6 +51,7 @@ fn decode_terminal_outcome_v22(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct CancellationProposalFoundationV2 {
   proposal_ref : @contracts.RecordRef
   workflow : @contracts.RecordRef
@@ -111,6 +113,7 @@ fn new_cancellation_proposal_foundation_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn decode_cancellation_proposal_v22(
   expected_ref : @contracts.RecordRef,
   bytes : Bytes,
@@ -151,6 +154,7 @@ fn decode_cancellation_proposal_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationProposalFoundationV2::proposal_ref(
   self : CancellationProposalFoundationV2,
 ) -> @contracts.RecordRef {
@@ -158,6 +162,7 @@ fn CancellationProposalFoundationV2::proposal_ref(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationProposalFoundationV2::canonical_bytes(
   self : CancellationProposalFoundationV2,
 ) -> Bytes {
@@ -165,6 +170,7 @@ fn CancellationProposalFoundationV2::canonical_bytes(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct CancellationAuthorizationFoundationV2 {
   authorization_ref : @contracts.RecordRef
   proposal_ref : @contracts.RecordRef
@@ -184,6 +190,7 @@ priv struct CancellationAuthorizationFoundationV2 {
 // Package-private codec foundation only. It does not authorize cancellation
 // and is not reachable from the public interface. A later slice may invoke it
 // only after validating an opaque replay-minted governance receipt.
+#warnings("-unused_value")
 fn new_cancellation_authorization_v22(
   authorization_id : String,
   proposal : CancellationProposalFoundationV2,
@@ -244,6 +251,7 @@ fn new_cancellation_authorization_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationAuthorizationFoundationV2::authorization_ref(
   self : CancellationAuthorizationFoundationV2,
 ) -> @contracts.RecordRef {
@@ -251,6 +259,7 @@ fn CancellationAuthorizationFoundationV2::authorization_ref(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationAuthorizationFoundationV2::canonical_bytes(
   self : CancellationAuthorizationFoundationV2,
 ) -> Bytes {
@@ -258,6 +267,7 @@ fn CancellationAuthorizationFoundationV2::canonical_bytes(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationAuthorizationFoundationV2::deadline_exclusive(
   self : CancellationAuthorizationFoundationV2,
 ) -> Int64 {
@@ -265,6 +275,7 @@ fn CancellationAuthorizationFoundationV2::deadline_exclusive(
 }
 
 ///|
+#warnings("-unused_field")
 priv struct CancellationRequestFoundationV2 {
   request_ref : @contracts.RecordRef
   workflow : @contracts.RecordRef
@@ -282,6 +293,7 @@ priv struct CancellationRequestFoundationV2 {
 // Package-private record foundation only. A public cancellation command must
 // consume a current opaque governance receipt and aggregate guard in a later
 // reviewed slice; raw authorization values never cross this boundary.
+#warnings("-unused_value")
 fn new_cancellation_request_v22(
   request_id : String,
   workflow : @contracts.RecordRef,
@@ -339,6 +351,7 @@ fn new_cancellation_request_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationRequestFoundationV2::request_ref(
   self : CancellationRequestFoundationV2,
 ) -> @contracts.RecordRef {
@@ -346,6 +359,7 @@ fn CancellationRequestFoundationV2::request_ref(
 }
 
 ///|
+#warnings("-unused_value")
 fn CancellationRequestFoundationV2::canonical_bytes(
   self : CancellationRequestFoundationV2,
 ) -> Bytes {
@@ -359,6 +373,7 @@ fn CancellationRequestFoundationV2::canonical_bytes(
 // digests, counters/policy, and cancellation bindings. Those mandatory fields
 // and replay-minted receipt are deferred together rather than exposing a
 // semantically incomplete terminal record.
+#warnings("-unused_field")
 priv struct WorkTerminalFoundationV2 {
   terminal_ref : @contracts.RecordRef
   workflow : @contracts.RecordRef
@@ -420,6 +435,7 @@ fn new_work_terminal_foundation_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn decode_work_terminal_v22(
   expected_ref : @contracts.RecordRef,
   bytes : Bytes,
@@ -460,6 +476,7 @@ fn decode_work_terminal_v22(
 }
 
 ///|
+#warnings("-unused_value")
 fn WorkTerminalFoundationV2::terminal_ref(
   self : WorkTerminalFoundationV2,
 ) -> @contracts.RecordRef {
@@ -467,6 +484,7 @@ fn WorkTerminalFoundationV2::terminal_ref(
 }
 
 ///|
+#warnings("-unused_value")
 fn WorkTerminalFoundationV2::outcome(
   self : WorkTerminalFoundationV2,
 ) -> WorkTerminalOutcomeV2 {
@@ -474,6 +492,7 @@ fn WorkTerminalFoundationV2::outcome(
 }
 
 ///|
+#warnings("-unused_value")
 fn WorkTerminalFoundationV2::canonical_bytes(
   self : WorkTerminalFoundationV2,
 ) -> Bytes {

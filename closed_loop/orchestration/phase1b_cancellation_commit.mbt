@@ -597,12 +597,12 @@ fn decode_work_terminal_record_v22(
   let source_attempt_ref = reader.read_optional_ref()
   let source_intent_ref = reader.read_optional_ref()
   let (source_proof_ref, source_proof_bytes) = read_phase1b_record_v22(reader)
-  let source_proof_digest = source_proof_ref.digest()
+  let _source_proof_digest = source_proof_ref.digest()
   let (source_event_ref, source_event_bytes) = read_phase1b_record_v22(reader)
-  let source_event_digest = source_event_ref.digest()
+  let _source_event_digest = source_event_ref.digest()
   let (
     cancellation_request_ref,
-    cancellation_request_digest,
+    _cancellation_request_digest,
     cancellation_request_bytes,
   ) = match reader.read_int64() {
     0L => (None, None, None)
@@ -612,7 +612,7 @@ fn decode_work_terminal_record_v22(
     }
     _ => raise MalformedInput(field="work_terminal_v22_cancellation_option")
   }
-  let (retry_policy_ref, retry_policy_digest, retry_policy_bytes) = match
+  let (retry_policy_ref, _retry_policy_digest, retry_policy_bytes) = match
     reader.read_int64() {
     0L => (None, None, None)
     1L => {
@@ -769,6 +769,7 @@ pub fn PreparedCancellationV2::terminal_outcome(
 }
 
 ///|
+#warnings("-unused_value")
 fn PreparedCancellationV2::commit_request(
   self : PreparedCancellationV2,
 ) -> @storage.CommitRequest {
@@ -789,6 +790,7 @@ pub fn PreparedWorkTerminalV2::outcome(
 }
 
 ///|
+#warnings("-unused_value")
 fn PreparedWorkTerminalV2::commit_request(
   self : PreparedWorkTerminalV2,
 ) -> @storage.CommitRequest {
@@ -928,7 +930,7 @@ fn prepare_effect_work_terminal_v22(
   source : @effects.CommittedEffectTerminalSourceV2,
   outcome : WorkTerminalOutcomeV2,
   cancellation : ReplayedCancellationRequestV2?,
-  retry_receipt? : @effects.CommittedRetryEligibilityReceiptV2? = None,
+  retry_receipt~ : @effects.CommittedRetryEligibilityReceiptV2? = None,
 ) -> PreparedWorkTerminalV2 raise OrchestrationError {
   if current.work.work_terminal is Some(_) {
     raise CancellationPrecedenceViolation(

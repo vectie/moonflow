@@ -1,23 +1,26 @@
 ///|
 /// One diagram node bound explicitly to an original source operation.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MermaidPlanNodeV1 {
   node_id : String
   label : String
-  line_number : Int
+  line_number : Int32
   template_work_item_id : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Imported arrows point from prerequisite to dependent work.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MermaidPlanEdgeV1 {
   prerequisite : String
   dependent : String
-  line_number : Int
-} derive(Debug, Eq, ToJson)
+  line_number : Int32
+}
 
 ///|
 /// The original diagram is retained verbatim. Labels are presentation only;
 /// every operation contract comes from an explicitly named source template.
+#derive(Debug, Eq, ToJson)
 pub(all) struct MermaidPlanImportV1 {
   contract_id : String
   diagram : String
@@ -27,10 +30,10 @@ pub(all) struct MermaidPlanImportV1 {
   nodes : Array[MermaidPlanNodeV1]
   edges : Array[MermaidPlanEdgeV1]
   draft : DeclaredPlanDraftV1
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
-fn mermaid_node_token(token : String, line : Int) -> (String, String?) raise {
+fn mermaid_node_token(token : String, line : Int32) -> (String, String?) raise {
   let token = token.trim().to_owned()
   let (id, label) = match token.find("[") {
     Some(start) => {
@@ -68,7 +71,7 @@ fn mermaid_node_token(token : String, line : Int) -> (String, String?) raise {
     .iter()
     .all(ch => {
       match ch {
-        'a'..='z' | 'A'..='Z' | '0'..='9' | '_' | '-' => true
+        'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_' | '-' => true
         _ => false
       }
     }) else {
@@ -111,7 +114,7 @@ pub fn declared_plan_from_mermaid_v1(
   }
   let ids : Array[String] = []
   let labels : Map[String, String] = Map([])
-  let first_lines : Map[String, Int] = Map([])
+  let first_lines : Map[String, Int32] = Map([])
   let edges : Array[MermaidPlanEdgeV1] = []
   let mut direction : String? = None
   for index, line_view in diagram.split("\n").to_array() {
@@ -275,8 +278,8 @@ pub fn declared_plan_from_mermaid_v1(
       "contract_id": "moonflow.declared-plan-form-input.v2",
       "source_kind": "existing-graph",
       "source_graph": source_graph,
-      "edits": edits.to_json(),
-      "added_templates": templates.to_json(),
+      "edits": ToJson::to_json(edits),
+      "added_templates": ToJson::to_json(templates),
     },
     draft_id,
     recorded_at,

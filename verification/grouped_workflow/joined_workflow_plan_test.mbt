@@ -6,7 +6,7 @@ fn joined_spec(unmatched~ : String = "error") -> Json {
     "lookup_records_pointer": "/models",
     "primary_key_pointer": "/model",
     "lookup_key_pointer": "/key",
-    "unmatched": unmatched.to_json(),
+    "unmatched": ToJson::to_json(unmatched),
   }
 }
 
@@ -164,7 +164,9 @@ test "joined workflow rejects null containers missing keys late failures and inv
 test "joined workflow saves a normal editable draft and requires current preparation gates" {
   let result = joined_import()
   assert_eq(
-    @moonflow.decode_declared_plan_draft_v1(result.workflow.draft.to_json()),
+    @moonflow.decode_declared_plan_draft_v1(
+      ToJson::to_json(result.workflow.draft),
+    ),
     result.workflow.draft,
   )
   let prepared = @moonflow.prepare_declared_plan_v1(

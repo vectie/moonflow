@@ -105,7 +105,7 @@ test "FLOW-4A existing MemoryStore migrates at exact activation prefix and rejec
   assert_eq(activation.activation_revision(), 1L)
   try ignore(store.commit(original)) catch {
     GuardedCommitRequired(key="registry-wb-migration-command", ..) => ()
-    error => fail("unexpected migrated raw retry error: \{to_repr(error)}")
+    error => fail("unexpected migrated raw retry error: \{Repr(error)}")
   } noraise {
     _ => fail("post-activation exact raw retry bypassed registry")
   }
@@ -119,13 +119,13 @@ test "FLOW-4A existing MemoryStore migrates at exact activation prefix and rejec
   store.batches.push(encode_batch(make_stored_batch(alternate, 1L, 0L)))
   try store.activate_guarded_workflow(work, [governance]) catch {
     GuardedBindingFork(workflow_id="registry-wb-migration-work") => ()
-    error => fail("unexpected same-revision fork error: \{to_repr(error)}")
+    error => fail("unexpected same-revision fork error: \{Repr(error)}")
   } noraise {
     _ => fail("same-revision alternate activation fork was accepted")
   }
   try GuardedMemoryStore::new(store, activation) catch {
     GuardedBindingFork(workflow_id="registry-wb-migration-work") => ()
-    error => fail("unexpected forked receipt error: \{to_repr(error)}")
+    error => fail("unexpected forked receipt error: \{Repr(error)}")
   } noraise {
     _ => fail("forked backing constructed an official capability")
   }
@@ -153,7 +153,7 @@ test "FLOW-4A MemoryStore registry fails closed on missing marker and guard reor
   let bound = try! GuardedMemoryStore::new(store, activation)
   try bound.guarded_commit(reordered) catch {
     GuardedBindingConflict(field="guard_set", ..) => ()
-    error => fail("unexpected reordered guard error: \{to_repr(error)}")
+    error => fail("unexpected reordered guard error: \{Repr(error)}")
   } noraise {
     _ => fail("reordered authoritative guards were accepted")
   }
@@ -162,7 +162,7 @@ test "FLOW-4A MemoryStore registry fails closed on missing marker and guard reor
   ])
   try bound.guarded_commit(missing) catch {
     GuardedBindingConflict(field="guard_set", ..) => ()
-    error => fail("unexpected missing guard error: \{to_repr(error)}")
+    error => fail("unexpected missing guard error: \{Repr(error)}")
   } noraise {
     _ => fail("missing authoritative guard was accepted")
   }
@@ -170,14 +170,13 @@ test "FLOW-4A MemoryStore registry fails closed on missing marker and guard reor
   let marker = guarded_binding_marker_name(activation.binding)
   try ignore(store.commit(mutation)) catch {
     GuardedRegistryMissing(name~) => assert_eq(name, marker)
-    error => fail("unexpected missing memory marker error: \{to_repr(error)}")
+    error => fail("unexpected missing memory marker error: \{Repr(error)}")
   } noraise {
     _ => fail("missing memory marker reopened raw mutation")
   }
   try GuardedMemoryStore::new(store, activation) catch {
     GuardedRegistryMissing(name~) => assert_eq(name, marker)
-    error =>
-      fail("unexpected missing memory capability error: \{to_repr(error)}")
+    error => fail("unexpected missing memory capability error: \{Repr(error)}")
   } noraise {
     _ => fail("missing memory marker constructed official capability")
   }

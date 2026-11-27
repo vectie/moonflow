@@ -59,11 +59,12 @@ pub impl Eq for FencingBinding with fn equal(left, right) {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ExternalOutcome {
   Succeeded
   Failed
   Unknown
-} derive(Eq, Debug)
+}
 
 ///|
 fn ExternalOutcome::tag(self : ExternalOutcome) -> String {
@@ -75,11 +76,12 @@ fn ExternalOutcome::tag(self : ExternalOutcome) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReconciliationResolution {
   ReconciledSucceeded
   ReconciledFailed
   ReconciledNotApplied
-} derive(Eq, Debug)
+}
 
 ///|
 fn ReconciliationResolution::tag(self : ReconciliationResolution) -> String {
@@ -91,6 +93,7 @@ fn ReconciliationResolution::tag(self : ReconciliationResolution) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ReconciliationState {
   RegisteredNoIntent
   DurableIntentDispatchEligible
@@ -102,7 +105,7 @@ pub(all) enum ReconciliationState {
   ReconciledSuccessState
   ReconciledFailureState
   ReconciledNotAppliedRetryEligible
-} derive(Eq, Debug)
+}
 
 ///|
 /// Deliberately inert availability/version evidence. It owns no transition.

@@ -8,19 +8,19 @@ let operator_mutation_handoff_contract_version_v1 = "1.0.0"
 pub(all) enum OperatorMutationCompanionV1 {
   OperatorRecoveryRetryCompanionV1(
     RecoverySettlementSourceV3,
-    OperatorAuthorityProofV1
+    OperatorAuthorityProofV1,
   )
   OperatorManualHoldCompanionV1(
     @contracts.RecordRef,
     ManualInterventionAuthorityV3,
     String,
-    ReadOnlyArray[@contracts.EvidenceRef]
+    ReadOnlyArray[@contracts.EvidenceRef],
   )
   OperatorManualResumeCompanionV1(
     @contracts.RecordRef,
     ManualInterventionAuthorityV3,
     String,
-    ReadOnlyArray[@contracts.EvidenceRef]
+    ReadOnlyArray[@contracts.EvidenceRef],
   )
   OperatorQuarantineCompanionV1(QuarantineDispositionKindV1, String)
 }
@@ -76,6 +76,7 @@ fn operator_handoff_optional_int64_v1(
 }
 
 ///|
+#warnings("-unused_value")
 fn operator_handoff_evidence_json_v1(
   values : ReadOnlyArray[@contracts.EvidenceRef],
 ) -> Json {

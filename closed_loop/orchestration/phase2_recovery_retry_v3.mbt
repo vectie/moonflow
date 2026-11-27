@@ -426,12 +426,13 @@ fn CurrentGovernedRecoveryProjectionV3::effect_retry_policy_for_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum EffectRetryPolicyBindingResultV3 {
   EffectRetryPolicyBindingFreshV3
   EffectRetryPolicyBindingAlreadyCommittedV3
   EffectRetryPolicyBindingRaceLostV3
   EffectRetryPolicyBindingStaleGovernanceV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] bind_effect_retry_policy_v3(
@@ -970,7 +971,7 @@ fn existing_recovery_retry_count_v3(
 /// retry descends from the strict legacy attempt. A later V3 retry descends
 /// from the immutable parent retry intent that served as its dispatch-attempt
 /// identity; no legacy retry receipt or plan is synthesized for that branch.
-struct RecoveryRetrySourceAttemptV3 {
+priv struct RecoveryRetrySourceAttemptV3 {
   source_attempt_ref : @contracts.RecordRef
   source_attempt_ordinal : Int64
   next_retry_ordinal : Int64
@@ -1265,12 +1266,13 @@ pub fn prepare_recovery_retry_candidate_v3(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RecoveryRetryCommitResultV3 {
   RecoveryRetryFreshV3
   RecoveryRetryAlreadyCommittedV3
   RecoveryRetryRaceLostV3
   RecoveryRetryStaleGovernanceV3
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn[S : @storage.ClassifiedRegistryBoundGuardedStoragePort] commit_recovery_retry_v3(
@@ -1431,7 +1433,7 @@ pub fn RecoveryRetryCandidateV3::digest(
 fn recovery_retry_event_consumption_v3(
   event : @storage.WorkflowEvent,
   replay : @storage.ReplayResult,
-) -> Int raise OrchestrationError {
+) -> Int32 raise OrchestrationError {
   let kind = event.payload().envelope_kind()
   if kind != effect_retry_policy_bound_event_kind_v3 &&
     kind != recovery_retry_intent_event_kind_v3 &&

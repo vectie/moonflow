@@ -14,7 +14,9 @@ async fn show_graph_map(
     if format == "--dot" {
       @moonflow.declared_graph_dot_v1(graph)
     } else {
-      @moonflow.declared_graph_map_v1(graph).to_json().stringify(indent=2)
+      ToJson::to_json(@moonflow.declared_graph_map_v1(graph)).stringify(
+        indent=2,
+      )
     },
   )
 }

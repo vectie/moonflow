@@ -4,6 +4,6 @@ import {
   "moonbitlang/async/fs",
   "moonbitlang/core/json",
   "moonbitlang/core/env",
-}
+} for "test"
 
 supported_targets = "native"

@@ -17,6 +17,7 @@ pub fn prepare_governance_commit(GovernanceProjection, String, Array[@storage.Wo
 pub fn prepare_request_intent(@storage.WorkflowEvent, String, String, @contracts.WireEnvelope, Array[@contracts.EvidenceRef]) -> @storage.OutboxIntent raise
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror GovernanceError {
   InvalidState(field~ : String)
   IdentityMismatch(field~ : String)
@@ -32,7 +33,7 @@ pub(all) suberror GovernanceError {
   InvalidEventKind(String)
   CausationMismatch(field~ : String)
   MalformedPayload(field~ : String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
 pub struct AuthorityDecision {
@@ -59,10 +60,11 @@ pub fn AuthorityDecision::grant(GovernancePolicy, @contracts.RecordRef, String, 
 pub fn AuthorityDecision::outcome(Self) -> AuthorityDecisionOutcome
 pub fn AuthorityDecision::request_ref(Self) -> @contracts.RecordRef
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AuthorityDecisionOutcome {
   Granted
   Denied
-} derive(Eq, @debug.Debug)
+}
 
 pub struct AuthorityExpiration {
   policy_ref : @contracts.RecordRef
@@ -113,19 +115,21 @@ pub fn AuthorityRequest::requested_at(Self) -> Int64
 pub fn AuthorityRequest::workflow(Self) -> @contracts.RecordRef
 pub fn AuthorityRequest::workflow_revision(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AuthorityStatus {
   AuthorityNotRequested
   AuthorityPending
   AuthorityGrantedStatus
   AuthorityDeniedStatus
   AuthorityExpiredStatus
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CriterionDisposition {
   Satisfied
   Unsatisfied
   NeedsRevision
-} derive(Eq, @debug.Debug)
+}
 
 pub struct CriterionFinding {
   criterion : @contracts.RecordRef
@@ -177,15 +181,15 @@ pub struct GovernancePolicy {
   schema_version : @contracts.Version
   authority_kinds : ReadOnlyArray[String]
   reviewer_kinds : ReadOnlyArray[String]
-  minimum_evidence : Int
-  minimum_criteria : Int
+  minimum_evidence : Int32
+  minimum_criteria : Int32
   receipt_outcomes : ReadOnlyArray[ReviewOutcome]
   canonical : Bytes
 }
 pub fn GovernancePolicy::canonical_bytes(Self) -> Bytes
 pub fn GovernancePolicy::decode(@contracts.RecordRef, Bytes) -> Self raise
 pub fn GovernancePolicy::digest(Self) -> @contracts.ContentDigest
-pub fn GovernancePolicy::new(String, String, String, String, Array[String], Array[String], Int, Int, Array[ReviewOutcome]) -> Self raise
+pub fn GovernancePolicy::new(String, String, String, String, Array[String], Array[String], Int32, Int32, Array[ReviewOutcome]) -> Self raise
 pub fn GovernancePolicy::policy_ref(Self) -> @contracts.RecordRef
 
 pub struct GovernanceProjection {
@@ -251,11 +255,12 @@ pub fn ReviewDecision::request_ref(Self) -> @contracts.RecordRef
 pub fn ReviewDecision::reviewer_ref(Self) -> @contracts.RecordRef
 pub fn ReviewDecision::supporting_evidence(Self) -> ReadOnlyArray[@contracts.EvidenceRef]
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReviewOutcome {
   Approved
   Rejected
   ChangesRequested
-} derive(Eq, @debug.Debug)
+}
 
 pub struct ReviewReceipt {
   record_version : @contracts.Version
@@ -325,6 +330,7 @@ pub fn ReviewRequest::request_ref(Self) -> @contracts.RecordRef
 pub fn ReviewRequest::requested_at(Self) -> Int64
 pub fn ReviewRequest::subject(Self) -> @contracts.WireEnvelope
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReviewStatus {
   ReviewNotRequested
   ReviewPending
@@ -332,7 +338,7 @@ pub(all) enum ReviewStatus {
   ReviewRejectedStatus
   ReviewChangesRequestedStatus
   ReviewReceiptBoundStatus(ReviewOutcome)
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 
