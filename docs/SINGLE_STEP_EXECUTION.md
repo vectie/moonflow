@@ -39,7 +39,7 @@ exports. The generic route retains a `workspace-mutation` / `digital-artifact`
 ceiling, a fresh conformant catalog and hash-bound native health evidence. The
 pinned pack verifier accepts only its exact operation and schemas. Mold's
 verifier requires `moonmold-pack-local-v1`,
-`moonmold/spatial.operation.execute@0.2.0` and `mock-reference`; no Node or Blender
+`moonmold/spatial.operation.execute@0.2.0` and `mock-reference`. No Node or Blender
 route is used. Program paths are absolute/canonical and checked against their configured
 SHA256 before execution. Child processes receive no ambient environment.
 
@@ -84,7 +84,7 @@ When the locked path proves no selected action or attempt exists, a setup or
 authority failure returns the correlated `moonflow.single-step-blocker.v1` with
 `no_attempt_created=true`. Desk can retain and retry the same UI request after
 repair. Missing, malformed or transport-failed responses never imply retry
-safety; they remain reconciliation-only.
+safety. They remain reconciliation-only.
 
 Action and evidence files are in:
 
@@ -114,8 +114,8 @@ paths and equality with the preauthorized write policy. It retains the hashes
 of every reported artifact.
 
 The catalog compiler also retains versioned owner-declared input capture
-policies. Preparation requires explicit policies for every catalog operation;
-recompile older source bundles instead of silently treating nested inputs as
+policies. Preparation requires explicit policies for every catalog operation.
+Recompile older source bundles instead of silently treating nested inputs as
 opaque. The pack declares its exact payload contract and explicit root
 reference-array field. Flow captures and rebinds that bounded array, retains
 original and rebound bytes, and revalidates them before applying the plan.

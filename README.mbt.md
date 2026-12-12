@@ -45,7 +45,7 @@ The executable ownership boundaries and pure test seams are documented in
 [`docs/RESPONSIBILITY_AND_TESTABILITY.md`](docs/RESPONSIBILITY_AND_TESTABILITY.md).
 MoonClaw is the suite's single agent runtime: it owns the model loop, personas,
 reasoning lifecycle, and agent execution, and may call MoonFlow to durably
-advance declared work. MoonBook owns source intent; MoonFlow imports a
+advance declared work. MoonBook owns source intent. MoonFlow imports a
 versioned Work graph, preserves its source linkage, evaluates dependencies,
 records attempts and evidence, and projects recoverable orchestration state.
 
@@ -56,7 +56,7 @@ an operator/developer.
 
 ## Constitutional boundary
 
-- MoonFlow advances durable orchestration for declared intent when invoked; it
+- MoonFlow advances durable orchestration for declared intent when invoked. It
   does not author MoonBook goals or independently decide to run work.
 - MoonFlow owns run events, attempts, policy decisions, and recovery state.
 - Product adapters own their domain effects and return typed receipts.
@@ -69,11 +69,11 @@ an operator/developer.
 fresh execution contract. A
 Work graph must provide:
 
-- `book_id`, `declaration_revision`, and `source_digest`;
-- a unique `declaration_id` for every Work item;
-- canonical `requested_authority` values;
-- non-empty `acceptance_criteria`;
-- known, acyclic dependencies.
+- `book_id`, `declaration_revision`, and `source_digest`
+- a unique `declaration_id` for every Work item
+- canonical `requested_authority` values
+- non-empty `acceptance_criteria`
+- known, acyclic dependencies
 
 The importer fails closed instead of creating permanently waiting work when a
 dependency is unknown or cyclic. Every event carries the immutable source
@@ -93,8 +93,8 @@ attempt, idempotency, or product identity differs.
 
 Capability records also declare health, operations, authority classes,
 input/output contracts, and a claim ceiling. The director selects an adapter
-only when all dimensions match. Unknown outcomes reconcile before any retry;
-quality rejection revises the input or procedure instead of repeating it.
+only when all dimensions match. Unknown outcomes reconcile before any retry.
+Quality rejection revises the input or procedure instead of repeating it.
 
 For cross-product execution, capability truth is compiled instead of
 hand-authored. A `moonflow.capability-source-bundle.v1` combines the
@@ -114,7 +114,7 @@ digest-bound receiver loop documented in
 run, attempt, operation, input, evidence, authority, and review identity into a
 configured manifest entrypoint and accepts only a correlated durable receipt.
 An accepted receipt advances the existing event stream and unlocks declared
-dependencies; it does not create another runtime.
+dependencies. It does not create another runtime.
 
 `prepare-next` removes hand-authored dispatch requests. It derives each ready
 item's requirement from its MoonBook execution binding, selects a healthy
@@ -156,14 +156,14 @@ contract, claim, and result provenance.
 
 For a pending result that needs offline inspection, [review packets](docs/REVIEW_PACKETS.md)
 export original criteria, exact current output bytes and a readable index to one
-local ZIP. The Python operator client uses the existing native read commands;
-exporting is not an approval or a sharing action.
+local ZIP. The Python operator client uses the existing native read commands.
+Exporting is not an approval or a sharing action.
 
 For an adapter incident affecting several imported runs, the dependency-free
 [batch-pause operator client](docs/BATCH_PAUSE.md) previews an explicit selection,
 then invokes the existing native pause command and retains per-run outcomes.
-It requires an existing trusted native CLI and coordinated exclusive control;
-it does not interrupt in-flight effects or add an execution runtime.
+It requires an existing trusted native CLI and coordinated exclusive control.
+It does not interrupt in-flight effects or add an execution runtime.
 
 The CLI is an operator/developer surface for inspecting, driving, and
 diagnosing the engine. It is not a separate agent process or agent runtime.
@@ -279,19 +279,19 @@ Each POST is retried at most `max_attempts` times with `retry_delay_ms` between
 failures. Every attempt for one step carries the same `Idempotency-Key`, derived
 only from the transfer ID, step ordinal, selected field, destination, and exact
 request digest. Re-running the same immutable transfer therefore uses the same
-keys; changing the source bytes, payload, destination, or order changes them.
+keys, while changing the source bytes, payload, destination, or order changes them.
 
 On complete success the command refuses to overwrite the receipt path, writes
 one compact canonical receipt with mode `0600`, and prints the same value. The
 receipt binds the source response digest and every ordered request body,
 destination, idempotency key, attempt count, status, and exact raw response
-digest; `receipt_digest` hashes the canonical receipt core. A failed step stops
+digest. `receipt_digest` hashes the canonical receipt core. A failed step stops
 later steps and emits no success receipt. Because later steps cannot start until
 the prior step returns a successful JSON receipt, `record` followed by
 `envelope` in the configuration is a strict delivery boundary.
 See `fixtures/ordered-http-json.config.schema.json` for the strict schema.
 
-Adapter success moves Work to review; it never implies acceptance. The only
+Adapter success moves Work to review and never implies acceptance. The only
 CLI acceptance path is `review-outcome`, whose typed receipt must match the
 persisted run, declaration, result, attempt, and output digest, review every
 original criterion in order, and cite evidence already attached to the Work
@@ -299,7 +299,7 @@ item.
 
 If execution reveals that a criterion belongs to the wrong product, MoonBook
 compiles a new declaration revision and `revise-run` performs checkpoint
-migration. The old event history remains unchanged; invalid evidence is never
+migration. The old event history remains unchanged, and invalid evidence is never
 reinterpreted in place.
 
 All durable orchestration state is stored under
@@ -333,7 +333,7 @@ values. See [the result-data guide](docs/RESULT_DATA.md) and
 ## Request-folder batch plans
 
 `plan preview-directory` selects existing request files by explicit folder,
-literal suffixes and recursion; `plan from-directory` saves an ordinary editable
+literal suffixes and recursion, while `plan from-directory` saves an ordinary editable
 batch with stable path-derived IDs. See [directory intake](docs/DIRECTORY_PLANS.md)
 and the [synthetic sample](examples/directory-plan/README.md).
 
@@ -354,8 +354,8 @@ python3 scripts/graph_explorer.py graph-map.json graph-explorer.html
 
 See [offline graph exploration](docs/GRAPH_EXPLORER.md) and the
 [synthetic publication example](examples/graph-explorer/README.md). This
-read-only report viewer requires no native invocation, Graphviz or network;
-its declarations are not runtime readiness or acceptance evidence.
+read-only report viewer requires no native invocation, Graphviz or network.
+Its declarations are not runtime readiness or acceptance evidence.
 
 ### Rebind shared worksheet inputs
 

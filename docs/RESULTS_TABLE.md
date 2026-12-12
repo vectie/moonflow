@@ -9,7 +9,7 @@ moonflow results-table /path/to/workspace --json study-b study-a > results.json
 
 Select one or more unique run IDs. Rows preserve that order and each replay's
 item order. Accepted items are included alongside proposed, waiting, blocked,
-failed and review-ready work; repeated work-item IDs remain qualified by run.
+failed and review-ready work. Repeated work-item IDs remain qualified by run.
 No workspace discovery, execution, retries, artifact copying or writes occur.
 
 The command validates IDs and reads/replays every selected events.json before
@@ -31,7 +31,7 @@ are empty. Empty lists remain arrays. Timestamps are event timestamps, not
 export time. No next actor is inferred.
 
 These are replay's recorded current fields, not a history of every attempt.
-Retained artifacts can include previous-attempt or review evidence; they are
+Retained artifacts can include previous-attempt or review evidence. They are
 not necessarily the latest attempt's outputs. References are not checked for
 existence and digests are not recalculated. Unknown attempt status stays
 separate from item status. Internal accepted work does not establish customer
@@ -39,14 +39,14 @@ approval, payment or permission to execute.
 
 CSV uses the same row field names, quotes every data cell, doubles embedded
 quotes and preserves Unicode and embedded newlines. Ordered list cells contain
-JSON arrays; parse those cells as JSON instead of splitting on commas.
+JSON arrays. Parse those cells as JSON instead of splitting on commas.
 The header is present even when no work items are recorded. CSV cannot represent
-zero-item run identities; use JSON when those observations matter.
+zero-item run identities. Use JSON when those observations matter.
 Import all columns as text in spreadsheets, especially untrusted identifiers,
 blockers or references beginning with =, +, - or @. CSV quoting does not prevent
-spreadsheet formula evaluation; no string sanitization or normalization occurs.
+spreadsheet formula evaluation. No string sanitization or normalization occurs.
 
 Pure library APIs: results_table_v1(projections), results_table_csv_v1(table).
 The table copies mutable arrays and values so later projection changes do not
-rewrite the report. The projection API assumes caller-supplied projections;
-the CLI alone establishes canonical file replay.
+rewrite the report. The projection API assumes caller-supplied projections.
+The CLI alone establishes canonical file replay.

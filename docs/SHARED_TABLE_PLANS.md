@@ -8,7 +8,7 @@ variant. No operations, dependencies, payloads or approvals are inferred.
 The Python standard-library authoring client writes the existing
 `moonflow.declared-plan-form-input.v2` contract. Native `plan from-form`,
 `plan inspect` and `plan prepare` remain the authoritative engine boundary.
-The client does actual graph expansion; it does not replace the engine's
+The client does actual graph expansion. It does not replace the engine's
 capability validation, filesystem checks, declaration lineage or preparation.
 
 ## Declare what repeats
@@ -31,10 +31,10 @@ Supply exactly one binding for each selected step. Bindings for shared steps,
 unknown selections, duplicate selections and unrecognized template fields are
 errors. An omitted `acceptance_criteria` retains the source criteria exactly.
 Inputs for repeated steps are explicit. Shared inputs and criteria remain
-unchanged. Substitution happens only in the two binding text arrays; inserted
+unchanged. Substitution happens only in the two binding text arrays. Inserted
 CSV values are never interpreted again as placeholders.
 
-CSV uses a unique `key` column and ASCII letters/digits/underscore in column
+CSV uses a unique `key` column and ASCII letters, digits, or underscores in column
 names. Keys use safe IDs of at most 128 ASCII characters and cannot contain
 `..` or `--`. `key--source-id` must also fit 128 characters and cannot collide
 with any original ID, including one selected for replacement. UTF-8 BOM,
@@ -53,7 +53,7 @@ For each original dependency from a step to a prerequisite:
 
 All unselected steps remain, including unrelated shared branches. The source
 need not be topologically ordered. Output follows original step order, expanding
-each selected step in CSV row order; selection-list order has no effect. Reordering
+each selected step in CSV row order. Selection-list order has no effect. Reordering
 rows preserves work item IDs and native declaration lineage, but can change the
 ordered graph and prepared child identity.
 
@@ -76,19 +76,19 @@ python3 -B "$SOURCE/scripts/shared_table_plan.py" save "$WORKSPACE/source-graph.
 ```
 
 `preview` prints the complete native form. `save` creates a new form file and
-refuses any existing target; it reports that native validation is still pending.
+refuses any existing target. It reports that native validation is still pending.
 Neither command reads domain payload files or dispatches anything. Native
 `from-form` validates the graph and saves a normal editable draft. It does not
 prove input files exist or validate current catalog health. `prepare` checks
 current capability identity/health and input existence/containment before writing
 a child graph/proposal. It still dispatches nothing. Use actual current catalog
-health and timestamps for real work; the fixed date above is the synthetic
+health and timestamps for real work. The fixed date above is the synthetic
 example's deliberately fixed health window.
 
 The form retains an unchanged copy of the source graph and an `added_templates`
 entry for each repeated copy. Native MoonFlow assigns fresh declaration IDs to
 copies and retains original declaration IDs for shared steps. Identical native
-imports are idempotent; changed content under an existing draft ID is refused.
+imports are idempotent. Changed content under an existing draft ID is refused.
 Existing `plan export` and `plan edit` remain available. The source graph and
 input files are never rewritten by the authoring client.
 
@@ -96,9 +96,9 @@ input files are never rewritten by the authoring client.
 
 - 1–256 source steps, 1–256 CSV rows and at least one explicitly repeated step
 - At most 256 total output steps, counting shared steps once
-- At most 4 MiB per input file and emitted form; at most 1,048,576 CSV UTF-16 units
-- Every bound is checked before opening a save target; existing output files are never replaced
-- Source dependencies must be acyclic and known; native validation remains authoritative for full product contracts
+- At most 4 MiB per input file and emitted form. At most 1,048,576 CSV UTF-16 units
+- Every bound is checked before opening a save target. Existing output files are never replaced
+- Source dependencies must be acyclic and known. Native validation remains authoritative for full product contracts
 - No Cartesian expansion, generated domain requests, inferred sharing, future-output binding, adapter dispatch, host canvas or scheduler
 
 `test_shared_table_plan.py` covers the pure authoring contract. The separate

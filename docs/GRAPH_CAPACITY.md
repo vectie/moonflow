@@ -34,7 +34,7 @@ scenarios. This is not a performance measurement or an expected completion time.
 
 Provide exactly one `items` entry for every source item. A duration is an integer
 in 1..604800 seconds. Zero-duration milestones are not supported. `demands` must
-be an object; `{}` explicitly means no constrained resources. Omitted resources
+be an object. `{}` explicitly means no constrained resources. Omitted resources
 have zero demand. Every specified demand is an integer in 1..256 and must not
 exceed its pool's capacity. There is no implicit pool for product names, operation
 names, authority, hardware, or payload contents.
@@ -51,7 +51,7 @@ graph must pass the existing declared-topology reader, including nonempty items,
 known dependencies, unique item IDs, canonical authority and acyclic edges.
 The source is bounded to 256 items. Duplicate dependency references have the same
 one-edge structural meaning as the existing graph map. Input order need not be
-topological; disconnected components are included.
+topological. Disconnected components are included.
 
 ## Deterministic simulation policy
 
@@ -63,18 +63,18 @@ topological; disconnected components are included.
    All eligible starts at this event happen before moving to the next finish.
 4. Advance to the next finish event and repeat until every item is complete.
 
-The policy is greedy and non-preemptive. Source order is the explicit priority;
-changing source order can change allocations and total duration. The policy does
+The policy is greedy and non-preemptive. Source order is the explicit priority.
+Changing source order can change allocations and total duration. The policy does
 not optimize makespan, choose a best capacity, guarantee monotonic improvement
 when a capacity changes, reserve future slots, or enumerate alternative schedules.
 There are no calendar windows, release times, transfer delays, setup costs,
 failures, retries, or costs. Durations and capacities are fixed caller estimates.
-Dependency completion in this simulation means the estimated duration finished;
-it does not model actual review, authority or acceptance gates.
+Dependency completion in this simulation means the estimated duration finished.
+It does not model actual review, authority or acceptance gates.
 
 ## Read the output
 
-- `items` retains source order; `start_order` lists the chronological allocation
+- `items` retains source order. `start_order` lists the chronological allocation
   order, with source-order ties.
 - `dependency_ready_seconds` is the latest simulated prerequisite finish, or
   zero for roots. `resource_wait_seconds` is start minus that value. This local
@@ -93,24 +93,24 @@ it does not model actual review, authority or acceptance gates.
 
 CSV has one quoted row per source item and a JSON-array cell for its resource
 demands. The hypothetical scenario duration and unlimited lower bound are repeated
-on every row. CSV escaping does not disable spreadsheet formulas; import graph
+on every row. CSV escaping does not disable spreadsheet formulas. Import graph
 and item identifiers as text when working with untrusted graphs. The JSON report
 also contains pool peaks, policy and input digests that the CSV does not repeat.
 
 ## Boundaries and API
 
-`declared_graph_capacity_v1(graph, scenario)` returns `GraphCapacityV1`;
+`declared_graph_capacity_v1(graph, scenario)` returns `GraphCapacityV1`.
 `graph_capacity_csv_v1(report)` exports CSV. Neither mutates the inputs. All
 returned arrays are detached from the inputs. Positive durations and the 256-item
 limit bound the worst-case serial horizon to 154828800 seconds without Int overflow.
 
 The CLI uses the existing contained, regular-file artifact reader and 16 MiB
 per-file read limit. Input references are relative to the selected workspace.
-The command checks graph/scenario JSON only; payload files, catalog health,
+The command checks graph/scenario JSON only. Payload files, catalog health,
 resource availability, operation executability and domain schemas are not read
 or qualified. It writes no graph, plan, events, run, attempts, grants or artifacts.
-Errors follow the existing CLI behavior of printing to stdout with nonzero exit;
-check the exit status before treating redirected output as JSON/CSV, and redirect
+Errors follow the existing CLI behavior of printing to stdout with nonzero exit.
+Check the exit status before treating redirected output as JSON/CSV, and redirect
 only to fresh output filenames.
 
 This complements critical-path timing (unlimited capacity) and wave plans

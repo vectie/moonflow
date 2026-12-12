@@ -18,7 +18,7 @@ moonflow plan prepare WORKSPACE revised-study catalog.json 2026-07-31T00:00:00Z
 Use actual evaluation time and current catalog health for real work. Export
 writes only stdout and requires no catalog or referenced input files. Preview
 validates all selected input files inside the workspace but writes no draft.
-Save creates a normal v1 plan; preparation and conformant import/revision use
+Save creates a normal v1 plan. Preparation and conformant import/revision use
 the existing commands. Neither worksheet import nor preparation dispatches work.
 Check the process exit code before using redirected output: the inherited CLI
 prints errors on stdout and the shell may create a file even on failure.
@@ -33,13 +33,13 @@ Keep these columns unchanged:
 - `source_graph_digest`: binds each row to the exact selected graph using the
   existing plan identity digest (not a raw-file digest or RFC 8785 claim).
 - `work_item_id`: every original step must appear once, with its exact ID.
-- `product_id`, `operation`: context for the editor; both are read-only.
+- `product_id`, `operation`: context for the editor. Both are read-only.
 
 Edit these columns:
 
 - `input_artifacts`: JSON array of existing workspace-relative paths, e.g.
   `["requests/left-v2.json","references/room.json"]`.
-- `depends_on`: JSON array of prerequisite IDs; `[]` means no prerequisites.
+- `depends_on`: JSON array of prerequisite IDs. `[]` means no prerequisites.
 - `acceptance_criteria`: nonempty JSON array of review statements, e.g.
   `["Review the revised shape","Check dimensions"]`.
 - `timeout_ms`: whole number from 1 through 86,400,000.
@@ -65,11 +65,11 @@ All edits are checked as one graph. You can reverse a dependency between two
 steps in a single worksheet without an invalid intermediate saved graph.
 Cycles, missing prerequisites, duplicate entries, unsafe artifact paths and
 missing files fail before saving. Source graphs and accepted history remain
-unchanged; ordinary revision rules determine which checkpoints are reusable.
+unchanged. Ordinary revision rules determine which checkpoints are reusable.
 Schemas, owner, authority and claim stay exactly as declared in the source.
 
 The sheet requires exactly the eight named columns and 1–256 rows, with at
-most 1,048,576 characters. Rows cannot add, remove or rename work items; use
+most 1,048,576 characters. Rows cannot add, remove or rename work items. Use
 existing plan forms, subgraph or composition tools for those changes. Native
 file reads happen before the character bound is checked. Array JSON must parse
 as string arrays. There is no automatic product payload generation, adapter

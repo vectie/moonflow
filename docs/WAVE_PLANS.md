@@ -15,7 +15,7 @@ Preview reports the waves, exact added dependency edges and ordinary editable
 plan form. `from-waves` saves that same draft, with existing identity collision
 protection. Preparation uses the existing capability checks and returns the child
 graph and proposal. Use the existing conformant import and authorized operator
-execution workflow; neither preview nor saving grants authority or dispatches.
+execution workflow. Neither preview nor saving grants authority or dispatches.
 
 The wave width must be 1..256, with at most 256 source items. Each wave selects
 source-order items whose original prerequisites are in earlier waves. Every item
@@ -29,7 +29,7 @@ A failed, unknown, or unreviewed item therefore holds later waves. These barrier
 are deliberately conservative and may reduce throughput. This is a static bound
 within this graph, not a global worker semaphore, rate limit or autonomous
 scheduler. Editing dependencies later can change the bound. Re-importing a new
-revision still follows existing migration/reuse and authority policy; this
+revision still follows existing migration/reuse and authority policy. This
 transform does not automatically rerun accepted effects.
 
 ## Focused verification

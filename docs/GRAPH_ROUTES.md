@@ -28,7 +28,7 @@ The report includes:
 
 Routes are directional. No route is a successful inspection with `reachable:
 false`, a null distance and empty path/corridor/edge arrays. An item reaches itself
-by a zero-edge path; its other prerequisites remain visible. Equal-length
+by a zero-edge path. Its other prerequisites remain visible. Equal-length
 witnesses use breadth-first discovery with source item order as the tie-break.
 Items may be in non-topological source order. Repeated declared prerequisites
 are one structural link. Changing source order may change the chosen witness
@@ -37,7 +37,7 @@ and graph digest while preserving the same structural corridor.
 Both endpoints must exist. The complete graph must pass existing declaration
 and topology validation, including branches outside the query. At most 256 items
 and a 2 MiB source file are accepted. Input references use existing workspace
-confinement. Text output JSON-quotes IDs; JSON output preserves exact strings.
+confinement. Text output JSON-quotes IDs. JSON output preserves exact strings.
 The read-only command writes only stdout/stderr. Redirect output explicitly if
 you need a file. Source input contents and runtime stores remain unchanged.
 

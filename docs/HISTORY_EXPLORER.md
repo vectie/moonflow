@@ -2,7 +2,7 @@
 
 An operator investigating a retry, unresolved result or review change can now
 read a portable timeline instead of scanning raw JSON. This consumes the existing
-`moonflow.run-history.v1` export; it complements the declaration-only graph explorer.
+`moonflow.run-history.v1` export. It complements the declaration-only graph explorer.
 It implements a reading workflow for MF-W02–W04 and the product contract's
 operator inspection job, without moving replay or execution authority into a viewer.
 
@@ -15,11 +15,11 @@ moonflow run-history /absolute/workspace release-run --json > /tmp/release-histo
 ```
 
 The `&&` is important: native errors may appear on stdout. An optional item ID
-on the native export limits the report; the viewer labels that retained scope
+on the native export limits the report. The viewer labels that retained scope
 and never reconstructs omitted events. The viewer itself invokes no native CLI.
-Use Python 3.9+; no packages or server are needed. The output parent must exist,
+Use Python 3.9+. No packages or server are needed. The output parent must exist,
 and the output must be new. Existing paths, including the input, are refused.
-An interrupted write can leave a partial new file; inspect before retrying with
+An interrupted write can leave a partial new file. Inspect before retrying with
 a new path. Success prints exact source/output SHA-256 identities and
 `dispatched:false`, not browser or runtime success.
 
@@ -29,7 +29,7 @@ all exported rows. The live count and empty message explain filtering. Every
 entry has a stable local sequence link, recorded time, item/run transitions,
 changed-field table and expandable complete event/before/after JSON. Run-level
 entries retain null item snapshots. The complete head and export counts are
-always available. Without JavaScript, all entries remain readable; print styles
+always available. Without JavaScript, all entries remain readable. Print styles
 show all exported rows regardless of screen filters.
 
 Use this dependency-free synthetic example:
@@ -56,14 +56,14 @@ Unknown JSON annotations remain visible in complete JSON and search as data.
 
 The exact imported-file SHA-256 binds the full report bytes. The recorded source
 identity in the head is merely reported. Snapshots contain cumulative retained
-artifacts and approvals; they must not be attributed to the current event.
-Changed-field cells use JSON null for an absent field as well as explicit null;
-the complete snapshots disambiguate them. Fields that did not change remain in
+artifacts and approvals. They must not be attributed to the current event.
+Changed-field cells use JSON null for an absent field as well as explicit null.
+The complete snapshots disambiguate them. Fields that did not change remain in
 the expandable complete snapshots. Links and commands inside evidence are text,
 never fetched, executed or navigated. All source markup is escaped.
 
 No network, storage, provider or current workspace access occurs. The page
-contains all included private evidence even when filters hide it; export does
+contains all included private evidence even when filters hide it. Export does
 not authorize sharing. No decision form or run-control action is added.
 
 ## Checks and qualification

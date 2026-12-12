@@ -4,9 +4,9 @@ MoonFlow does not treat a product name, canvas node or invented verb as an
 executable capability. Cross-product execution is compiled from three
 independent inputs:
 
-1. the product-owned `pack.json`, which owns tool and schema declarations;
+1. the product-owned `pack.json`, which owns tool and schema declarations.
 2. a host-owned `moonflow.adapter-declaration.v1`, which binds those tools to a
-   concrete `moonflow.adapter.v2` implementation and claim ceiling;
+   concrete `moonflow.adapter.v2` implementation and claim ceiling.
 3. an expiring `moonflow.adapter-health.v1` attestation, which records which
    exact versioned operations were observed healthy.
 
@@ -17,7 +17,7 @@ identity, only the operations that passed conformance, and actionable issues
 for every rejected declaration.
 
 The health attestation includes an evidence path and SHA-256 identity. The pure
-compiler validates their shape and binding; the host remains responsible for
+compiler validates their shape and binding. The host remains responsible for
 verifying those bytes before constructing the source bundle.
 
 ## Canonical identities
@@ -105,9 +105,9 @@ The validation command emits a reviewable report, including when
 Compiled catalogs can also be passed anywhere that already consumes MoonFlow
 adapter capabilities, including `select-adapter`, `prepare-next` and
 `run-unattended`. The director projects each conformant catalog operation into
-its existing generic adapter-selection contract; no second runtime is created.
+its existing generic adapter-selection contract. No second runtime is created.
 `prepare-next` and `run-unattended` evaluate the operation's health window
-again at their supplied `recorded_at`; expired operations disappear from
+again at their supplied `recorded_at`. Expired operations disappear from
 selection. `run-unattended` also compiles the graph before creating durable run
 state when its capability artifact is a catalog.
 

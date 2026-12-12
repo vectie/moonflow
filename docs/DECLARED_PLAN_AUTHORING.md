@@ -14,7 +14,7 @@ Use **Duplicate declared operation** to add a copy with a safe new item ID, or
 repair dependent IDs explicitly before preparation. At least one item is required.
 Operation, owner, schemas, requested authority and claim are shown/read-only.
 Edit input artifact paths, dependency item IDs, acceptance criteria and timeout.
-Lists use one entry per line. Save local plan draft accepts incomplete fields;
+Lists use one entry per line. Save local plan draft accepts incomplete fields.
 Reopen saved draft restores the exact-source draft in that browser. Concurrent
 tab saves use an expected saved body and refuse to overwrite a newer save.
 The browser storage limit is 655,360 characters for each key/body. Storage
@@ -23,8 +23,8 @@ failure leaves the visible draft intact and displays a warning.
 The form boundary accepts existing `moonflow.declared-plan-form-input.v1` forms
 unchanged and the explicit `moonflow.declared-plan-form-input.v2` extension.
 V2 requires `added_templates`, an object mapping each added item ID to its
-original source item ID. The edited list is the complete child item set;
-omitted source items are removals. Templates cannot name another copy, invent
+original source item ID. The edited list is the complete child item set.
+Omitted source items are removals. Templates cannot name another copy, invent
 an operation, overwrite a source ID or bind an absent edited row. An empty
 mapping is required for removal-only v2 forms. V1 still requires all original
 items exactly once. Earlier saved v1 drafts remain readable.
@@ -52,13 +52,13 @@ moonflow plan prepare WORKSPACE my-edit capability-catalog.json 2026-07-31T00:00
 
 The timestamp above is an example: use the actual evaluation time with current
 catalog health evidence. `from-form` validates the entire typed edit set, so a
-batch dependency change is checked as one graph rather than partial steps.
+batch dependency change is checked as one graph instead of partial steps.
 Invalid dependencies/cycles, empty criteria/bindings, duplicate entries, unsafe
 artifact references and timeouts outside 1..86,400,000 ms are rejected.
 V2 additionally rejects unsafe new IDs, duplicate IDs, unknown templates and more than
 256 items. It cannot silently remove dependents or rewire their dependencies.
-New IDs use at most 128 ASCII letters, digits, hyphens, underscores or dots;
-they cannot be `.` or contain `..`, matching the native CLI's conservative
+New IDs use at most 128 ASCII letters, digits, hyphens, underscores or dots.
+They cannot be `.` or contain `..`, matching the native CLI's conservative
 identifier rule. Existing source-owned labels and v1 behavior are retained.
 Fresh exact operation/schema/owner/authority/claim validation occurs on every
 prepare, including repeat prepares. The CLI checks all input files exist and
@@ -68,12 +68,12 @@ remain inside its workspace before creating prepared output.
 
 `plan start WORKSPACE SOURCE_GRAPH_REF DRAFT_ID existing-graph RECORDED_AT`
 starts from an existing graph. Use `product-preset` for a product-owned graph
-preset; Flow supplies no domain-specific robot/mission schema.
+preset. Flow supplies no domain-specific robot/mission schema.
 
 `plan edit WORKSPACE DRAFT_ID EDIT_REF` reads a JSON object containing
 `expected_draft` (the exact output of `plan export`) and `item_edit` with
 `work_item_id`, `input_artifacts`, `depends_on`, `acceptance_criteria`, and
-`timeout_ms`. Stale saves fail; repeating the same save is idempotent.
+`timeout_ms`. Stale saves fail. Repeating the same save is idempotent.
 Drafts are atomically written under `.moonsuite/products/moonflow/plan-drafts`.
 
 ## Preparation, import and revision
@@ -81,13 +81,13 @@ Drafts are atomically written under `.moonsuite/products/moonflow/plan-drafts`.
 Preparation returns workspace-relative `graph_ref` and `proposal_ref`, a
 content-derived child graph/revision identity, and the existing capability
 report. Files live under `.moonsuite/products/moonflow/prepared-plans`. Exact
-retries retain identical graph/proposal bytes; a different artifact binding,
+retries retain identical graph/proposal bytes. A different artifact binding,
 criterion, dependency or timeout changes child identity. Existing files with
 different content are refused. Source graph and parent run bytes are untouched.
 
 If the selected graph already has a run in this workspace, preparation also
 returns a read-only migration preview from the existing `revise_run` API.
-An exact accepted checkpoint remains eligible; changed operation, schemas,
+An exact accepted checkpoint remains eligible. Changed operation, schemas,
 claim, artifact paths, timeout, criteria, authority, owner, or dependency
 declarations invalidate reuse. A changed/unreusable upstream checkpoint also
 blocks downstream reuse. Preparation itself creates no run or attempt.
@@ -99,11 +99,11 @@ source revision changes this lineage binding. No source acceptance is copied.
 
 Use the returned graph with existing `import-conformant-graph` for a new run,
 or use the returned graph/proposal with `revise-run` for a child run. These
-remain explicit separate operations; preparation does not authorize them.
+remain explicit separate operations. Preparation does not authorize them.
 The current `prepare-form` path captures declared input bytes and explicit Mold
 spatial reference evidence, resolving copied operations through their original
 template contract. Opaque contracts retain original references and revalidate
-their selected bytes at apply; unknown nested dependencies and mutable runtime
+their selected bytes at apply. Unknown nested dependencies and mutable runtime
 state are not frozen. Product-owned payload validation and execution remain with
 the product adapter and existing execution path.
 

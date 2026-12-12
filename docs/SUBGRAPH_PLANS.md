@@ -26,7 +26,7 @@ different order. Shared prerequisites appear once. Selecting a prerequisite as
 an explicit target moves it into the target list without changing the graph.
 
 Preview writes nothing. `from-subgraph` saves an ordinary removal-only v2 plan
-draft; it retains the original graph and its digest. Repeating the same selection
+draft. It retains the original graph and its digest. Repeating the same selection
 with the same draft ID and timestamp is idempotent. A different saved draft is
 not overwritten. Use a new ID for a different selection or use existing
 `plan edit` with an exported `expected_draft` to customize retained input files,
@@ -35,7 +35,7 @@ criteria, timeouts, or dependencies.
 `plan prepare` performs the existing current capability checks and produces a
 child graph and proposal. Import the returned graph with
 `import-conformant-graph`, or use `revise-run` for an existing parent run.
-Checkpoint eligibility is evaluated by the existing revision path; selecting
+Checkpoint eligibility is evaluated by the existing revision path. Selecting
 items does not copy approvals or imply that prerequisites already ran.
 
 ## Exact scope
@@ -53,9 +53,9 @@ items does not copy approvals or imply that prerequisites already ran.
   workspace. Omitted branches' files are not read or required. Payload schema
   validation remains with the owning adapter.
 - Selection does not infer data dependencies from paths, prune completed work,
-  create a runtime or dispatch attempts. It is CLI/library authoring; there is
+  create a runtime or dispatch attempts. It is CLI/library authoring. There is
   no new canvas control or adapter execution in this workflow.
 
 Library hosts can call `declared_plan_from_subgraph_v1` and use the returned
-`SubgraphPlanSelectionV1`. The pure function validates graph declarations;
-workspace-file checks belong to the native CLI or embedding host.
+`SubgraphPlanSelectionV1`. The pure function validates graph declarations.
+Workspace-file checks belong to the native CLI or embedding host.

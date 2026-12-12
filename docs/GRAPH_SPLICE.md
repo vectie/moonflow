@@ -35,7 +35,7 @@ moonflow plan prepare /absolute/workspace expanded-edit catalog.json 2026-07-31T
 ```
 
 Use actual timestamps and current catalog health outside the synthetic example.
-The CLI prints errors on stdout; check exit status before treating redirected
+The CLI prints errors on stdout. Check exit status before treating redirected
 output as a graph. Redirect only to a fresh filename, never over any input.
 Both splice modes print a result and write no workspace state. Shell redirection
 is your separate file write. Preparation and import remain explicit later steps.
@@ -55,11 +55,11 @@ before using the graph. `--graph` returns precisely the report's `graph` member.
 - Every occurrence of the removed ID in a surviving item's dependency list is
   replaced by all module terminals, meaning items with no downstream consumers.
   Other prerequisites stay in place and retain their order. Input graphs with
-  repeated dependency references are rejected by the ordinary validator; splice
+  repeated dependency references are rejected by the ordinary validator. Splice
   does not silently deduplicate invalid input.
 - Multiple roots, multiple terminals and disconnected module components are
-  supported. Every component starts behind the same inherited prerequisites;
-  downstream work waits for all component terminals. A disconnected component
+  supported. Every component starts behind the same inherited prerequisites.
+  Downstream work waits for all component terminals. A disconnected component
   is not silently omitted. Cycles and references outside the module are refused.
 - Inserted items occupy the removed step's position in the host's item order.
   Their internal order follows the module, even when it is not topological.
@@ -70,10 +70,10 @@ before using the graph. `--graph` returns precisely the report's `graph` member.
   Operations, owners, authority, schemas, claim, criteria, timeouts, artifact
   references and opaque item extensions retain their exact values. The removed
   step's criteria and authority do not transfer to the module. Review the module's
-  declarations before import; replacement does not authorize new operations.
+  declarations before import. Replacement does not authorize new operations.
 
 Dependency edges declare ordering. They do not feed output files into input
-files. Input paths stay relative to the selected workspace, rather than the
+files. Input paths stay relative to the selected workspace, not the
 JSON file's directory. Opaque embedded IDs/paths are not renamed. No payload or
 output file is copied. Customize declared inputs/criteria with the ordinary
 plan editor and let the product adapter validate its own payloads.
@@ -83,7 +83,7 @@ revision `splice-v1`, the request digest as source digest, and the supplied
 timestamp. Source top-level extensions are not merged. The result is a new
 declaration, not an in-place amendment of the Book or an existing run. No events,
 attempts, checkpoints, results, approvals or acceptance history are copied.
-The ordinary `plan start` route shown here prepares a new run; it does not
+The ordinary `plan start` route shown here prepares a new run. It does not
 automatically connect the result to an imported host run for checkpoint reuse.
 
 ## Prepare and explicitly import
@@ -106,10 +106,10 @@ Both sources and the result contain at most 256 items. The CLI reads contained
 existing manifest/source/module references and caps their combined bytes at
 2 MiB after each file read. The pure API has item bounds but no serialized byte
 cap. Safe new graph IDs, aliases and inserted IDs use at most 128 ASCII letters,
-digits, underscores, hyphens or dots; `.` and `..` are refused as in composition.
+digits, underscores, hyphens or dots. `.` and `..` are refused as in composition.
 
 `splice_declared_graph_v1(request : Json) -> Json raise` uses
-`moonflow.graph-splice-input.v1`; replace the manifest's two `*_graph_ref` fields
+`moonflow.graph-splice-input.v1`. Replace the manifest's two `*_graph_ref` fields
 with embedded `graph` and `module` objects. The API is deterministic for identical
 requests and detaches caller-owned mutable JSON. Its digest uses the existing
 plan-authoring canonicalization helper, not RFC 8785 or an origin signature.

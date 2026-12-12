@@ -2,7 +2,7 @@
 
 Combine independently authored work graphs into one new plan. Each source keeps
 its operations, schemas, requested authority, claims, input paths, acceptance
-criteria and timeouts. Explicit cross-source links declare ordering; Flow does
+criteria and timeouts. Explicit cross-source links declare ordering. Flow does
 not infer data flow, approvals or missing work.
 
 ```sh
@@ -38,13 +38,13 @@ Use an actual timestamp for a real preparation with current catalog health.
 
 IDs become `alias.original-id`, including every internal dependency reference.
 Order follows the manifest then each source's item order. Distinct aliases can
-still generate the same ID when names contain dots; such collisions are refused.
+still generate the same ID when names contain dots. Such collisions are refused.
 Aliases, destination graph/book IDs and composed IDs contain at most 128 ASCII
 letters, digits, dots, underscores or hyphens, excluding `.` and `..` anywhere.
 Destination graph ID must differ from every source ID. A source graph may be
 used twice under distinct aliases to explicitly declare two copies of work.
 
-`links` must be present; `[]` leaves sources disconnected. Each link must name
+`links` must be present. `[]` leaves sources disconnected. Each link must name
 two existing composed IDs from different sources. Duplicate links, unknown
 endpoints and a combined cycle fail before any output. Internal dependencies
 are copied in original order, including repeated references, while explicit
@@ -56,8 +56,8 @@ Input paths are unchanged and relative to the same selected workspace, not the
 source JSON's directory. No files are copied, paths rebound, output references
 inferred or input artifact existence checked by composition. Use the existing
 plan editor to select different inputs and criteria. Preparation still checks
-files, exact catalog contracts and current health; import and dispatch remain
-separate authorized operations. A dependency link only orders work; it does
+files, exact catalog contracts and current health. Import and dispatch remain
+separate authorized operations. A dependency link only orders work. It does
 not feed one item's outputs into another's inputs.
 
 ## Identity and provenance
@@ -77,11 +77,11 @@ origin, freshness, authority or current adapter availability. Repeat identical
 inputs produce identical output. Composition writes no workspace state.
 
 Pure API: `compose_declared_graph_v1(request : Json) -> Json raise`. Its contract
-is `moonflow.graph-composition-input.v1`; each `sources` entry has `alias` and an
+is `moonflow.graph-composition-input.v1`. Each `sources` entry has `alias` and an
 embedded `graph` instead of `graph_ref`. Results and source mutable JSON trees
 are detached. The CLI resolves contained existing source references first.
 
-Bounds: 2–16 complete source graphs, 256 total items, 256 explicit links; CLI
+Bounds: 2–16 complete source graphs, 256 total items, 256 explicit links. CLI
 manifest and source bytes together at most 2 MiB. Each file is read fully before
 the byte limit check. Pure API has graph/link bounds but no serialized byte cap.
 Existing declared-plan validation applies to each source and the combined graph.

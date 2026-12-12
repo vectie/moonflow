@@ -14,7 +14,7 @@ moonflow plan prepare WORKSPACE folder-study catalog.json 2026-07-31T00:00:00Z
 
 Use actual evaluation time and current catalog health for real work. The
 [synthetic example](../examples/directory-plan/README.md) uses the July-dated
-fixtures above; it does not qualify a live adapter.
+fixtures above. It does not qualify a live adapter.
 
 ## Explicit file selection
 
@@ -41,7 +41,7 @@ fixtures above; it does not qualify a live adapter.
   `.json` or `.request.json`. No globs, regular expressions or content sniffing.
   Each suffix starts with a dot, has 2..64 ASCII letters/digits/dots/hyphens/
   underscores, and overlapping suffixes select a file only once.
-- `recursive: false` selects direct files only; `true` includes visible nested
+- `recursive: false` selects direct files only. `true` includes visible nested
   directories. Hidden files/directories are always skipped. Directory names
   ending in a selected suffix are still directories, never inputs.
 - `id_prefix` is a safe ASCII identifier of 1..63 characters. Each generated ID
@@ -51,7 +51,7 @@ fixtures above; it does not qualify a live adapter.
 
 All source/selection references and selected files must be regular, confined
 files. Symlinked directories are never followed. A visible symlink or special
-file whose name matches a suffix fails the whole import; nonmatching symlinks
+file whose name matches a suffix fails the whole import. Nonmatching symlinks
 are skipped and listed in `skipped_symlink_refs`. The CLI examines at most 8192
 entries, at most 16 nested directory levels, and requires 1..256 matching files.
 If a limit is exceeded, choose a narrower folder or more selective suffixes.
@@ -64,14 +64,14 @@ Preview prints the exact sorted `entries`, selection, path-inventory digest,
 scan count and complete editable form. It creates no workspace state. Save
 repeats that scan and full validation before saving one ordinary v2 draft.
 Repeating identical source/paths, draft ID and timestamp is idempotent. If the
-folder gains or loses matching paths, the old draft is refused rather than
-rewritten; choose a new draft ID or use the existing plan editor.
+folder gains or loses matching paths, the old draft is refused instead of
+rewritten. Choose a new draft ID or use the existing plan editor.
 
 A saved draft stores explicit paths, not a live folder query. Reopening it does
 not rescan or silently add new files. The inventory digest covers the sorted
 path array using Flow's existing canonical JSON digest, not file contents.
 Changing bytes at the same path does not change this inventory or the saved
-draft. Ordinary preparation rechecks inputs; see the existing [captured-input preparation workflow](DESK_PLAN_PREPARATION.md)
+draft. Ordinary preparation rechecks inputs. See the existing [captured-input preparation workflow](DESK_PLAN_PREPARATION.md)
 when you need retained input bytes. Intake does not freeze
 bytes or claim a concurrent-filesystem snapshot. Avoid changing the folder
 while scanning. Re-preview before saving if another process is editing it.
@@ -86,7 +86,7 @@ Nothing in a filename is treated as an operation, permission or dependency.
 proposal. The returned graph can be imported using the existing conformant
 import command. File selection and preparation never dispatch adapters, create
 approvals, infer payload validity, accept results or report customer success.
-Check every CLI exit code before parsing or redirecting output; the inherited
+Check every CLI exit code before parsing or redirecting output. The inherited
 CLI writes error diagnostics to stdout.
 
 ## Library hosts

@@ -21,7 +21,7 @@ python3 -B scripts/graph_explorer.py WORKSPACE/source-graph.json initial.html \
 ```
 
 Later, supply that same original full source graph, the saved form and a new HTML
-filename. The form may be anywhere readable; its input artifact paths still
+filename. The form may be anywhere readable. Its input artifact paths still
 refer to the eventual native preparation workspace.
 
 ```sh
@@ -37,14 +37,14 @@ You can download the same edits immediately or continue with the ordinary
 preview/apply controls.
 
 - Pending edits are still separate. Cancel or switching items discards only
-  pending edits; saved and previously applied changes remain.
+  pending edits. Saved and previously applied changes remain.
 - Undo initially has no history. It reverses actions in this session, returning
   to the restored plan when you undo a new edit.
 - Reset all edits deliberately returns to the original source graph, including
   original criteria. This reset can itself be undone.
 - Reset view clears selection and filters without changing the plan.
 - Reopening the generated HTML restores its embedded saved snapshot. Later edits
-  only persist when downloaded; generate another resumed page from that download.
+  only persist when downloaded. Generate another resumed page from that download.
 
 Current acceptance criteria are displayed literally for the selected item. If a
 saved form changed them, the change review shows before and after. This page does
@@ -73,10 +73,10 @@ Duplicate decoded JSON keys, unknown form/edit fields, missing or duplicate work
 items, invalid string lists, unsafe input paths, noninteger/out-of-range timeouts,
 self/unknown links and cycles refuse the entire render. Strings must be nonblank
 Unicode scalar text of at most 16,384 characters. The source and saved form each
-remain bounded to 4 MiB; the native graph report remains limited to 256 nodes.
+remain bounded to 4 MiB. The native graph report remains limited to 256 nodes.
 The source and form are reread before output, and drift blocks creation. Existing
 output files are never overwritten. Work in a trusted local directory without
-concurrent adversarial replacement; these checks are not an atomic filesystem
+concurrent adversarial replacement. These checks are not an atomic filesystem
 transaction or a cryptographic signature.
 
 If the source differs, choose the original graph used by the saved form. Do not
@@ -97,7 +97,7 @@ moonflow plan prepare WORKSPACE resumed-study catalog.json EVALUATED_AT
 Native preparation still owns current catalog health, input existence, capability
 and authority validation. Resume does not access input artifacts or a run store.
 Reusing saved declarations grants no authority and makes no completion claim.
-HTML and forms include the full original source, not just displayed fields; keep
+HTML and forms include the full original source, beyond the displayed fields. Keep
 them private unless sharing is separately authorized.
 
 Try the [saved four-step study](../examples/resume-plan/README.md).
@@ -118,6 +118,6 @@ expired-health cases remain refusals.
 
 All 412 native product source/configuration inputs and the retained R700 CLI
 SHA-256 are checked before reuse. No product-native rebuild or API change is
-claimed; the standalone verifier is compiled separately. These are focused local
+claimed. The standalone verifier is compiled separately. These are focused local
 development checks, not a real-browser, visual, accessibility, external-adapter,
 installed-lifecycle, production or full-release qualification.

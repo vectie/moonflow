@@ -16,14 +16,14 @@ receipt or readable text beside the proposed edit. Check the process exit code
 before using redirected output: inherited CLI errors are printed to stdout.
 
 The [example](../examples/graph-comparison/README.md) changes one model input and
-its timeout; the report identifies the unchanged downstream `publish` item as
+its timeout. The report identifies the unchanged downstream `publish` item as
 potentially affected, while `capture` and `independent` remain outside the change.
 For recorded execution/results instead, use [compare-runs](RUN_COMPARISON.md).
 
 ## Matching and field differences
 
 The first file is before, the second is after. This is the user's chosen
-comparison; the command does not infer ancestry, chronology or readiness. Both
+comparison. The command does not infer ancestry, chronology or readiness. Both
 complete graphs must pass existing graph validation, have the same `book_id`,
 and contain unique nonblank `declaration_id` values. Each side accepts 1–256
 items and whole-number timeouts in 1–86,400,000 ms. Invalid cycles, missing
@@ -39,7 +39,7 @@ a status (`added`, `removed`, `changed`, `unchanged`) and ordered field changes.
 
 Each top-level item field is compared, including product, operation, schemas,
 authority, input paths, criteria, timeout, dependencies and unknown metadata.
-Nested values remain complete JSON values. Object key order is ignored; arrays
+Nested values remain complete JSON values. Object key order is ignored. Arrays
 retain order, duplicates, JSON types and literal string content. Field names
 are sorted lexically by UTF-16 code units. Absent and explicit null differ,
 using separate `before_present`/`after_present` flags. No domain equivalence,
@@ -55,7 +55,7 @@ nothing about the current bytes at those paths.
 
 ## Potential impact in both versions
 
-Changed and removed declarations seed the before graph; changed and added
+Changed and removed declarations seed the before graph. Changed and added
 ones seed the after graph. The existing declared-impact traversal returns the
 changed work IDs, reachable downstream IDs with shortest dependency distances,
 and unaffected IDs, each in that side's source order. New or removed edges can
@@ -73,7 +73,7 @@ prove that a downstream result is stale or reusable.
 The contract is `moonflow.declared-graph-comparison.v1`. Both graph digests use
 Flow's existing canonical JSON helper, which recursively sorts object keys by
 MoonBit's shortlex String ordering and preserves array order. This is Flow
-identity, not an RFC 8785 claim; JSON number serialization follows the existing
+identity, not an RFC 8785 claim. JSON number serialization follows the existing
 helper. The original graph's declared `source_digest` remains available among
 the compared graph fields and is never substituted for the calculated digest.
 
@@ -82,8 +82,8 @@ counts and SHA-256 digests in `input_files`, including whitespace and encoding
 bytes. Text includes the same records. File reads are separate observations,
 not an atomic filesystem snapshot. Each file is limited to 2,097,152 bytes,
 checked after a full read. Parsed graph text is limited to 1,048,576 UTF-16 code
-units and nesting depth 64. Serialization may normalize input JSON formatting;
-raw-file SHA-256 distinguishes those exact source bytes.
+units and nesting depth 64. Serialization may normalize input JSON formatting.
+Raw-file SHA-256 distinguishes those exact source bytes.
 
 Library calls:
 
@@ -95,5 +95,5 @@ Library calls:
 Library reports do not add file records because the library never reads files.
 The caller owns file containment and input acquisition. There is no new
 provider, dependency, approval workflow, file-content verification or runtime
-qualification. Cumulative qualification remains R50; this is focused authoring
+qualification. Cumulative qualification remains R50. This is focused authoring
 and exploration acceptance.

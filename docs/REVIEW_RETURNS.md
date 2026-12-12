@@ -22,7 +22,7 @@ python3 -B scripts/review_packet.py /absolute/workspace \
 ```
 
 Review the packet's original outputs and criteria. Keep the original ZIP
-unchanged; the worksheet binds its exact bytes, including any ZIP comment. An
+unchanged. The worksheet binds its exact bytes, including any ZIP comment. An
 independently re-exported or repacked ZIP needs its own worksheet, even if its
 semantic result is equal. No sharing is performed by either client.
 
@@ -42,15 +42,15 @@ Open the JSON in a text editor. Fill only these fields:
 - `review_authority_id`: an existing applicable review authority identity
 - `recorded_at`: the review's explicit UTC time, `YYYY-MM-DDTHH:MM:SSZ`
 - `decision`: either `accepted` or `rejected`
-- In every `criteria` entry, `satisfied`: an explicit JSON `true` or `false`;
-  `note`: a nonblank explanation of what was inspected or what needs revision;
-  and `evidence_refs`: exact original references selected from `available_evidence`
+- In every `criteria` entry, `satisfied`: an explicit JSON `true` or `false`.
+  `note`: a nonblank explanation of what was inspected or what needs revision.
+  And `evidence_refs`: exact original references selected from `available_evidence`
 
 Every new decision and finding starts `null`, identifiers/time/notes start empty,
 and no evidence is preselected. A satisfied finding requires at least one
 current-output reference. An accepted decision requires every finding to be
 satisfied. Rejection requires at least one unsatisfied finding and its concrete
-note; an unsatisfied finding may have no evidence reference. These are the
+note. An unsatisfied finding may have no evidence reference. These are the
 existing native review semantics, not inferred quality judgments.
 
 For example, the reviewer's completed dimension finding might look like this:
@@ -68,7 +68,7 @@ Preserve the original criterion text and order. Do not edit the packet hash,
 head/item bindings, result event ID or available evidence. The client deliberately
 supports evidence from the packet's exact current outputs only. Earlier-attempt
 files, unrelated attached notes and newly authored evidence must use the normal
-canonical review workflow. Notes and authority strings are user claims; the
+canonical review workflow. Notes and authority strings are user claims. The
 client does not validate the truth of a note, possession of an identity, grant
 ownership, authority expiry or whether a reviewer should accept the result.
 
@@ -121,19 +121,19 @@ customer acceptance, delivery approval and payment.
 
 ## Bounds, preservation and qualification
 
-Python 3.9+ standard library only; no installs or network requests. The CLI exits
+Python 3.9+ standard library only. No installs or network requests. The CLI exits
 0 with a JSON report, or 2 with the blocker on stderr. It never overwrites an
 existing worksheet/receipt, including symlinks. Parents must already exist.
 Packet and worksheet remain unchanged during preparation. Keep the caller-chosen
-worksheet destination outside canonical stores; receipt preparation enforces this
-for its workspace. The client never directly changes run events/controls/attempts. Failure during a final filesystem write can leave a partial new file;
-there is no success receipt in that case, so preserve it and choose a new path.
+worksheet destination outside canonical stores. Receipt preparation enforces this
+for its workspace. The client never directly changes run events/controls/attempts. Failure during a final filesystem write can leave a partial new file.
+There is no success receipt in that case, so preserve it and choose a new path.
 
-- Packet input: at most 88 MiB + 128 KiB; at most 128 output files, 16 MiB per
+- Packet input: at most 88 MiB + 128 KiB. At most 128 output files, 16 MiB per
   member, 64 MiB total output bytes. ZIP members are read in memory, never
   extracted. Only the existing packet member layout is supported.
-- Worksheet: at most 2 MiB and 256 distinct original criteria; at most 256
-  characters for reviewer/review/authority IDs; notes at most 16,384 characters.
+- Worksheet: at most 2 MiB and 256 distinct original criteria. At most 256
+  characters for reviewer/review/authority IDs. Notes at most 16,384 characters.
 - Native calls inherit the exporter's 8 MiB accepted-response and 0.1–300 second
   timeout limits (default 30 seconds per call). Native responses are buffered
   before the size check, so use only a trusted executable.

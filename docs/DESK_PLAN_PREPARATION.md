@@ -49,7 +49,7 @@ history. It recomputes the saved migration preview before any run persistence.
 The unchanged revision engine still requires accepted checkpoints and exact
 owner, authority, schema, criteria, input bindings and dependency eligibility.
 Opaque original bindings additionally compare captured bytes with the accepted
-input digest; mismatches invalidate rather than inherit an accepted checkpoint.
+input digest. Mismatches invalidate an accepted checkpoint instead of inheriting it.
 
 Flow writes the supported conformant import or child-revision event set and
 projection, with zero submitted attempts. The result is a stable
@@ -59,7 +59,7 @@ same retained result after fresh validation. They never reset an advanced run.
 
 The planning writer lock is process-owned and released by the operating system
 on exit. Retained files use atomic writes. An apply intent is saved before run
-persistence; retry after a lost reply completes the same intent. Changed input,
+persistence. Retry after a lost reply completes the same intent. Changed input,
 source, catalog, parent history, or expired health blocks the old apply while
 leaving the old packet available for inspection. Prepare a new request and
 review its new graph and migration preview.

@@ -25,11 +25,11 @@ after. This makes earlier attempts, unknown results, reconciliation, review
 rejection, acceptance and checkpoint reuse inspectable in one sequence.
 
 - Rows follow canonical sequence, never timestamp sorting. Timestamps remain
-  recorded values; they need not increase and are not elapsed-time measurements.
+  recorded values. They need not increase and are not elapsed-time measurements.
 - The event object contains only that event's known contract fields. Blank
-  identity or evidence fields remain blank; later attempt or review fields are
-  never attributed backward to earlier events. Decoder defaults are normalized;
-  unknown JSON extensions and original byte formatting are not preserved.
+  identity or evidence fields remain blank. Later attempt or review fields are
+  never attributed backward to earlier events. Decoder defaults are normalized.
+  Unknown JSON extensions and original byte formatting are not preserved.
 - Item snapshots contain declaration/product/operation identity, status, attempt
   count and correlation, result and digests, error/blocker, review identity,
   retained artifacts and recorded approvals. Arrays are detached snapshots.
@@ -43,7 +43,7 @@ rejection, acceptance and checkpoint reuse inspectable in one sequence.
   Conflicting duplicate IDs remain errors. Counts include all supplied events,
   all canonical applied events, and omitted exact duplicate deliveries.
 - An item filter affects rows only. The head and outcomes still describe the
-  complete run. Run-created rows are omitted by an item filter; run/book/revision
+  complete run. Run-created rows are omitted by an item filter. Run/book/revision
   source context remains in the report head. Other items' later events can mean
   the head is newer than the last selected row.
 
@@ -65,8 +65,8 @@ At most 4,096 supplied events, including duplicate deliveries, are supported.
 The CLI accepts at most 8,388,608 bytes of UTF-8 JSON and nesting depth 64. Files
 are read fully before the byte limit is checked. The pure API has the event
 count bound but no serialized byte limit. An empty event array yields an empty
-report with an explicit run ID, blank source/head strings and last sequence -1;
-it is not evidence that a graph was imported or work was completed.
+report with an explicit run ID, blank source/head strings and last sequence -1.
+It is not evidence that a graph was imported or work was completed.
 
 This is a read-only observation of one file read, not a live monitor, wall-clock
 freshness guarantee, backup/restore qualification or external adapter journey.

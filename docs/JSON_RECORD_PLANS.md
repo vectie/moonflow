@@ -52,8 +52,8 @@ There are no wildcard, JSONPath, URL-fragment or expression selectors.
   values are not coerced.
 
 An omitted or null optional mapping selector uses the described default. Once
-configured, a pointer must resolve in every record to the expected type;
-missing/null data does not silently drop a record or fall back to a default.
+configured, a pointer must resolve in every record to the expected type.
+Missing/null data does not silently drop a record or fall back to a default.
 Strings are not trimmed or split. Additional export fields are ignored.
 Unknown mapping fields are rejected, so an operation or authority selector
 cannot change the frozen source contract. Records must be objects.
@@ -64,21 +64,21 @@ Preview reads and validates the full batch and all selected local input paths,
 then prints the expanded form without creating workspace state. Save performs
 the same validation and persists one normal v2 draft. The receipt includes
 ordered record IDs, export and mapping references, raw export SHA-256 and
-canonical mapping SHA-256. Repeating an identical save is idempotent;
-conflicting rows under an existing draft ID require reopening/editing that
+canonical mapping SHA-256. Repeating an identical save is idempotent.
+Conflicting rows under an existing draft ID require reopening/editing that
 draft or choosing a new ID.
 
 The draft retains the exact source graph and materialized edits, so later
 export or mapping changes do not silently change the saved plan. The source
-bytes and import receipt are not separately archived by this command; retain
+bytes and import receipt are not separately archived by this command. Retain
 them when provenance matters. Whitespace changes to JSON alter the raw digest,
 but identical materialized rows can still reopen the same draft.
 
 Every record clones one original operation, with new declaration lineage and
 unchanged product, operation version, schemas, authority and claim ceiling.
-The batch replaces the source item set; source dependencies are not copied.
+The batch replaces the source item set. Source dependencies are not copied.
 Only explicit batch dependencies are used. `plan edit` and `plan prepare`
-continue normally; preparation checks current catalog health and input paths
+continue normally. Preparation checks current catalog health and input paths
 and produces a content-addressed graph/proposal for conformant import.
 
 ## Boundaries and verification

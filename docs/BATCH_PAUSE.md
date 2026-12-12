@@ -38,7 +38,7 @@ python3 scripts/batch_pause.py apply /absolute/workspace \
 ```
 
 `--controls-quiesced` is the operator's acknowledgement that no other controller
-will change these run controls during this command; the client cannot enforce it.
+will change these run controls during this command. The client cannot enforce it.
 The native control API has no atomic compare-and-set or shared control lock.
 In particular, its inherited `pause` action can overwrite a concurrent
 cancellation. Do not apply concurrently with another operator's control actions.
@@ -46,7 +46,7 @@ If exclusive control cannot be established, use preview only and coordinate the
 pause through the controlling host. This client does not add a dependency route
 or replace the native executable.
 
-Apply re-inspects every run rather than trusting an earlier preview. For a
+Apply re-inspects every run instead of trusting an earlier preview. For a
 nonterminal running control it invokes exactly:
 
 ```text
@@ -54,7 +54,7 @@ NATIVE_CLI control WORKSPACE RUN pause RECORDED_AT REASON
 ```
 
 There is no shell, parallel dispatch, automatic retry or implicit resume. By
-default the timestamp is current UTC; `--recorded-at YYYY-MM-DDTHH:MM:SSZ` sets an
+default the timestamp is current UTC. `--recorded-at YYYY-MM-DDTHH:MM:SSZ` sets an
 explicit recorded value. `--timeout SECONDS` bounds each native call (default 30,
 range 0.1–300). Select 1–128 distinct IDs, each 1–128 ASCII letters, digits,
 hyphens, underscores or dots, excluding `.` and `..` anywhere. This selection
@@ -81,7 +81,7 @@ The JSON report records each observed outcome, sequence, book, source/revision
 identity and previous control, then its result and confirmed new control if any.
 `all_selected_paused` is true only in apply mode when every selected control was
 observed paused. It is false for terminal/cancelled skips as well as errors.
-`completed_without_errors` can be true with terminal/cancelled skips; inspect the
+`completed_without_errors` can be true with terminal/cancelled skips. Inspect the
 per-run counts. Exit 0 means no per-run error, not that every run was paused.
 Exit 2 means a setup blocker or at least one blocked/unconfirmed result.
 
@@ -91,7 +91,7 @@ Apply creates a new JSONL receipt exclusively before any native operation and
 never overwrites an earlier receipt. Keep it outside the workspace's `.moonsuite`
 store. Each entry is flushed and fsynced. `batch-started` records the selection,
 workspace, executable path, reason and time. Each `pause-requested` is written
-before its native invocation; `run-result` records the observation afterward.
+before its native invocation. `run-result` records the observation afterward.
 `batch-finished` embeds the complete report also printed to stdout.
 
 If a process stops or receipt writing fails, an unmatched `pause-requested` is an
@@ -115,7 +115,7 @@ The focused tests run the real Python entry point against a clearly labeled
 local executable protocol fixture and inspect actual control/journal files.
 They cover preview, mixed states, partial completion, authority preservation,
 reopen, lost acknowledgements and timeouts. Source assertions anchor the client
-to the existing native command/JSON shapes; they do not execute native Flow.
+to the existing native command/JSON shapes. They do not execute native Flow.
 No native product, browser, provider, adapter effect or full restart journey was
 built or qualified for this feature. No dependencies were installed.
 

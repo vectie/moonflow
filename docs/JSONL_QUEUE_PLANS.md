@@ -16,7 +16,7 @@ moonflow plan export WORKSPACE release-queue
 
 All references are existing paths relative to one workspace. Preview validates
 all selected artifact paths but creates no workspace state. Save validates the
-whole batch before writing; a bad late record cannot save a partial draft.
+whole batch before writing. A bad late record cannot save a partial draft.
 Repeating an identical save is idempotent. A different draft at the same ID is
 refused instead of overwritten. Use a new ID or the existing plan editor.
 
@@ -39,10 +39,10 @@ Each physical line is one complete JSON object:
 {"template":"verify-template","job":{"id":"check","files":["requests/café.json"],"after":[]}}
 ```
 
-Both templates must exist in `source-graph.json`. Input ordering is preserved;
-forward dependency references are valid. The original source items are replaced
-by the queue items, rather than added to the batch. Dependencies refer only to
-new queue IDs; original template dependencies are not implicitly inherited.
+Both templates must exist in `source-graph.json`. Input ordering is preserved.
+Forward dependency references are valid. The original source items are replaced
+by the queue items instead of being added to the batch. Dependencies refer only to
+new queue IDs. Original template dependencies are not implicitly inherited.
 Every selected operation, product, schema, authority, and claim stays attached
 to that exact source template. Unmapped queue fields, even `operation` or
 `requested_authority`, cannot change those declarations.
@@ -56,9 +56,9 @@ are refused.
 
 Optional selectors:
 
-- `depends_on_pointer`: array of new queue IDs; omission/null means no dependencies
-- `acceptance_criteria_pointer`: nonempty string array; omission/null inherits the selected template's criteria
-- `timeout_ms_pointer`: integer JSON number in 1..86,400,000; omission/null inherits the selected template's timeout
+- `depends_on_pointer`: array of new queue IDs. Omission/null means no dependencies
+- `acceptance_criteria_pointer`: nonempty string array. Omission/null inherits the selected template's criteria
+- `timeout_ms_pointer`: integer JSON number in 1..86,400,000. Omission/null inherits the selected template's timeout
 
 Configured selectors must resolve in every record. Missing, null, and mistyped
 record values are errors. Values are not trimmed or split. IDs, duplicate
@@ -69,21 +69,21 @@ validation. Original source IDs cannot be reused as new queue IDs.
 
 The receipt includes the raw queue's SHA-256, canonical mapping digest, and an
 ordered list of physical line numbers, new work item IDs, and selected template
-IDs. Parser/selector errors name the physical line; graph-wide errors name the
+IDs. Parser/selector errors name the physical line. Graph-wide errors name the
 batch and relevant item/dependency. LF, CRLF, and one terminal newline are
-accepted. Blank lines, a UTF-8 BOM, and non-object lines are refused; no records
+accepted. Blank lines, a UTF-8 BOM, and non-object lines are refused. No records
 are silently skipped. Escaped newlines within a JSON string are ordinary data.
 
 Identical materialized plans remain identical even if line endings or trailing
-newline change; the receipt's raw queue digest distinguishes those exports.
+newline change. The receipt's raw queue digest distinguishes those exports.
 The mapping digest uses Flow's existing canonical plan digest, not an origin or
 authorization proof. The saved draft retains its source graph, template bindings
-and edits. It does not archive the queue or receipt; keep both for audit context.
+and edits. It does not archive the queue or receipt. Keep both for audit context.
 
 Bounds: 1..256 object lines, queue <=1,048,576 UTF-8 bytes, JSON depth 64. CLI
 source graph + mapping + queue <=2,097,152 bytes. Files are fully read before
 these byte checks. Pure API `declared_plan_from_queue_v1` bounds queue bytes and
-records; its source graph/mapping JSON values have no serialized byte limit.
+records. Its source graph/mapping JSON values have no serialized byte limit.
 
 Preparation still checks current input files and exact catalog health. Import,
 authority decisions and dispatch remain separate. This feature creates no runs,

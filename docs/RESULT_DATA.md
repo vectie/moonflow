@@ -34,7 +34,7 @@ comparing a declared batch without opening every result JSON separately.
 The mapping is a workspace-relative JSON file. `output_artifact_index` is
 zero-based in the exact matching `attempt-reconciled` event's `output_artifacts`
 list. It is not an index in the projection's cumulative retained artifacts.
-`operation` is an optional exact operation string; omitted or null includes
+`operation` is an optional exact operation string. Omitted or null includes
 all items. An unmatched operation yields a header-only CSV or empty JSON rows
 with the observed run identities retained.
 
@@ -64,8 +64,8 @@ run/item order. Each row contains:
 Waiting, active, failed, unknown and never-attempted work remains visible with
 `no-successful-attempt` and null value cells. A newly submitted attempt cannot
 reuse an earlier successful attempt's values. Current successful results may
-be review-pending, accepted or later blocked; consult `source.status` and review
-fields rather than interpreting an extracted value as acceptance.
+be review-pending, accepted or later blocked. Consult `source.status` and review
+fields instead of interpreting an extracted value as acceptance.
 
 Checkpoint reuse is reported as `checkpoint-only` with null cells. The current
 checkpoint contract carries cumulative parent evidence, which cannot identify
@@ -75,8 +75,8 @@ retained artifacts are never silently substituted.
 
 CSV metadata columns describe run/item identity, recorded status and review,
 result event, selected path and observed digest/size. Mapped columns are named
-`value:<name>`. Every mapped cell is JSON-encoded, including strings and null;
-parse each such cell as JSON after reading CSV to recover the original type.
+`value:<name>`. Every mapped cell is JSON-encoded, including strings and null.
+Parse each such cell as JSON after reading CSV to recover the original type.
 All CSV cells are quoted and embedded quotes are doubled. Import all columns
 as text in spreadsheet software, especially untrusted IDs or references that
 start with formula characters. Quoting is not formula sanitization.
@@ -109,7 +109,7 @@ or restore operation is part of the command.
 Pure embedding APIs are `result_data_sources_v1(projections, mapping)`,
 `result_data_table_v1(projections, mapping, artifacts)` and
 `result_data_csv_v1(table)`. Supply canonical consistent projections and exact
-path-to-Bytes inputs; these library functions do not perform filesystem reads.
+path-to-Bytes inputs. These library functions do not perform filesystem reads.
 The native command establishes replay and workspace containment.
 
 Try the [retained synthetic example](../examples/result-data/README.md).
