@@ -1,5 +1,7 @@
 # MoonFlow
 
+[中文文档](README_CN.md)
+
 > **Platform · local alpha orchestration engine.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for the non-agent boundary,
 > adapter requirements, recovery model and release gates.
