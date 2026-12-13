@@ -14,7 +14,7 @@ The cumulative artifacts and history also name unavailable old/unrelated files;
 they must not be copied as current outputs. The status fixture includes an
 unselected item whose criteria must not enter the packet.
 
-Run `python3 -B -m unittest discover -s scripts -p 'test_review_packet.py' -v`
+Run [the operator checks](../../scripts/flowchecks/README.md)
 from the repository root. It executes the actual exporter, reopens its ZIP and
 checks byte preservation and the reviewer-facing index. For use with a real
 configured product, see [review packets](../../docs/REVIEW_PACKETS.md).

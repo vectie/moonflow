@@ -75,7 +75,7 @@ Library APIs are `declared_graph_timing_v1(source_graph, estimates)` and
 `graph_timing_csv_v1(report)`. The CLI uses the same library calculation. Focused
 native tests cover a diamond, unequal and tied paths, zero milestones, reverse
 source order, shortcut/duplicate edges, disconnected branches, malformed
-estimates and the maximum chain. `scripts/verify_graph_timing.py` additionally
-checks real CLI JSON/CSV against an independent exhaustive-path oracle, changed
+estimates and the maximum chain. `scripts/verify.mbtx` additionally
+checks real CLI JSON/CSV against archived independent exhaustive-path results, changed
 estimates, refusals and unchanged workspace bytes. Fixtures and logs are
 retained by the verifier under its explicit workspace-parent argument.

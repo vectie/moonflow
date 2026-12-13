@@ -1,0 +1,10 @@
+import {
+  "moonbit-community/rabbita/js",
+  "vectie/moonflow/scripts/browser/dom",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/encoding/base64",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

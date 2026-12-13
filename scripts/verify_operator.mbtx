@@ -1,0 +1,509 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/x@0.5.9/crypto",
+  "hustcer/fzip@0.8.8",
+}
+----
+
+///|
+// This process serves synthetic protocol responses. It never launches the
+// engine or operates on an imported run. Only a newly created test directory
+// bearing the fixture marker may be used.
+async fn fixture(root : String, args : Array[String]) -> Unit {
+  guard args is [command, workspace, run, .. rest] &&
+    workspace == root + "/workspace with spaces" &&
+    @fs.realpath(workspace) == workspace &&
+    @fs.read_file(root + "/marker").text() == "synthetic-control-fixture" else {
+    fail("invalid fixture workspace")
+  }
+  @fs.write_file(
+    root + "/calls",
+    Json(args).stringify() + "\n",
+    append=true,
+    create_mode=OpenOrCreate,
+  )
+  if run == "prototype-r1" {
+    match (command, rest.to_owned()) {
+      ("status", []) => {
+        let projection = load("fixtures/review-packet/projection.json")
+        guard projection is Object(row) else { fail("invalid projection") }
+        if @fs.exists(root + "/stale") && @fs.exists(root + "/history-seen") {
+          row["last_sequence"] = Json(998)
+        }
+        println(projection.stringify())
+      }
+      ("run-history", ["--json", "inspect-prototype"]) => {
+        @fs.write_file(root + "/history-seen", "seen")
+        println(load("fixtures/review-packet/history.json").stringify())
+      }
+      _ => fail("review may use only selected status and history")
+    }
+    return
+  }
+  guard runs().contains(run) else { fail("unknown fixture run") }
+  let dir = workspace + "/.moonsuite/products/moonflow/runs/" + run
+  guard @fs.realpath(dir) == dir &&
+    @fs.read_file(dir + "/events.json").text() == "[\"fixture\"]" else {
+    fail("non-fixture store")
+  }
+  if command == "status" {
+    if run == "invalid" {
+      println("bad projection")
+      return
+    }
+    let doc : Json = {
+      "protocol": "moonflow.run-projection.v3",
+      "run_id": run,
+      "last_sequence": 3,
+      "outcome": if run == "terminal" {
+        "accepted"
+      } else {
+        "ready"
+      },
+      "items": [{ "work_item_id": "job" }],
+    }
+    println(doc.stringify())
+    return
+  }
+  guard command == "control" &&
+    rest.to_owned() is ["pause", stamp, reason] &&
+    ["job", "lost", "slow", "mismatch"].contains(run) else {
+    fail("invalid command or duplicate action")
+  }
+  let path = dir + "/control.json"
+  guard (
+      run == "job" &&
+      load(path) is { "state": "running", "authority_ceiling": "observe", .. }
+    ) ||
+    !@fs.exists(path) else {
+    fail("unexpected repeated pause")
+  }
+  let response : Json = {
+    "contract_id": "moonflow.run-control.v1",
+    "run_id": run,
+    "state": "paused",
+    "authority_ceiling": if run == "job" {
+      "observe"
+    } else {
+      ""
+    },
+    "reason": reason,
+    "recorded_at": stamp,
+  }
+  @fs.write_file(path, response.stringify())
+  match run {
+    "lost" => @env.exit(9)
+    "slow" => @async.sleep(2000)
+    "mismatch" => if response is Object(row) { row["run_id"] = Json("other") }
+    _ => ()
+  }
+  println(response.stringify())
+}
+
+///|
+fn runs() -> Array[String] {
+  [
+    "job", "paused", "cancelled", "terminal", "lost", "slow", "mismatch", "invalid",
+    "broken",
+  ]
+}
+
+///|
+async fn load(path : String) -> Json {
+  @json.parse(@fs.read_file(path).text(), reject_duplicate_keys=true)
+}
+
+///|
+fn digest(raw : Bytes) -> String {
+  "sha256:" + @crypto.bytes_to_hex_string(@crypto.sha256(raw))
+}
+
+///|
+priv struct Runner {
+  root : String
+  workspace : String
+  tool : String
+  fixture : String
+  mut count : Int32
+}
+
+///|
+async fn Runner::call(
+  self : Runner,
+  args : Array[String],
+  exit~ : Int32 = 0,
+  empty~ : Bool = false,
+) -> Json {
+  let result = @shell.Cmd(
+    self.tool,
+    args,
+    env={ "MOONFLOW_TEST_FIXTURE": self.root },
+    inherit_env=true,
+    stdin=Binary(b""),
+  ).output(timeout_ms=30000)
+  self.count += 1
+  let prefix = self.root + "/" + self.count.to_string()
+  @fs.write_file(prefix + ".json", Json(args).stringify())
+  @fs.write_file(prefix + ".stdout", result.stdout_bytes())
+  @fs.write_file(prefix + ".stderr", result.stderr())
+  guard result.exit_code() == exit else {
+    fail("unexpected exit at " + prefix + " " + result.stderr())
+  }
+  if empty {
+    assert_eq(result.stdout(), "")
+    Json::null()
+  } else {
+    @json.parse(result.stdout())
+  }
+}
+
+///|
+async fn pauses(r : Runner) -> Unit {
+  let store = r.workspace + "/.moonsuite/products/moonflow/runs/"
+  for run in runs() {
+    let dir = store + run
+    @fs.mkdir(dir, recursive=true)
+    @fs.write_file(dir + "/events.json", "[\"fixture\"]", create_mode=CreateNew)
+    if run == "job" || run == "paused" || run == "cancelled" {
+      let control : Json = {
+        "contract_id": "moonflow.run-control.v1",
+        "run_id": run,
+        "state": if run == "job" {
+          "running"
+        } else {
+          run
+        },
+        "authority_ceiling": "observe",
+      }
+      @fs.write_file(
+        dir + "/control.json",
+        control.stringify(),
+        create_mode=CreateNew,
+      )
+    }
+    if run == "broken" {
+      @fs.write_file(dir + "/control.json", "{}", create_mode=CreateNew)
+    }
+  }
+  let options = [
+    r.workspace,
+    "--cli",
+    r.fixture,
+    "--reason",
+    "synthetic pause",
+    "--recorded-at",
+    "2026-10-11T15:00:00Z",
+    "--timeout",
+    "0.2",
+  ]
+  let selected = [
+    "--run", "job", "--run", "paused", "--run", "cancelled", "--run", "terminal",
+  ]
+  let preview = ["batch_pause", "preview"] + options + selected
+  let apply = ["batch_pause", "apply"] + options
+  let receipt = r.root + "/receipt"
+  let aliases = ["--controls-quiesced", "--receipt", receipt]
+  ignore(r.call(apply + selected + ["--receipt", receipt], exit=2, empty=true))
+  ignore(r.call(preview + ["--run", "job"], exit=2, empty=true))
+  ignore(r.call(preview + ["--run", "../unsafe"], exit=2, empty=true))
+  ignore(
+    r.call(
+      apply + selected + ["--controls-quiesced", "--receipt", store + "invalid"],
+      exit=2,
+      empty=true,
+    ),
+  )
+  assert_false(@fs.exists(r.root + "/calls"))
+  let dry = r.call(preview)
+  assert_true(
+    dry
+    is {
+      "counts": {
+        "would-pause": 1,
+        "already-paused": 1,
+        "cancelled": 1,
+        "terminal": 1,
+        ..
+      },
+      "all_selected_paused": false,
+      ..
+    },
+  )
+  assert_true(
+    load(store + "job/control.json")
+    is { "state": "running", "authority_ceiling": "observe", .. },
+  )
+  let report = r.call(
+    apply +
+    selected +
+    aliases +
+    [
+      "--run", "lost", "--run", "slow", "--run", "mismatch", "--run", "invalid",
+      "--run", "broken", "--run", "missing",
+    ],
+    exit=2,
+  )
+  assert_true(
+    report
+    is {
+      "counts": {
+        "paused": 1,
+        "already-paused": 1,
+        "cancelled": 1,
+        "terminal": 1,
+        "unconfirmed": 3,
+        "blocked": 3,
+        ..
+      },
+      "completed_without_errors": false,
+      ..
+    },
+  )
+  assert_true(
+    load(store + "job/control.json")
+    is { "state": "paused", "authority_ceiling": "observe", .. },
+  )
+  let raw = @fs.read_file(receipt).text()
+  let rows = raw.trim().split("\n").to_array().map(line => @json.parse(line))
+  assert_true(
+    rows
+    is [
+      { "event": "batch-started", .. },
+      { "event": "pause-requested", "run_id": "job", .. },
+      { "event": "run-result", "result": "paused", .. },
+      ..,
+    ],
+  )
+  assert_true(
+    rows.last() is Some({ "event": "batch-finished", "report": value, .. }) &&
+    value == report,
+  )
+  assert_eq(
+    rows.filter(v => v is { "event": "pause-requested", .. }).length(),
+    4,
+  )
+  let calls = @fs.read_file(r.root + "/calls").text()
+  ignore(r.call(apply + selected + aliases, exit=2, empty=true))
+  assert_eq(@fs.read_file(receipt).text(), raw)
+  assert_eq(@fs.read_file(r.root + "/calls").text(), calls)
+  let reopened = r.call(
+    apply +
+    [
+      "--run",
+      "job",
+      "--run",
+      "lost",
+      "--run",
+      "slow",
+      "--run",
+      "mismatch",
+      "--controls-quiesced",
+      "--receipt",
+      receipt + "2",
+    ],
+  )
+  assert_true(
+    reopened
+    is {
+      "counts": { "already-paused": 4, .. },
+      "all_selected_paused": true,
+      ..
+    },
+  )
+  for run in runs() {
+    assert_eq(
+      @fs.read_file(store + run + "/events.json").text(),
+      "[\"fixture\"]",
+    )
+  }
+}
+
+///|
+async fn reviews(r : Runner) -> Unit {
+  let outputs = r.workspace + "/outputs/"
+  @fs.mkdir(outputs)
+  let originals = Map([])
+  for file in ["summary.txt", "metrics.json", "thumbnail.png"] {
+    let data = @fs.read_file("fixtures/review-packet/workspace/outputs/" + file).binary()
+    originals[file] = data
+    @fs.write_file(outputs + file, data, create_mode=CreateNew)
+  }
+  let packet = r.root + "/packet.zip"
+  let export_args = [
+    "review_packet",
+    r.workspace,
+    "--cli",
+    r.fixture,
+    "--run",
+    "prototype-r1",
+    "--item",
+    "inspect-prototype",
+    "--recorded-at",
+    "2026-10-11T16:00:00Z",
+    "--output",
+  ]
+  let result = r.call(export_args + [packet])
+  let raw = @fs.read_file(packet).binary()
+  assert_true(
+    result
+    is { "review_decision": Null, "artifact_count": 3, "sha256": String(h), .. } &&
+    digest(raw) == h,
+  )
+  let files = Map([])
+  for
+    pair in @fzip.unzip_sync(raw.to_fixedarray(), opts={
+      verify_checksum: true,
+    }) {
+    files[pair.0] = Bytes::from_array(pair.1)
+  }
+  assert_eq(files.length(), 6)
+  assert_eq(files["artifacts/output-0001.txt"], originals["summary.txt"])
+  assert_eq(files["artifacts/output-0002.json"], originals["metrics.json"])
+  assert_eq(files["artifacts/output-0003.png"], originals["thumbnail.png"])
+  let html = @utf8.decode(files["index.html"])
+  assert_true(
+    html.contains("Original acceptance criteria") &&
+    !html.contains("Unselected private criterion"),
+  )
+  assert_true(
+    @json.parse(@utf8.decode(files["manifest.json"]))
+    is { "history_sha256": String(h), .. } &&
+    h == digest(files["history.json"]),
+  )
+  ignore(r.call(export_args + [packet], exit=2, empty=true))
+  ignore(r.call(export_args + [packet + "2"]))
+  assert_eq(raw, @fs.read_file(packet + "2").binary())
+  let sheet = r.root + "/sheet.json"
+  ignore(r.call(["review_return", "worksheet", packet, "--output", sheet]))
+  let form = load(sheet)
+  guard form is Object(obj) &&
+    form
+    is {
+      "decision": Null,
+      "criteria": [Object(a), Object(b)],
+      "packet_sha256": String(h),
+      ..
+    } &&
+    h == digest(raw) else {
+    fail("worksheet identity or criteria lost")
+  }
+  for row in [a, b] {
+    assert_true(row["satisfied"] == Json::null())
+    row["satisfied"] = Json(true)
+    row["note"] = Json("Independent synthetic finding")
+    row["evidence_refs"] = Json(["outputs/metrics.json"])
+  }
+  let opts = [
+    "review_return",
+    "prepare",
+    packet,
+    sheet,
+    r.workspace,
+    "--cli",
+    r.fixture,
+    "--receipt",
+  ]
+  ignore(r.call(opts + ["blank.json"], exit=2, empty=true))
+  for key in ["review_id", "reviewer_id", "review_authority_id"] {
+    obj[key] = Json("synthetic-" + key)
+  }
+  obj["recorded_at"] = Json("2026-10-12T01:00:00Z")
+  obj["decision"] = Json("accepted")
+  @fs.write_file(sheet, form.stringify())
+  let accepted = r.call(opts + ["yes.json"])
+  assert_true(
+    accepted
+    is {
+      "submitted": false,
+      "review_authority_verified": false,
+      "reviewer_identity_authenticated": false,
+      "decision": "accepted",
+      ..
+    },
+  )
+  assert_true(
+    load(r.workspace + "/yes.json")
+    is {
+      "contract_id": "moonflow.acceptance-review.v1",
+      "receipt_artifact": "yes.json",
+      "run_id": "prototype-r1",
+      "work_item_id": "inspect-prototype",
+      ..
+    },
+  )
+  ignore(r.call(opts + ["yes.json"], exit=2, empty=true))
+  ignore(r.call(opts + [".moonsuite/no.json"], exit=2, empty=true))
+  obj["decision"] = Json("rejected")
+  @fs.write_file(sheet, form.stringify())
+  ignore(r.call(opts + ["conflict.json"], exit=2, empty=true))
+  b["satisfied"] = Json(false)
+  b["evidence_refs"] = Json::array([])
+  @fs.write_file(sheet, form.stringify())
+  assert_true(
+    r.call(opts + ["no.json"])
+    is { "submitted": false, "decision": "rejected", .. },
+  )
+  @fs.write_file(r.root + "/stale", "fixture")
+  ignore(r.call(opts + ["stale.json"], exit=2, empty=true))
+  for
+    name in ["stale.json", "blank.json", "conflict.json", ".moonsuite/no.json"] {
+    assert_false(@fs.exists(r.workspace + "/" + name))
+  }
+  for file, bytes in originals {
+    assert_eq(bytes, @fs.read_file(outputs + file).binary())
+  }
+  assert_eq(raw, @fs.read_file(packet).binary())
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  if @env.get_env_var("MOONFLOW_TEST_FIXTURE") is Some(root) {
+    fixture(root, args[1:].to_owned())
+    return
+  }
+  guard args is [program, tool, output] &&
+    tool.has_prefix("/") &&
+    output.has_prefix("/") else {
+    fail(
+      "supply the trusted absolute authoring executable and an absolute fresh directory",
+    )
+  }
+  @fs.mkdir(output, allow_exist=false, permission=0o700)
+  let root = @fs.realpath(output)
+  let workspace = root + "/workspace with spaces"
+  @fs.mkdir(workspace)
+  @fs.write_file(
+    root + "/marker",
+    "synthetic-control-fixture",
+    create_mode=CreateNew,
+  )
+  let runner = Runner::{
+    root,
+    workspace,
+    tool,
+    fixture: @fs.realpath(program),
+    count: 0,
+  }
+  pauses(runner)
+  reviews(runner)
+  let commands = @fs.read_file(root + "/calls")
+    .text()
+    .trim()
+    .split("\n")
+    .to_array()
+    .map(line => @json.parse(line))
+  assert_eq(commands.filter(v => v is ["control", ..]).length(), 4)
+  assert_true(
+    commands.all(v => v is ["status" | "control" | "run-history", ..]),
+  )
+  println(
+    "\{runner.count} authoring invocations, \{commands.length()} synthetic protocol calls, no live host",
+  )
+}

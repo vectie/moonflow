@@ -5,9 +5,9 @@ Inventory their shared use, inspect the exact changed input lists, then create a
 new worksheet that switches both to `references/finish-v2.json`:
 
 ```sh
-python3 -B scripts/input_rebindings.py inventory examples/input-rebindings/worksheet.csv --text
-python3 -B scripts/input_rebindings.py preview examples/input-rebindings/worksheet.csv examples/input-rebindings/rebindings.json --text
-python3 -B scripts/input_rebindings.py rebind examples/input-rebindings/worksheet.csv examples/input-rebindings/rebindings.json /tmp/moonflow-rebound-example.csv
+moon run --target native scripts/authoring -- input_rebindings inventory examples/input-rebindings/worksheet.csv --text
+moon run --target native scripts/authoring -- input_rebindings preview examples/input-rebindings/worksheet.csv examples/input-rebindings/rebindings.json --text
+moon run --target native scripts/authoring -- input_rebindings rebind examples/input-rebindings/worksheet.csv examples/input-rebindings/rebindings.json /tmp/moonflow-rebound-example.csv
 ```
 
 Use a fresh output filename. The created bytes equal checked-in `rebound.csv`;

@@ -16,7 +16,7 @@ usable artifact/authority context. A generated blank worksheet is not a review.
 Use the existing packet exporter and an already installed trusted MoonFlow CLI:
 
 ```sh
-python3 -B scripts/review_packet.py /absolute/workspace \
+moon run --target native scripts/authoring -- review_packet /absolute/workspace \
   --cli /absolute/path/to/moonflow --run prototype-r1 --item inspect-prototype \
   --output /absolute/reviews/prototype-r1.zip
 ```
@@ -31,7 +31,7 @@ semantic result is equal. No sharing is performed by either client.
 This command is fully offline and does not require a workspace or native CLI:
 
 ```sh
-python3 -B scripts/review_return.py worksheet /absolute/reviews/prototype-r1.zip \
+moon run --target native scripts/authoring -- review_return worksheet /absolute/reviews/prototype-r1.zip \
   --output /absolute/reviews/prototype-r1-findings.json
 ```
 
@@ -78,7 +78,7 @@ Back on the canonical host, choose a new workspace-relative receipt path in an
 existing directory outside `.moonsuite`:
 
 ```sh
-python3 -B scripts/review_return.py prepare \
+moon run --target native scripts/authoring -- review_return prepare \
   /absolute/reviews/prototype-r1.zip /absolute/reviews/prototype-r1-findings.json \
   /absolute/workspace --cli /absolute/path/to/moonflow \
   --receipt reviews/prototype-r1-review.json
@@ -121,7 +121,7 @@ customer acceptance, delivery approval and payment.
 
 ## Bounds, preservation and qualification
 
-Python 3.9+ standard library only; no installs or network requests. The CLI exits
+Build with MoonBit and the dependencies in moon.mod. The CLI exits
 0 with a JSON report, or 2 with the blocker on stderr. It never overwrites an
 existing worksheet/receipt, including symlinks. Parents must already exist.
 Packet and worksheet remain unchanged during preparation. Keep the caller-chosen
@@ -138,17 +138,18 @@ there is no success receipt in that case, so preserve it and choose a new path.
   timeout limits (default 30 seconds per call). Native responses are buffered
   before the size check, so use only a trusted executable.
 - Hashes establish byte identity, not signatures or trustworthy reviewer content.
-- No native compilation, native receipt submission, browser, live adapter,
+- No native receipt submission, browser, live adapter,
   MoonDesk, remote authority, provider/hardware or full-product qualification.
 
 Run focused executable tests from this repository:
 
+Set `AUTHORING` to the [built authoring executable](../scripts/flowchecks/README.md) and `FRESH_DIR` to an absolute new directory.
+
 ```sh
-python3 -B -m unittest discover -s scripts -p 'test_review_return.py' -v
-python3 -B -m unittest discover -s scripts -p 'test_review_packet.py' -v
+moon run --target native scripts/verify_operator.mbtx -- "$AUTHORING" "$FRESH_DIR"
 ```
 
-Tests execute the real Python exporter and return CLI, reopen actual ZIPs and
+Tests execute the real MoonBit exporter and return CLI, reopen actual ZIPs and
 receipt files, independently assert the existing native schema, preserve source
 bytes, exercise both explicit decisions and current-result changes, and inspect
 every requested native command. The native read process is a labeled retained

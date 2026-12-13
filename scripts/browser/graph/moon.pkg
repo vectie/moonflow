@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/string",
+  "vectie/moonflow/scripts/topology",
+  "moonbit-community/rabbita/js",
+  "vectie/moonflow/scripts/browser/dom",
+  "moonbitlang/core/json",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

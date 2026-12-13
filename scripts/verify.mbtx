@@ -1,0 +1,310 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/x@0.5.9/crypto",
+  "hustcer/fzip@0.8.8",
+}
+----
+
+///|
+#derive(FromJson)
+priv struct Probe {
+  label : String
+  argv : Array[String]
+  status : Int32
+  stdout : String
+  stdout_size : Int32
+  stderr : String
+  after : String
+  changed : Bool
+}
+
+///|
+fn hash(data : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(data))
+}
+
+///|
+fn normalize(data : Bytes, root : String) -> Bytes {
+  let text = @utf8.decode(data) catch { _ => return data }
+  @utf8.encode(text.replace_all(old=root, new="@WORKSPACE@"))
+}
+
+///|
+async fn snapshot(
+  root : String,
+  dir : String,
+  items : Map[String, String],
+) -> Unit {
+  let names = @fs.readdir(root + dir, include_hidden=true, include_special=true)
+  names.sort()
+  for name in names {
+    if name == "." || name == ".." {
+      continue
+    }
+    let path = dir + "/" + name
+    let full = root + path
+    let key = path[1:].to_owned()
+    match @fs.kind(full, follow_symlink=false) {
+      Directory => {
+        items[key] = "directory"
+        snapshot(root, path, items)
+      }
+      SymLink => {
+        let target = @shell.Cmd("readlink", [full])
+          .output()
+          .stdout()
+          .trim()
+          .to_owned()
+        items[key] = "symlink:" + target
+      }
+      Pipe => items[key] = "fifo"
+      Regular => {
+        let data = normalize(@fs.read_file(full).binary(), root)
+        let digest = hash(data)
+        items[key] = digest
+      }
+      _ => fail("unknown file kind")
+    }
+  }
+}
+
+///|
+async fn restore(
+  root : String,
+  before : Map[String, String],
+  bundle : Map[String, Bytes],
+) -> Unit {
+  @fs.mkdir(root, permission=0o700, allow_exist=false)
+  for name, kind in before {
+    let parts = name.split("/").to_array()
+    guard !name.contains("\\") &&
+      parts.all(p => p != "" && p != "." && p != "..") else {
+      fail("unsafe fixture path")
+    }
+    if parts.length() > 1 {
+      let parent = parts[:parts.length() - 1]
+        .to_owned()
+        .map(s => s.to_owned())
+        .join("/")
+      guard before.get(parent) == Some("directory") else {
+        fail("invalid parent fixture")
+      }
+    }
+    let path = root + "/" + name
+    match kind {
+      "directory" => @fs.mkdir(path, permission=0o700, allow_exist=false)
+      "fifo" => @shell.Cmd("mkfifo", [path]).run()
+      "symlink:nested"
+      | "symlink:../absent.json"
+      | "symlink:../requests/compact.json" => {
+        guard parts.length() > 1 else { fail("unsafe symlink location") }
+        @fs.symlink(target=kind[8:], path)
+      }
+      _ => {
+        guard bundle.get("objects/" + kind) is Some(data) else {
+          fail("unknown object " + kind)
+        }
+        let bytes = @utf8.encode(
+          @utf8.decode(data).replace_all(old="@WORKSPACE@", new=root),
+        ) catch {
+          _ => data
+        }
+        @fs.write_file(path, bytes, permission=0o600, create_mode=CreateNew)
+      }
+    }
+  }
+}
+
+///|
+async fn verify(
+  cli : String,
+  dir : String,
+  probe : Probe,
+  before : Map[String, String],
+  bundle : Map[String, Bytes],
+) -> Unit {
+  let root = dir + "/workspace"
+  @fs.mkdir(dir, allow_exist=false, permission=0o700)
+  restore(root, before, bundle)
+  let observed = Map([])
+  snapshot(root, "", observed)
+  guard before == observed else { fail("input tree differs") }
+  guard probe.argv
+    is ([
+      "plan",
+      "edit"
+      | "export"
+      | "export-worksheet"
+      | "from-directory"
+      | "from-matrix"
+      | "from-payloads"
+      | "from-waves"
+      | "from-worksheet"
+      | "inspect"
+      | "prepare"
+      | "preview-directory"
+      | "preview-matrix"
+      | "preview-payloads"
+      | "preview-waves"
+      | "preview-worksheet",
+      "@WORKSPACE@",
+      ..,
+    ]
+    | [
+      "compile-capability-catalog",
+      "@WORKSPACE@/capability-source-bundle.json",
+    ]
+    | [
+      "graph-map"
+      | "compare-graphs"
+      | "graph-route"
+      | "graph-timing"
+      | "import-conformant-graph"
+      | "result-data"
+      | "status",
+      "@WORKSPACE@",
+      ..,
+    ]) else {
+    fail("unexpected command")
+  }
+  for arg in probe.argv {
+    guard !arg.has_prefix("/") &&
+      (!arg.contains("\\") || arg == "capture \"λ\\n\"") &&
+      (
+        !arg.contains("../") ||
+        arg == "../unsafe" ||
+        arg == "../graph.json" ||
+        arg == "../outside.json"
+      ) else {
+      fail("unexpected path")
+    }
+  }
+  let args = probe.argv.map(arg => arg.replace_all(old="@WORKSPACE@", new=root))
+  let result = @shell.Cmd(cli, args, stdin=Binary(b"")).output(
+    timeout_ms=60000,
+    max_output_bytes=48000000,
+  )
+  let out = normalize(result.stdout_bytes(), root)
+  let reason = match
+    result.stderr().split("@vectie/moonflow FAILED: ").to_array() {
+    [_, reason] => reason.to_owned()
+    _ => result.stderr()
+  }
+  let err = normalize(@utf8.encode(reason), root)
+  @fs.write_file(dir + "/stdout", result.stdout_bytes(), create_mode=CreateNew)
+  @fs.write_file(dir + "/stderr", result.stderr(), create_mode=CreateNew)
+  let after = Map([])
+  snapshot(root, "", after)
+  guard probe.status == result.exit_code() &&
+    probe.stdout_size == out.length() &&
+    probe.stdout == hash(out) &&
+    probe.stderr == hash(err) else {
+    fail("unexpected response in " + dir)
+  }
+  guard (before != after) == probe.changed &&
+    hash(@utf8.encode(Json(after).stringify(escape_slash=false))) == probe.after else {
+    fail("unexpected workspace mutation in " + dir)
+  }
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.length() == 5 || args.length() == 6 else {
+    fail("--cli ABSOLUTE_EXE --workspace-parent FRESH_OUTPUT_DIR [SUITE]")
+  }
+  guard args[1] == "--cli" &&
+    args[3] == "--workspace-parent" &&
+    args[2].has_prefix("/") &&
+    args[4].has_prefix("/") else {
+    fail("use absolute paths")
+  }
+  let cli = args[2]
+  let dest = args[4]
+  let archive = @fs.read_file("scripts/flowchecks/inputs.zip").binary()
+  guard hash(archive) ==
+    "dc9d19950df96dbc0cbc32ee0ee92549e126046438930e0e65bc76d47c7b9508" else {
+    fail("fixture archive digest mismatch")
+  }
+  let bundle = Map([])
+  for
+    item in @fzip.unzip_sync(archive.to_fixedarray(), opts={
+      verify_checksum: true,
+    }) {
+    let (name, raw) = item
+    let data = Bytes::from_array(raw)
+    guard !bundle.contains(name) &&
+      (name.has_prefix("snapshots/") || name == "objects/" + hash(data)) else {
+      fail("invalid input object")
+    }
+    bundle[name] = data
+  }
+  @fs.mkdir(dest, permission=0o700, allow_exist=false)
+  let mut total = 0
+  let mut failed = 0
+  let mut refused = 0
+  let mut changed = 0
+  for
+    suite in [
+      "directory_plan", "graph_comparison", "graph_route", "graph_timing", "matrix_plan",
+      "payload_plan", "plan_worksheet", "result_data", "wave_plan", "worksheet_merge",
+    ] {
+    if args.length() == 6 && args[5] != suite {
+      continue
+    }
+    let lines = @fs.read_file("scripts/flowchecks/cases/" + suite + ".jsonl")
+      .text()
+      .split("\n")
+      .to_array()
+    let snapshots = @utf8.decode(bundle["snapshots/" + suite + ".jsonl"])
+      .split("\n")
+      .to_array()
+    guard lines.length() == snapshots.length() else {
+      fail("invalid suite row count")
+    }
+    let mut count = 0
+    for i, line in lines {
+      if line.is_empty() {
+        continue
+      }
+      let probe : Probe = @json.from_json(
+        @json.parse(line, reject_duplicate_keys=true),
+      )
+      let before : Map[String, String] = @json.from_json(
+        @json.parse(snapshots[i], reject_duplicate_keys=true),
+      )
+      count += 1
+      total += 1
+      if probe.status != 0 {
+        refused += 1
+      }
+      if probe.changed {
+        changed += 1
+      }
+      verify(
+        cli,
+        dest + "/" + suite + "-" + count.to_string(),
+        probe,
+        before,
+        bundle,
+      ) catch {
+        e => {
+          failed += 1
+          println("FAILED " + probe.label + " " + e.to_string())
+        }
+      }
+    }
+    println(suite + " " + count.to_string())
+  }
+  guard total > 0 && failed == 0 && (args.length() == 6 || total == 212) else {
+    fail("\{failed} failures from \{total} cases")
+  }
+  println(
+    "\{total} passed, \{refused} expected refusals, \{changed} expected workspace changes",
+  )
+}

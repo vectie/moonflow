@@ -227,8 +227,8 @@ directories under `~/Workspace`.
 The restart invariant is fault-injected at all three post-action boundaries:
 
 ```text
-python3 scripts/unattended_recovery_smoke.py harness \
-  _build/native/debug/build/cmd/main/main.exe
+moon run --target native scripts/recovery -- harness \
+  _build/native/debug/build/vectie/moonflow/cmd/main/main.exe
 ```
 
 The first three launches are deliberately killed after result, product
@@ -349,7 +349,7 @@ Render an existing `graph-map --json` export as a single HTML page with work
 search, product filters and selected prerequisite/downstream closure views:
 
 ```sh
-python3 scripts/graph_explorer.py graph-map.json graph-explorer.html
+moon run --target native scripts/authoring -- graph_explorer graph-map.json graph-explorer.html
 ```
 
 See [offline graph exploration](docs/GRAPH_EXPLORER.md) and the
@@ -364,9 +364,9 @@ replacements, and write a new source-bound CSV for the existing native worksheet
 planner:
 
 ```sh
-python3 -B scripts/input_rebindings.py inventory worksheet.csv --text
-python3 -B scripts/input_rebindings.py preview worksheet.csv rebindings.json --text
-python3 -B scripts/input_rebindings.py rebind worksheet.csv rebindings.json rebound.csv
+moon run --target native scripts/authoring -- input_rebindings inventory worksheet.csv --text
+moon run --target native scripts/authoring -- input_rebindings preview worksheet.csv rebindings.json --text
+moon run --target native scripts/authoring -- input_rebindings rebind worksheet.csv rebindings.json rebound.csv
 ```
 
 See [shared input rebindings](docs/INPUT_REBINDINGS.md) for the exact mapping and

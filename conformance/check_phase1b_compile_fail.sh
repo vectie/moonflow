@@ -353,9 +353,9 @@ do
   rm -f "$work/$fixture.mbt"
 done
 
-if python3 "$root/conformance/check_phase1c_package_graph.py" \
+if (cd "$root" && moon run --target native conformance/gate -- package-graph \
   --probe-private-import-manifest \
-  "$fixture_root/private_internal_import.moon.pkg.fixture" \
+  "$fixture_root/private_internal_import.moon.pkg.fixture") \
   >"$work/private_internal_import.log" 2>&1
 then
   echo "PHASE1B_COMPILE_FAIL: fixture unexpectedly passed: private_internal_import" >&2

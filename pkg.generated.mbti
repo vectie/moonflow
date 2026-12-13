@@ -192,6 +192,8 @@ pub fn owner_summary_v1(RunProjection) -> OwnerSummaryV1
 
 pub fn path_is_within_workspace(String, String) -> Bool
 
+pub fn plan_csv_records(String, preserve_quoted_cr? : Bool) -> Array[Array[String]] raise
+
 pub fn prepare_declared_plan_v1(DeclaredPlanDraftV1, CapabilityCatalogV1, String, input_capture_digest? : String) -> PreparedDeclaredPlanV1 raise
 
 pub fn preview_declared_plan_revision_v1(DeclaredPlanDraftV1, PreparedDeclaredPlanV1, RunProjection, String, String, input_digests? : Map[String, String]) -> RunRevisionResult raise

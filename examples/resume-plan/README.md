@@ -10,8 +10,8 @@ requests.
 From the repository root:
 
 ```sh
-python3 -B scripts/graph_explorer.py examples/plan-worksheet/source-graph.json \
-  /new/resumed-study.html --author --cli /trusted/pinned/moonflow \
+moon run --target native scripts/authoring -- graph_explorer examples/plan-worksheet/source-graph.json \
+  /new/resumed-study.html --author --cli "$MOONFLOW_CLI" --cli-sha256 "$CLI_SHA256" \
   --resume examples/resume-plan/saved-form.json
 ```
 

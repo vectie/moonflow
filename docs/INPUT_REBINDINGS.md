@@ -13,18 +13,18 @@ preparation. It does not determine checkpoint reuse or edit accepted history.
 
 ## Inspect, preview, save, then use the existing planner
 
-Use Python 3.9+ with the standard library. No installation or server is needed.
+Run these commands from the MoonFlow checkout with MoonBit installed. No installation or server is needed.
 From the repository, with a separately installed trusted native CLI:
 
 ```sh
 moonflow plan export-worksheet WORKSPACE source-graph.json > WORKSPACE/worksheet.csv && \
-  python3 -B scripts/input_rebindings.py inventory WORKSPACE/worksheet.csv --text
-python3 -B scripts/input_rebindings.py inventory WORKSPACE/worksheet.csv
+  moon run --target native scripts/authoring -- input_rebindings inventory WORKSPACE/worksheet.csv --text
+moon run --target native scripts/authoring -- input_rebindings inventory WORKSPACE/worksheet.csv
 ```
 
 Check the native command's exit status: native diagnostics may use stdout. Shell
 redirection can create a partial file before a command fails; use a fresh path
-for the export. The Python client never invokes a native command itself.
+for the export. The worksheet tool reads only the named input files.
 
 Inventory JSON contains the exact `worksheet_sha256`, the reported original
 `source_graph_digest`, and each input's consuming work IDs and products. References
@@ -49,9 +49,9 @@ Create `rebindings.json` with the exact digest from the inventory you inspected:
 Then preview the complete affected input lists and write a new CSV:
 
 ```sh
-python3 -B scripts/input_rebindings.py preview WORKSPACE/worksheet.csv rebindings.json --text
-python3 -B scripts/input_rebindings.py preview WORKSPACE/worksheet.csv rebindings.json
-python3 -B scripts/input_rebindings.py rebind WORKSPACE/worksheet.csv rebindings.json WORKSPACE/rebound.csv
+moon run --target native scripts/authoring -- input_rebindings preview WORKSPACE/worksheet.csv rebindings.json --text
+moon run --target native scripts/authoring -- input_rebindings preview WORKSPACE/worksheet.csv rebindings.json
+moon run --target native scripts/authoring -- input_rebindings rebind WORKSPACE/worksheet.csv rebindings.json WORKSPACE/rebound.csv
 moonflow plan preview-worksheet WORKSPACE source-graph.json rebound.csv rebound-study RECORDED_AT
 moonflow plan from-worksheet WORKSPACE source-graph.json rebound.csv rebound-study RECORDED_AT
 moonflow plan inspect WORKSPACE rebound-study
@@ -109,9 +109,7 @@ quoted multiline cells and LF/CRLF. It checks a single source identity, distinct
 work IDs, basic required cells, string-array shapes and the timeout range. It is
 not a replacement for the native graph parser: graph membership, cycles,
 source identity recomputation, catalog conformance and current file status are
-left to native preview/preparation. CSV wrappers are read with Python's standard
-CSV parser and emitted in the native-compatible quoted format; this does not
-claim identical rejection behavior for every malformed CSV spelling.
+left to native preview/preparation. The native CSV parser preserves quoted carriage returns.
 
 Limits: 1..256 rows; 1,048,576 UTF-16 units per input/output worksheet; 4 MiB per
 selected input file; 1..256 exact replacements. Output growth is bounded before
@@ -127,7 +125,7 @@ proof, review decision, accepted artifact or customer outcome.
 ## Focused verification
 
 ```sh
-python3 -B scripts/test_input_rebindings.py
+moon test --target native scripts/authoring
 ```
 
 Twelve functional tests include the existing captured native worksheet export

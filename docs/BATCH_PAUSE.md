@@ -2,7 +2,7 @@
 
 When an adapter is unavailable or an incident needs operator inspection, use one
 explicit batch to pause the affected runs instead of issuing and checking many
-individual controls. This is a Python 3.9+ operator client for the existing
+individual controls. This is a MoonBit operator client for the existing
 MoonFlow native CLI. It is not another runtime, event replay engine or scheduler.
 It does not discover runs or choose which work should stop.
 
@@ -13,7 +13,7 @@ same workspace it operates on. Repeat `--run` for each exact imported run ID.
 The reason is operator-supplied incident context, never execution permission.
 
 ```sh
-python3 scripts/batch_pause.py preview /absolute/workspace \
+moon run --target native scripts/authoring -- batch_pause preview /absolute/workspace \
   --cli /absolute/path/to/moonflow \
   --run release-render --run release-summary \
   --reason 'Adapter outage; inspect before resuming'
@@ -30,7 +30,7 @@ controllers from changing these selected runs' controls. Then apply with that
 explicit acknowledgement and a fresh receipt path whose parent already exists:
 
 ```sh
-python3 scripts/batch_pause.py apply /absolute/workspace \
+moon run --target native scripts/authoring -- batch_pause apply /absolute/workspace \
   --cli /absolute/path/to/moonflow \
   --run release-render --run release-summary \
   --reason 'Adapter outage; inspect before resuming' \
@@ -111,16 +111,18 @@ reads and writes are not an atomic fleet snapshot. A later action can change
 control after this observation. Internal acceptance, customer approval and cash
 receipt remain separate.
 
-The focused tests run the real Python entry point against a clearly labeled
+The focused tests run the real MoonBit entry point against a clearly labeled
 local executable protocol fixture and inspect actual control/journal files.
 They cover preview, mixed states, partial completion, authority preservation,
 reopen, lost acknowledgements and timeouts. Source assertions anchor the client
 to the existing native command/JSON shapes; they do not execute native Flow.
-No native product, browser, provider, adapter effect or full restart journey was
-built or qualified for this feature. No dependencies were installed.
+No live product, browser, provider, adapter effect or full restart journey was
+qualified by this fixture.
+
+Set `AUTHORING` to the [built authoring executable](../scripts/flowchecks/README.md) and `FRESH_DIR` to an absolute new directory.
 
 ```sh
-python3 -B -m unittest discover -s scripts -p 'test_batch_pause.py' -v
+moon run --target native scripts/verify_operator.mbtx -- "$AUTHORING" "$FRESH_DIR"
 ```
 
 This implements a bounded MF-W05 operator action and supports MOONFLOW-B03's

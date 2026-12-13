@@ -11,7 +11,7 @@ SHA-256, matching the simple source's plan-identity representation.
 From the repository root:
 
 ```sh
-python3 scripts/graph_explorer.py examples/graph-explorer/graph-map.json /tmp/publication-explorer.html
+moon run --target native scripts/authoring -- graph_explorer examples/graph-explorer/graph-map.json /tmp/publication-explorer.html
 ```
 
 Open the new HTML. Select `publish`, then **Selected + all prerequisites**:

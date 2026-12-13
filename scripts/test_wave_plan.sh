@@ -12,4 +12,8 @@ cd "$SOURCE"
 moon check --frozen --target native --target-dir "$TARGET"
 flock "$MOON_NATIVE_LOCK" moon test wave_plan_test.mbt --frozen --target native --strip -j 1 --target-dir "$TARGET"
 flock "$MOON_NATIVE_LOCK" moon build cmd/main --frozen --target native --strip -j 1 --target-dir "$TARGET"
-python3 "$SOURCE/scripts/verify_wave_plan.py" --cli "$TARGET/native/debug/build/cmd/main/main.exe" --workspace-parent "$WORKER_ROOT/fixtures"
+CLI="$TARGET/native/debug/build/vectie/moonflow/cmd/main/main.exe"
+if [[ ! -x "$CLI" ]]; then CLI="$TARGET/native/debug/build/cmd/main/main.exe"; fi
+mkdir -p "$WORKER_ROOT/fixtures"
+RUN="$(mktemp -d "$WORKER_ROOT/fixtures/wave-plan-XXXXXX")"
+flock "$MOON_NATIVE_LOCK" moon run --target native --target-dir "$TARGET/verification" scripts/verify.mbtx -- --cli "$CLI" --workspace-parent "$RUN/cases" wave_plan

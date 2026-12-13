@@ -1,0 +1,19 @@
+import {
+  "vectie/moonflow/scripts/topology",
+  "hustcer/fzip",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/async",
+  "moonbitlang/x/time",
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
+  "vectie/moonflow",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

@@ -1,39 +1,77 @@
-///|
+----
 import {
-  "moonbitlang/async@0.19.4",
-  "moonbitlang/async@0.19.4/fs",
-  "moonbitlang/async@0.19.4/io",
-  "moonbitlang/async@0.19.4/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.4.50/crypto",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/io",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/x@0.5.9/crypto",
+}
+----
+
+///|
+const STAMP : String = "2026-07-31T00:00:00Z"
+
+///|
+const RETAINED : String = "269fee483db73a215c799845a21ddbbcee4986c269bba3743e41b59ba49b564e"
+
+///|
+fn field(doc : Json, name : String) -> Json raise {
+  guard doc is Object(m) && m.get(name) is Some(value) else {
+    fail("missing field " + name)
+  }
+  value
 }
 
 ///|
-fn field(value : Json, key : String) -> Json raise {
-  guard value is Object(fields) && fields.get(key) is Some(found) else {
-    fail("missing field: " + key)
-  }
-  found
+fn text(doc : Json, name : String) -> String raise {
+  guard field(doc, name) is String(value) else { fail("expected text " + name) }
+  value
 }
 
 ///|
-fn text(value : Json, key : String) -> String raise {
-  guard field(value, key) is String(found) else {
-    fail("expected string: " + key)
-  }
-  found
+fn digest(raw : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(raw))
 }
 
 ///|
 async fn save(path : String, value : &@io.Data) -> Unit {
-  @fs.write_file(path, value, create_mode=@fs.CreateNew)
+  @fs.write_file(path, value, create_mode=CreateNew, permission=0o600)
 }
 
 ///|
-struct Runner {
+async fn read(path : String) -> Json {
+  @json.parse(
+    @fs.read_file(path).text(),
+    preserve_number_repr=true,
+    reject_duplicate_keys=true,
+  )
+}
+
+///|
+priv struct Runner {
   workspace : String
+  cli : String
+  author : String
+  browser : String
+  checks : String
+  pin : String
+  fresh : Bool
   calls : Array[Json]
+}
+
+///|
+async fn reserve(path : String) -> Unit {
+  let out = @shell.Cmd("df", ["-Pk", path]).output()
+  out.check()
+  let row = out.stdout().trim().split("\n").to_array().last().unwrap()
+  let values = row.split(" ").filter(s => !s.is_empty()).collect()
+  guard values.length() >= 4 && @string.parse_int64(values[3]) >= 4214784L else {
+    fail("retained verification requires 4 GiB plus 20 MiB free")
+  }
 }
 
 ///|
@@ -41,201 +79,388 @@ async fn Runner::run(
   self : Runner,
   program : String,
   args : Array[String],
-  fails? : Bool = false,
+  fails~ : Bool = false,
 ) -> String {
-  let (status, out, err) = @process.collect_output(program, args)
-  let index = self.calls.length() + 1
-  save(self.workspace + "/logs/\{index}.stdout", out)
-  save(self.workspace + "/logs/\{index}.stderr", err)
+  let cmd = if !self.fresh {
+    reserve(self.workspace)
+    guard @env.get_env_var("MOON_NATIVE_LOCK") is Some(lock) else {
+      fail("retained verification requires MOON_NATIVE_LOCK")
+    }
+    @shell.Cmd("flock", [lock, program] + args, stdin=Binary(b""))
+  } else {
+    @shell.Cmd(program, args, stdin=Binary(b""))
+  }
+  let output = cmd.output(timeout_ms=90000, max_output_bytes=16777216)
+  let prefix = self.workspace + "/logs/" + (self.calls.length() + 1).to_string()
+  save(prefix + ".stdout", output.stdout_bytes())
+  save(prefix + ".stderr", output.stderr())
   self.calls.push({
-    "program": program.to_json(),
-    "args": args.to_json(),
-    "exit": status.to_json(),
-    "expected_failure": fails.to_json(),
+    "program": program,
+    "args": Json(args),
+    "exit": output.exit_code(),
+    "expected_failure": fails,
   })
   @fs.write_file(
     self.workspace + "/logs/commands.json",
-    self.calls.to_json().stringify(indent=2),
-    create_mode=@fs.CreateOrTruncate,
+    Json(self.calls).stringify(indent=2),
   )
+  guard (output.exit_code() != 0) == fails && output.exit_code() >= 0 else {
+    fail("unexpected command status at " + prefix + " " + output.stderr())
+  }
+  output.stdout()
+}
+
+///|
+async fn Runner::render(
+  self : Runner,
+  name : String,
+  saved~ : String = "",
+  fails~ : Bool = false,
+) -> Json {
+  let args = [
+    "graph_explorer",
+    self.workspace + "/source-graph.json",
+    self.workspace + "/" + name + ".html",
+    "--author",
+    "--cli",
+    self.cli,
+  ]
+  if self.fresh {
+    args.push("--cli-sha256")
+    args.push(self.pin)
+  }
+  if saved != "" {
+    args.push("--resume")
+    args.push(self.workspace + "/" + saved + ".json")
+  }
+  let raw = self.run(self.author, args, fails~)
+  if fails {
+    assert_false(@fs.exists(self.workspace + "/" + name + ".html"))
+    return Json::null()
+  }
+  let report = @json.parse(raw)
+  assert_true(report is { "authoring": true, "dispatched": false, .. })
+  if saved != "" {
+    let sha = digest(
+      @fs.read_file(self.workspace + "/" + saved + ".json").binary(),
+    )
+    assert_eq(text(report, "resumed_form_sha256"), "sha256:" + sha)
+  }
+  report
+}
+
+///|
+// Only exercise local synthetic pages produced in this private directory. The
+// instrumented copy captures the real Blob in memory and prevents a file dialog.
+async fn Runner::exercise(
+  self : Runner,
+  mode : String,
+  page : String,
+  output~ : String = "",
+) -> Unit {
+  let root = self.workspace
+  let html = @fs.read_file(root + "/" + page + ".html").text()
+  let copy = root + "/logs/fixture-" + mode + ".html"
+  let marker = "<output id=\"test-mode\">" +
+    mode +
+    "</output><output id=\"test-result\">waiting</output>"
+  save(
+    copy,
+    html + marker + "<script type=\"module\">" + self.checks + "</script>",
+  )
+  let url = "file://" +
+    copy
+    .replace_all(old="%", new="%25")
+    .replace_all(old="#", new="%23")
+    .replace_all(old="?", new="%3f")
+    .replace_all(old=" ", new="%20")
+  let dom = self.run(self.browser, [
+    "--headless",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-extensions",
+    "--disable-sync",
+    "--disable-gpu",
+    "--disable-component-update",
+    "--disable-breakpad",
+    "--disable-crash-reporter",
+    "--disable-default-apps",
+    "--host-resolver-rules=MAP * ~NOTFOUND",
+    "--proxy-server=http://127.0.0.1:1",
+    "--user-data-dir=" + root + "/logs/browser-profile",
+    "--virtual-time-budget=3000",
+    "--dump-dom",
+    url,
+  ])
+  guard dom.split("<output id=\"test-result\">").to_array() is [_, tail] else {
+    fail("missing browser result for " + mode)
+  }
+  let result = tail.split("</output>").to_array()[0]
+  guard result.has_prefix("pass-") else { fail(mode + " " + result.to_owned()) }
+  if output != "" {
+    let data = @base64.decode(result[5:])
+    let source = @fs.read_file(root + "/source-graph.json").text()
+    guard @utf8.decode(data).contains(
+      "\"source_graph\":" + source + ",\"edits\":",
+    ) else {
+      fail("source bytes changed in downloaded plan")
+    }
+    save(root + "/" + output + ".json", data)
+  }
+}
+
+///|
+async fn Runner::planner(self : Runner, file : String, name : String) -> Unit {
+  let root = self.workspace
+  let form = read(root + "/" + file + ".json")
+  let source = read(root + "/source-graph.json")
+  assert_eq(field(form, "source_graph"), source)
+  let from_form = ["plan", "from-form", root, file + ".json", name, STAMP]
+  let draft = @json.parse(self.run(self.cli, from_form))
   assert_eq(
-    status != 0,
-    fails,
-    msg=program + " " + args.join(" ") + "\n" + out.text() + err.text(),
+    @json.parse(self.run(self.cli, ["plan", "inspect", root, name])),
+    draft,
   )
-  out.text()
+  let draft_path = root +
+    "/.moonsuite/products/moonflow/plan-drafts/" +
+    name +
+    ".json"
+  let saved = @fs.read_file(draft_path).binary()
+  assert_eq(@json.parse(self.run(self.cli, from_form)), draft)
+  assert_eq(@fs.read_file(draft_path).binary(), saved)
+  guard draft is { "items": Array(items), "preparation_dispatches": false, .. } &&
+    form is { "edits": Array(edits), .. } &&
+    source is { "items": Array(originals), .. } else {
+    fail("invalid draft or edits")
+  }
+  assert_eq(items.length(), edits.length())
+  let templates : Map[String, String] = match form {
+    { "added_templates": values, .. } => @json.from_json(values)
+    _ => Map([])
+  }
+  let declarations = Set([])
+  for i, item in items {
+    let id = text(item, "work_item_id")
+    let template = templates.get(id).unwrap_or(id)
+    guard originals.filter(value => {
+        value is { "work_item_id": String(key), .. } && key == template
+      })
+      is [Object(original)] else {
+      fail("unknown operation template")
+    }
+    for
+      key in [
+        "work_item_id", "input_artifacts", "depends_on", "acceptance_criteria", "timeout_ms",
+      ] {
+      assert_eq(field(item, key), field(edits[i], key))
+    }
+    for key, value in original {
+      if ![
+          "work_item_id", "input_artifacts", "depends_on", "acceptance_criteria",
+          "timeout_ms", "declaration_id",
+        ].contains(key) {
+        assert_eq(field(item, key), value)
+      }
+    }
+    let declaration = text(item, "declaration_id")
+    if templates.contains(id) {
+      for other in originals {
+        assert_true(declaration != text(other, "declaration_id"))
+      }
+    } else {
+      assert_eq(field(item, "declaration_id"), original["declaration_id"])
+    }
+    assert_false(declarations.contains(declaration))
+    declarations.insert(declaration)
+  }
+  let prepare = ["plan", "prepare", root, name, "catalog.json", STAMP]
+  let prepared = @json.parse(self.run(self.cli, prepare))
+  assert_eq(field(prepared, "dispatched"), false)
+  let child = root + "/" + text(prepared, "graph_ref")
+  let proposal = read(root + "/" + text(prepared, "proposal_ref"))
+  assert_eq(field(proposal, "dispatch_requested"), false)
+  assert_eq(field(proposal, "parent_graph_id"), field(source, "graph_id"))
+  assert_true(field(read(child), "graph_id") != field(source, "graph_id"))
+  assert_eq(field(read(child), "items"), Json(items))
+  let bytes = @fs.read_file(child).binary()
+  assert_eq(prepared, @json.parse(self.run(self.cli, prepare)))
+  ignore(
+    self.run(
+      self.cli,
+      ["plan", "prepare", root, name, "catalog.json", "2026-08-02T00:00:00Z"],
+      fails=true,
+    ),
+  )
+  assert_eq(@fs.read_file(child).binary(), bytes)
+  assert_eq(@fs.read_file(draft_path).binary(), saved)
+}
+
+///|
+async fn Runner::refusals(self : Runner) -> Unit {
+  let root = self.workspace
+  let path = root + "/continued-form.json"
+  let source = @fs.read_file(path).text()
+  for
+    pair in [
+      (
+        "criterion", "Review the exact root artifact", "Changed source criterion",
+      ),
+      ("annotation", "9007199254740993", "9007199254740992"),
+    ] {
+    let wrong = source.replace(old=pair.1, new=pair.2)
+    assert_true(wrong != source)
+    save(root + "/wrong-" + pair.0 + ".json", wrong)
+    ignore(
+      self.render("refused-" + pair.0, saved="wrong-" + pair.0, fails=true),
+    )
+  }
+  let bad : Array[(String, String, Json)] = [
+    ("cycle", "depends_on", ["join"]),
+    ("self", "depends_on", ["right"]),
+    ("unknown", "depends_on", ["absent"]),
+  ]
+  for i, value in ([0, -1, 86400001, 1.5, "1000"] : Array[Json]) {
+    bad.push(("timeout-" + i.to_string(), "timeout_ms", value))
+  }
+  for entry in bad {
+    let doc = read(path)
+    guard doc is { "edits": [_, _, Object(item), ..], .. } else {
+      fail("missing edit")
+    }
+    item[entry.1] = entry.2
+    let name = "bad-" + entry.0
+    save(root + "/" + name + ".json", doc.stringify())
+    ignore(
+      self.run(
+        self.cli,
+        ["plan", "from-form", root, name + ".json", name, STAMP],
+        fails=true,
+      ),
+    )
+    assert_false(
+      @fs.exists(
+        root + "/.moonsuite/products/moonflow/plan-drafts/" + name + ".json",
+      ),
+    )
+  }
+  let other = read(path)
+  guard other is { "source_graph": { "items": [Object(item), ..], .. }, .. } else {
+    fail("missing source")
+  }
+  item["operation"] = Json("moonmold/unknown@0.2.0")
+  save(root + "/bad-operation.json", other.stringify())
+  ignore(
+    self.run(self.cli, [
+      "plan",
+      "from-form",
+      root,
+      "bad-operation.json",
+      "bad-operation",
+      STAMP,
+    ]),
+  )
+  ignore(
+    self.run(
+      self.cli,
+      ["plan", "prepare", root, "bad-operation", "catalog.json", STAMP],
+      fails=true,
+    ),
+  )
 }
 
 ///|
 async fn main {
   let args = @env.args()
-  guard args.length() == 4 else {
-    fail("Usage: verify_resume_editor.mbtx CLI SOURCE NEW_WORKSPACE")
+  guard args is [_, cli, source, workspace, author, browser, checks, .. rest] &&
+    (rest.is_empty() || rest.to_owned() == ["--fresh-build"]) else {
+    fail(
+      "verify_resume_editor.mbtx CLI SOURCE NEW_WORKSPACE AUTHORING CHROME CHECKS_JS [--fresh-build]",
+    )
   }
-  let cli = args[1]
-  let source = args[2]
-  let workspace = args[3]
-  assert_true(
-    workspace.has_prefix("/") && source.has_prefix("/") && cli.has_prefix("/"),
-  )
-  assert_false(@fs.exists(workspace))
-  @fs.mkdir(workspace)
+  let fresh = !rest.is_empty()
+  for path in [cli, source, workspace, author, browser, checks] {
+    guard path.has_prefix("/") else { fail("use absolute paths") }
+  }
+  assert_eq(@fs.realpath("."), source)
+  let pin = digest(@fs.read_file(cli).binary())
+  if !fresh {
+    assert_eq(pin, RETAINED)
+    reserve(source)
+  }
+  let script = @fs.read_file(checks).text()
+  guard !script.contains("</script") else { fail("unsafe check script") }
+  @fs.mkdir(workspace, allow_exist=false, permission=0o700)
   @fs.mkdir(workspace + "/logs")
   @fs.mkdir(workspace + "/requests")
-  let originals : Map[String, Bytes] = Map([])
+  let runner = Runner::{
+    workspace,
+    cli,
+    author,
+    browser,
+    checks: script,
+    pin,
+    fresh,
+    calls: [],
+  }
+  if !fresh {
+    let receipt = @json.parse(
+      runner.run(author, ["verify_retained", "--source", source, "--cli", cli]),
+    )
+    assert_eq(field(receipt, "native_source_and_config_files_identical"), 412)
+    assert_eq(text(receipt, "cli_sha256"), RETAINED)
+  }
+  let originals = Map([])
   for
     file in [
       "source-graph.json", "capability-source-bundle.json", "requests/root.json",
       "requests/left.json", "requests/right.json", "requests/join.json",
     ] {
-    let raw = @fs.read_file(source + "/examples/plan-worksheet/" + file).binary()
+    let old = @fs.read_file(source + "/examples/plan-worksheet/" + file).binary()
+    let raw = if file == "source-graph.json" {
+      let graph = @utf8.decode(old).trim()
+      @utf8.encode(
+        graph[:graph.length() - 1].to_owned() +
+        ",\"operator_annotation\":{\"text\":\"Literal </script> λ & quote\",\"exact_integer\":9007199254740993}}\n",
+      )
+    } else {
+      old
+    }
     originals[file] = raw
     save(workspace + "/" + file, raw)
   }
-  let runner = Runner::{ workspace, calls: [], }
-  let scripts = source + "/scripts/"
-  ignore(runner.run("python3", ["-B", scripts + "test_graph_explorer.py"]))
-  ignore(runner.run("python3", ["-B", scripts + "test_dependency_editor.py"]))
-  ignore(runner.run("node", [scripts + "test_graph_explorer.mjs"]))
-  let pin = @json.parse(
-    runner.run("python3", [
-      "-I",
-      "-B",
-      scripts + "verify_shared_table_native.py",
-      "--source",
-      source,
-      "--cli",
-      cli,
-    ]),
-  )
-  assert_eq(field(pin, "native_source_and_config_files_identical"), 412)
-  assert_eq(
-    text(pin, "cli_sha256"),
-    "269fee483db73a215c799845a21ddbbcee4986c269bba3743e41b59ba49b564e",
-  )
-  let render = [
-    "-B",
-    scripts + "graph_explorer.py",
-    workspace + "/source-graph.json",
-  ]
-  let author = ["--author", "--cli", cli]
-  ignore(runner.run("python3", render + [workspace + "/initial.html"] + author))
-  ignore(
-    runner.run("node", [
-      scripts + "test_resume_editor.mjs",
-      "seed",
-      workspace + "/initial.html",
-      workspace + "/saved-form.json",
-    ]),
-  )
-  let saved = @fs.read_file(workspace + "/saved-form.json").binary()
-  let restored = @json.parse(
-    runner.run(
-      "python3",
-      render +
-      [workspace + "/resumed.html"] +
-      author +
-      ["--resume", workspace + "/saved-form.json"],
-    ),
-  )
-  assert_eq(
-    text(restored, "resumed_form_sha256"),
-    "sha256:" + @crypto.bytes_to_hex_string(@crypto.sha256(saved)),
-  )
-  ignore(
-    runner.run("node", [
-      scripts + "test_resume_editor.mjs",
-      "resume",
-      workspace + "/resumed.html",
-      workspace + "/continued-form.json",
-    ]),
-  )
-  ignore(
-    runner.run(
-      "python3",
-      render +
-      [workspace + "/reopened.html"] +
-      author +
-      ["--resume", workspace + "/continued-form.json"],
-    ),
-  )
-  ignore(
-    runner.run("node", [
-      scripts + "test_resume_editor.mjs",
-      "readback",
-      workspace + "/reopened.html",
-      workspace + "/downloaded-again.json",
-    ]),
-  )
-  let continued = @fs.read_file(workspace + "/continued-form.json").binary()
-  assert_eq(
-    continued,
-    @fs.read_file(workspace + "/downloaded-again.json").binary(),
-  )
-  assert_eq(saved, @fs.read_file(workspace + "/saved-form.json").binary())
-  assert_false(@fs.exists(workspace + "/.moonsuite"))
-  // Existing editor journeys run against this exact changed renderer and script.
-  for
-    (script, output) in [
-      ("test_dependency_editor.mjs", "dependency.json"),
-      ("test_timeout_editor.mjs", "timeout.json"),
-      ("test_input_artifact_editor.mjs", "inputs.json"),
-    ] {
+  for pair in [("timeline", "history"), ("graph", "graph")] {
+    let input = if pair.0 == "timeline" { "history" } else { "graph-map" }
     ignore(
-      runner.run("node", [
-        scripts + script,
-        workspace + "/initial.html",
-        workspace + "/" + output,
+      runner.run(author, [
+        pair.1 + "_explorer",
+        source + "/examples/" + pair.1 + "-explorer/" + input + ".json",
+        workspace + "/" + pair.0 + ".html",
       ]),
     )
+    runner.exercise(pair.0, pair.0)
   }
-  let stamp = "2026-07-31T00:00:00Z"
-  let from_form = [
-    "plan", "from-form", workspace, "continued-form.json", "resumed-study", stamp,
-  ]
-  let draft = @json.parse(runner.run(cli, from_form))
-  assert_eq(
-    draft,
-    @json.parse(
-      runner.run(cli, ["plan", "inspect", workspace, "resumed-study"]),
-    ),
-  )
-  let draft_path = workspace +
-    "/.moonsuite/products/moonflow/plan-drafts/resumed-study.json"
-  let draft_bytes = @fs.read_file(draft_path).binary()
-  assert_eq(draft, @json.parse(runner.run(cli, from_form)))
-  assert_eq(draft_bytes, @fs.read_file(draft_path).binary())
-  guard field(draft, "items") is Array(items) &&
-    field(
-      @json.parse(@fs.read_file(workspace + "/continued-form.json").text()),
-      "edits",
+  ignore(runner.render("initial"))
+  for mode in ["dependency", "timeout", "inputs", "seed", "steps"] {
+    runner.exercise(mode, "initial", output=mode)
+  }
+  let restored = runner.render("resumed", saved="seed")
+  runner.exercise("continue", "resumed", output="continued-form")
+  ignore(runner.render("reopened", saved="continued-form"))
+  runner.exercise("readback", "reopened", output="downloaded-again")
+  ignore(runner.render("expanded", saved="steps"))
+  runner.exercise("steps-resume", "expanded", output="downloaded-steps")
+  for
+    pair in [
+      ("continued-form", "downloaded-again"),
+      ("steps", "downloaded-steps"),
+    ] {
+    assert_eq(
+      @fs.read_file(workspace + "/" + pair.0 + ".json").binary(),
+      @fs.read_file(workspace + "/" + pair.1 + ".json").binary(),
     )
-    is Array(edits) else {
-    fail("items and edits")
   }
-  guard field(
-      @json.parse(@fs.read_file(workspace + "/source-graph.json").text()),
-      "items",
-    )
-    is Array(source_items) else {
-    fail("source items")
-  }
-  assert_eq(items.length(), edits.length())
-  for index, item in items {
-    for
-      key in [
-        "work_item_id", "input_artifacts", "depends_on", "acceptance_criteria", "timeout_ms",
-      ] {
-      assert_eq(field(item, key), field(edits[index], key))
-    }
-    for
-      key in [
-        "declaration_id", "product_id", "operation", "requested_authority", "input_contracts",
-        "output_contracts", "required_claim",
-      ] {
-      assert_eq(field(item, key), field(source_items[index], key))
-    }
-  }
+  assert_false(@fs.exists(workspace + "/.moonsuite"))
   save(
     workspace + "/catalog.json",
     runner.run(cli, [
@@ -243,105 +468,52 @@ async fn main {
       workspace + "/capability-source-bundle.json",
     ]),
   )
-  let prepare = [
-    "plan", "prepare", workspace, "resumed-study", "catalog.json", stamp,
-  ]
-  let prepared = @json.parse(runner.run(cli, prepare))
-  assert_eq(field(prepared, "dispatched"), false)
-  let child_bytes = @fs.read_file(workspace + "/" + text(prepared, "graph_ref")).binary()
-  assert_eq(
-    field(
-      @json.parse(
-        @fs.read_file(workspace + "/" + text(prepared, "graph_ref")).text(),
-      ),
-      "items",
-    ),
-    items.to_json(),
-  )
-  assert_eq(prepared, @json.parse(runner.run(cli, prepare)))
-  assert_eq(
-    child_bytes,
-    @fs.read_file(workspace + "/" + text(prepared, "graph_ref")).binary(),
-  )
-  ignore(
-    runner.run(
-      cli,
-      [
-        "plan", "prepare", workspace, "resumed-study", "catalog.json", "2026-08-02T00:00:00Z",
-      ],
-      fails=true,
-    ),
-  )
-  assert_eq(
-    child_bytes,
-    @fs.read_file(workspace + "/" + text(prepared, "graph_ref")).binary(),
-  )
-  // A mismatched saved source never produces an HTML output, even when its graph
-  // ID is unchanged. This checks the production renderer, not a validator mock.
-  let wrong = @fs.read_file(workspace + "/continued-form.json")
-    .text()
-    .replace(
-      old="Review the exact root artifact",
-      new="Changed source criterion",
-    )
-  save(workspace + "/wrong-source.json", wrong)
-  ignore(
-    runner.run(
-      "python3",
-      render +
-      [workspace + "/refused.html"] +
-      author +
-      ["--resume", workspace + "/wrong-source.json"],
-      fails=true,
-    ),
-  )
-  assert_false(@fs.exists(workspace + "/refused.html"))
-  // Native rejection remains authoritative after an operator manually changes a form.
-  let bad = @json.parse(
-    @fs.read_file(workspace + "/continued-form.json").text(),
-  )
-  guard field(bad, "edits") is Array(bad_edits) && bad_edits[0] is Object(root) else {
-    fail("bad edit")
+  for file in ["continued-form", "dependency", "timeout", "steps"] {
+    runner.planner(file, file + "-study")
   }
-  root["depends_on"] = ["join"]
-  save(workspace + "/cycle.json", bad.stringify())
+  ignore(
+    runner.run(cli, [
+      "plan",
+      "from-form",
+      workspace,
+      "inputs.json",
+      "inputs-study",
+      STAMP,
+    ]),
+  )
   ignore(
     runner.run(
       cli,
-      ["plan", "from-form", workspace, "cycle.json", "cycle", stamp],
+      ["plan", "prepare", workspace, "inputs-study", "catalog.json", STAMP],
       fails=true,
     ),
   )
-  assert_false(
-    @fs.exists(
-      workspace + "/.moonsuite/products/moonflow/plan-drafts/cycle.json",
-    ),
-  )
+  @fs.mkdir(workspace + "/notes")
+  save(workspace + "/notes/brief.txt", "Synthetic review notes")
+  save(workspace + "/requests/alternate.json", originals["requests/right.json"])
+  runner.planner("inputs", "inputs-study")
+  runner.refusals()
   assert_false(@fs.exists(workspace + "/.moonsuite/products/moonflow/runs"))
   for file, bytes in originals {
-    assert_eq(bytes, @fs.read_file(workspace + "/" + file).binary())
+    assert_eq(@fs.read_file(workspace + "/" + file).binary(), bytes)
   }
-  save(
-    workspace + "/RESULT.json",
-    (
-      {
-        "passed": true,
-        "workflow": "save-close-resume-edit-save-reopen-native-prepare",
-        "saved_form_sha256": text(restored, "resumed_form_sha256").to_json(),
-        "continued_form_sha256": ("sha256:" +
-        @crypto.bytes_to_hex_string(@crypto.sha256(continued))).to_json(),
-        "native_cli_sha256": text(pin, "cli_sha256").to_json(),
-        "native_inputs_verified": 412,
-        "native_rebuilt": false,
-        "native_draft_reopened": true,
-        "native_prepare_idempotent": true,
-        "original_inputs_unchanged": true,
-        "runs_created": false,
-        "real_browser_tested": false,
-        "release_qualified": false,
-      } : Json).stringify(indent=2),
-  )
-  println(
-    "Saved plan resume journey passed; no dispatch or browser qualification.",
-  )
+  assert_eq(digest(@fs.read_file(cli).binary()), pin)
+  let report : Json = {
+    "passed": true,
+    "workflow": "save-close-resume-edit-save-reopen-native-prepare",
+    "commands": runner.calls.length(),
+    "saved_form_sha256": text(restored, "resumed_form_sha256"),
+    "continued_form_sha256": "sha256:" +
+    digest(@fs.read_file(workspace + "/continued-form.json").binary()),
+    "native_cli_sha256": pin,
+    "retained_receipt": !fresh,
+    "native_draft_reopened": true,
+    "native_prepare_idempotent": true,
+    "original_inputs_unchanged": true,
+    "runs_created": false,
+    "real_browser_tested": true,
+    "release_qualified": false,
+  }
+  save(workspace + "/RESULT.json", report.stringify(indent=2))
+  println(report.stringify())
 }

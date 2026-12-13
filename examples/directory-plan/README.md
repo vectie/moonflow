@@ -21,8 +21,8 @@ rename existing work. Saved plans are snapshots of references, not folder
 watchers. No adapter executes; the timestamp intentionally matches synthetic
 fixture health rather than current production health.
 
-Run `scripts/verify_directory_plan.py --cli /absolute/main.exe
---workspace-parent /absolute/external-verification` for an automated native CLI
+Run `moon run --target native scripts/verify.mbtx -- --cli /absolute/main.exe
+--workspace-parent /absolute/external-verification directory_plan` for an automated native CLI
 journey. It keeps its generated workspace and logs, checks sorting, preview and
 repeat-save behavior, edits a saved plan, prepares/imports with zero attempts,
 and exercises file selection errors and traversal bounds.

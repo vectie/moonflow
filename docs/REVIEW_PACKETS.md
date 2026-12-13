@@ -5,11 +5,11 @@ files, its original acceptance criteria and a readable index. The reviewer can
 inspect those bytes without access to the original workspace. Creating the ZIP
 does not send it, accept the result or authorize another attempt.
 
-This Python 3.9+ operator client uses the existing trusted MoonFlow executable.
+This MoonBit operator client uses the existing trusted MoonFlow executable.
 From this repository:
 
 ```sh
-python3 -B scripts/review_packet.py /absolute/workspace \
+moon run --target native scripts/authoring -- review_packet /absolute/workspace \
   --cli /absolute/path/to/moonflow \
   --run prototype-r1 --item inspect-prototype \
   --output /absolute/reviews/prototype-r1.zip
@@ -130,11 +130,13 @@ retry, scheduler, customer acceptance or payment handling.
 
 ## Qualification
 
+Set `AUTHORING` to the [built authoring executable](../scripts/flowchecks/README.md) and `FRESH_DIR` to an absolute new directory.
+
 ```sh
-python3 -B -m unittest discover -s scripts -p 'test_review_packet.py' -v
+moon run --target native scripts/verify_operator.mbtx -- "$AUTHORING" "$FRESH_DIR"
 ```
 
-The tests execute this Python CLI against a clearly labeled local process that
+The tests execute this MoonBit CLI against a clearly labeled local process that
 serves retained native-format status/history protocol fixtures. They reopen
 actual ZIPs, independently check stored bytes/hashes and HTML links, verify exact
 selection, repeatability, current-result changes and no workspace mutation.

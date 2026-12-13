@@ -12,7 +12,7 @@ editors, approve their edits, dispatch work, or change canonical run history.
 
 ## Export once, edit copies, and preview
 
-Use Python 3.9+ and the standard library. Keep an unchanged common base. Both
+Run these commands from the MoonFlow checkout with MoonBit installed. Keep an unchanged common base. Both
 branches must derive from that base; matching declared graph digests alone do
 not prove common ancestry or authenticate the supplied files.
 
@@ -20,7 +20,7 @@ not prove common ancestry or authenticate the supplied files.
 moonflow plan export-worksheet WORKSPACE source-graph.json > WORKSPACE/base.csv
 # Check export exit status before using the file. Make left.csv and right.csv
 # copies, then independently edit them using the native worksheet rules.
-python3 -B scripts/worksheet_merge.py preview WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv
+moon run --target native scripts/authoring -- worksheet_merge preview WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv
 ```
 
 Preview performs no writes. Its JSON gives exact byte hashes for all three
@@ -33,7 +33,7 @@ not that native validation or readiness has succeeded.
 For a conflict-free merge:
 
 ```sh
-python3 -B scripts/worksheet_merge.py save WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv WORKSPACE/merged.csv
+moon run --target native scripts/authoring -- worksheet_merge save WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv WORKSPACE/merged.csv
 ```
 
 For conflicts, copy the complete `resolution_template` object from the preview
@@ -55,8 +55,8 @@ records the resolution file's hash for review, but cannot detect malicious edits
 to that file before invocation. Review it in a trusted local workspace.
 
 ```sh
-python3 -B scripts/worksheet_merge.py preview WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv --resolutions choices.json
-python3 -B scripts/worksheet_merge.py save WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv WORKSPACE/merged.csv --resolutions choices.json
+moon run --target native scripts/authoring -- worksheet_merge preview WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv --resolutions choices.json
+moon run --target native scripts/authoring -- worksheet_merge save WORKSPACE/base.csv WORKSPACE/left.csv WORKSPACE/right.csv WORKSPACE/merged.csv --resolutions choices.json
 moonflow plan preview-worksheet WORKSPACE source-graph.json merged.csv merged-study RECORDED_AT
 moonflow plan from-worksheet WORKSPACE source-graph.json merged.csv merged-study RECORDED_AT
 moonflow plan inspect WORKSPACE merged-study
@@ -107,9 +107,8 @@ execution: import all columns as text in spreadsheet applications.
 ## Verification
 
 ```sh
-python3 -B scripts/test_worksheet_merge.py
-python3 -B scripts/test_input_rebindings.py
-python3 -B scripts/verify_worksheet_merge.py --cli /trusted/moonflow --workspace-parent /new/test-fixtures
+moon test --target native scripts/authoring
+moon run --target native scripts/verify.mbtx -- --cli /trusted/moonflow --workspace-parent /new/test-fixtures worksheet_merge
 ```
 
 Functional tests run the actual implementation and CLI with conflict choices,

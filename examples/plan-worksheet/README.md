@@ -32,14 +32,14 @@ created by these commands. Health and dates in this example are synthetic;
 use current evidence and evaluation time for real work.
 
 The repository's verifier performs this complete flow, checks the CSV independently
-with Python's standard CSV parser, saves/reopens/prepares the result, and imports
+against archived independent checks, saves/reopens/prepares the result, and imports
 the prepared child to prove the existing runtime sees the edited declarations
 with zero attempts. It keeps all workspaces and records every command/output.
 It also checks changed-source, malformed edits, missing files and duplicate
 save handling. Run it from the repository root:
 
 ```sh
-python3 scripts/verify_plan_worksheet.py --cli /absolute/main.exe --workspace-parent /absolute/verification-workspaces
+moon run --target native scripts/verify.mbtx -- --cli /absolute/main.exe --workspace-parent /absolute/verification-workspaces plan_worksheet
 ```
 
 Ordinary verification compares the retained `outputs/` with actual output.

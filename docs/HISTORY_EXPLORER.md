@@ -11,13 +11,13 @@ operator inspection job, without moving replay or execution authority into a vie
 With your separately installed trusted native CLI, first export a timeline:
 
 ```
-moonflow run-history /absolute/workspace release-run --json > /tmp/release-history.json && python3 -B scripts/history_explorer.py /tmp/release-history.json /tmp/release-history.html
+moonflow run-history /absolute/workspace release-run --json > /tmp/release-history.json && moon run --target native scripts/authoring -- history_explorer /tmp/release-history.json /tmp/release-history.html
 ```
 
 The `&&` is important: native errors may appear on stdout. An optional item ID
 on the native export limits the report; the viewer labels that retained scope
 and never reconstructs omitted events. The viewer itself invokes no native CLI.
-Use Python 3.9+; no packages or server are needed. The output parent must exist,
+Run from the checkout with MoonBit installed. The output parent must exist,
 and the output must be new. Existing paths, including the input, are refused.
 An interrupted write can leave a partial new file; inspect before retrying with
 a new path. Success prints exact source/output SHA-256 identities and
@@ -35,7 +35,7 @@ show all exported rows regardless of screen filters.
 Use this dependency-free synthetic example:
 
 ```
-python3 -B scripts/history_explorer.py examples/history-explorer/history.json /tmp/example-history.html
+moon run --target native scripts/authoring -- history_explorer examples/history-explorer/history.json /tmp/example-history.html
 ```
 
 The checked-in JSON is a synthetic schema fixture, not captured runtime evidence
@@ -68,14 +68,7 @@ not authorize sharing. No decision form or run-control action is added.
 
 ## Checks and qualification
 
-```
-python3 -B scripts/test_history_explorer.py
-node scripts/test_history_explorer.mjs
-```
-
-Six Python checks exercise the reader, evidence output, source-schema keys,
-selected/empty exports, deterministic output and actual CLI creation/reopen.
-The Node check executes the JavaScript extracted from the generated HTML with
-a small DOM adapter to test filter intersections and reset. It is not a browser,
-visual, accessibility, native engine or MoonDesk host qualification. No Moon
-command, dependency install, schema version or MoonBit interface change occurs.
+Run the [native tests and isolated browser journey](../scripts/flowchecks/README.md).
+The headless Chrome check uses synthetic fixtures and a private profile.
+It exercises the shipped controls and keeps all artifacts local. The test
+excludes OS dialogs, visual review, assistive technologies and live dispatch.

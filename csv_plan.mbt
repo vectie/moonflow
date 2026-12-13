@@ -15,7 +15,7 @@ pub(all) struct CsvPlanImportV1 {
 /// lines, so spreadsheets can supply lists using their normal multiline cells.
 /// Worksheet identity cells opt into exact quoted carriage-return preservation;
 /// existing batch importers retain their original CRLF-to-LF normalization.
-fn plan_csv_records(
+pub fn plan_csv_records(
   csv : String,
   preserve_quoted_cr~ : Bool = false,
 ) -> Array[Array[String]] raise {

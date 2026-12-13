@@ -18,7 +18,7 @@ From the MoonFlow repository, using an already installed trusted MoonFlow CLI:
 
 ```sh
 moonflow graph-map /absolute/workspace graphs/selected.json --json > /tmp/selected-map.json && \
-  python3 scripts/graph_explorer.py /tmp/selected-map.json /tmp/selected-explorer.html
+  moon run --target native scripts/authoring -- graph_explorer /tmp/selected-map.json /tmp/selected-explorer.html
 ```
 
 Open `/tmp/selected-explorer.html` in your browser. The renderer accepts the
@@ -32,10 +32,10 @@ source-backed authoring mode below invokes only native graph-map.
 To try the included synthetic report without native tooling:
 
 ```sh
-python3 scripts/graph_explorer.py examples/graph-explorer/graph-map.json /tmp/publication-explorer.html
+moon run --target native scripts/authoring -- graph_explorer examples/graph-explorer/graph-map.json /tmp/publication-explorer.html
 ```
 
-For read-only export, Python 3.9+ is sufficient. There are no Python or JavaScript package installs.
+Run these commands from the checkout with MoonBit. The offline HTML includes the generated script.
 Supply a new output filename in an existing folder. The CLI refuses every
 existing output, including the source file, and returns status 2 on error.
 On success it prints a JSON receipt containing graph ID, node count, exact
@@ -108,20 +108,8 @@ of filters; exporting does not share it with anyone.
 
 ## Focused checks
 
-```sh
-python3 -B scripts/test_graph_explorer.py
-node scripts/test_graph_explorer.mjs
-```
-
-The Python checks exercise the real renderer and subprocess CLI, schema shape
-against the existing publication example, deterministic output receipts,
-non-topological graphs, full 256-item chains, static links and literal labels.
-The Node checks execute the script extracted from the actual emitted HTML under
-a small DOM adapter, covering search/product intersections, closure selection,
-relationship navigation, reset, empty results and Unicode text. These are not
-real-browser, visual, file-picker, assistive-technology or native MoonFlow
-qualification. This change runs no Moon command, modifies no MoonBit API or
-dependency, and claims no live MoonDesk integration or full-product pass.
+Run `moon test --target native scripts/authoring` and the [isolated browser journey](../scripts/flowchecks/README.md).
+The suite covers topology validation, literal labels, graph filtering and source preservation.
 
 ## Edit prerequisites from a verified full source graph
 
@@ -129,21 +117,12 @@ Use the same explorer in explicit authoring mode. The first positional input is
 now the original complete work-model graph, not a report supplied by a caller:
 
 ```sh
-python3 -B scripts/graph_explorer.py /absolute/workspace/source-graph.json /new/dependency-editor.html --author --cli /trusted/pinned/moonflow
+moon run --target native scripts/authoring -- graph_explorer /absolute/workspace/source-graph.json /new/dependency-editor.html --author --cli "$MOONFLOW_CLI" --cli-sha256 "$CLI_SHA256"
 ```
 
-Both flags are required together. Authoring requires Python 3.11+ for the
-existing pin verifier (tested here with Python 3.12 and Node 24). Authoring verifies the executable SHA-256 and
-all 1089 native source/configuration inputs with the existing
-`verify_shared_table_native.py` / `shared_table_native_inputs.json` pin, then
-invokes that executable with `graph-map SOURCE_PARENT SOURCE_FILENAME --json`.
-It compares exact source bytes before and after graph-map and again immediately
-before HTML output; source drift, native failure or report/source disagreement
-blocks output. It does not accept an independently supplied report as provenance
-or duplicate the native source-identity algorithm. The retained executable pin
-is the accepted R760 release CLI, `e444ca1e59bbbfd0da0025438d8f461f5d671b82ef9ae438b80713fb98789a7c`.
-A different engine/source version requires separately qualified pin maintenance,
-not an override flag. This flow builds nothing and installs no dependencies.
+For a trusted local build, set `CLI_SHA256` to its independently recorded 64-character lowercase digest. The exporter checks the binary before and after requesting `graph-map SOURCE_PARENT SOURCE_FILENAME --json`. It compares source bytes at export and rejects any disagreement between the complete source and returned topology.
+
+Without `--cli-sha256`, historical reuse requires the exact executable and all 1,089 native inputs in `scripts/shared_table_native_inputs.json`. The changed checkout does not match that snapshot. A local executable pin carries no historical source qualification.
 
 Choose a work item using the existing selector or card, then choose another item
 as a prerequisite and use **Add prerequisite** or **Remove prerequisite**.
@@ -201,22 +180,7 @@ it edits dependency links interactively on an existing full graph. Direct tested
 PRD coverage is MOONFLOW-B02. MF-W01/W04/W05 and B09 are broader design grounding;
 accepted history/checkpoint reuse is not qualified by these authoring checks.
 
-```sh
-python3 -B scripts/test_dependency_editor.py
-python3 -B scripts/verify_dependency_editor.py --cli /trusted/pinned/moonflow --workspace-parent /existing/test-output
-```
-
-The verifier emits a page from the actual pinned native graph-map. Node executes
-its real handlers under a small DOM adapter, captures its real Blob download,
-and passes those exact form bytes through native from-form, inspect and prepare.
-It tests a diamond, multiple edits, failed cycles/self/unknown links, duplicate
-clicks, cancellation, navigation, undo/reset, source/frozen declaration
-preservation, idempotent native retries and refusal of tampered dependencies,
-unknown operations and expired synthetic catalog health. Logs are retained.
-No real browser layout, file-dialog/OS download, accessibility tooling, live
-provider, dispatch, accepted-checkpoint reuse, restart recovery or full-product
-qualification is claimed. MoonBit sources and generated interfaces are unchanged;
-Moon build/test/info/fmt are intentionally not run for this Python/JS-only change.
+The [browser journey](../scripts/flowchecks/README.md) captures the actual form Blob and sends its exact bytes through native import, inspect and preparation. It checks a diamond, cycles, self and unknown links, navigation, undo, source preservation, idempotent retries, invalid timeouts, unknown operations and expired synthetic health. It excludes OS dialogs, assistive tools and live dispatch.
 
 ### Acceptance criteria editing
 
@@ -257,8 +221,4 @@ validates the exact source and full edited topology, and restores added and remo
 items before the first interaction. Reset restores the complete original source;
 Undo reverses changes made in this session. Closing before download loses edits.
 
-Focused regression coverage executes the actual emitted handlers via
-`test_resume_editor.mjs steps` and `steps-resume`, including Blob download bytes.
-`steps-native` checks retained actual native import, fresh-process inspect and
-prepared-child outputs against that form. These tests do not qualify browser
-layout, browser storage, native full-suite release gates or actual execution.
+The browser journey adds and removes steps, resumes the v2 download, compares exact bytes and checks declaration identity through native preparation.

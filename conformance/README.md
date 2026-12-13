@@ -17,9 +17,9 @@ It finishes with target-complete declaration and warning checks, then rejects
 malformed or whitespace-damaged patches before release.
 
 The historical FLOW-2 snapshot remains reviewable and can still be audited
-explicitly with `python3 conformance/boundary_scan.py scan`; its scanner and
+explicitly with `moon run --target native conformance/gate -- scan`; its scanner and
 negative fixtures can be checked independently with
-`python3 conformance/boundary_scan.py fixture-test`. It is not the
+`moon run --target native conformance/gate -- fixture-test`. It is not the
 current release gate: that snapshot intentionally rejects every capability
 added after FLOW-2, so treating it as a current-source allowlist would make any
 architectural upgrade impossible. New isolation policy belongs in
@@ -62,3 +62,8 @@ and contract or storage duplication while preserving all prior rules.
 - `DOM003` rejects branches on product/pack identity.
 - `DOM004` rejects representative finance and AIGC/media-production tokens or
   identifier components. Neutral runtime-contract vocabulary remains allowed.
+
+The native gate also accepts **self-test** to include the clean surface probes
+and historical scan, and **package-graph** for the Phase 1C import audit.
+The compile-fail script uses the same executable to check its private import
+fixture. Historical digests still describe the original source tree.

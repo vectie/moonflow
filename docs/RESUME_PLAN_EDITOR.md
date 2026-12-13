@@ -16,8 +16,8 @@ First generate a source-backed editor and download its plan form after applying
 your edits, using the existing [graph explorer](GRAPH_EXPLORER.md):
 
 ```sh
-python3 -B scripts/graph_explorer.py WORKSPACE/source-graph.json initial.html \
-  --author --cli /trusted/pinned/moonflow
+moon run --target native scripts/authoring -- graph_explorer WORKSPACE/source-graph.json initial.html \
+  --author --cli "$MOONFLOW_CLI" --cli-sha256 "$CLI_SHA256"
 ```
 
 Later, supply that same original full source graph, the saved form and a new HTML
@@ -25,8 +25,8 @@ filename. The form may be anywhere readable; its input artifact paths still
 refer to the eventual native preparation workspace.
 
 ```sh
-python3 -B scripts/graph_explorer.py WORKSPACE/source-graph.json resumed.html \
-  --author --cli /trusted/pinned/moonflow --resume saved-form.json
+moon run --target native scripts/authoring -- graph_explorer WORKSPACE/source-graph.json resumed.html \
+  --author --cli "$MOONFLOW_CLI" --cli-sha256 "$CLI_SHA256" --resume saved-form.json
 ```
 
 Open `resumed.html`. Its banner shows the saved file's exact SHA-256. Cards,
@@ -104,20 +104,7 @@ Try the [saved four-step study](../examples/resume-plan/README.md).
 
 ## Focused verification
 
-```sh
-moon run --target native scripts/verify_resume_editor.mbtx -- \
-  /trusted/pinned/moonflow /absolute/source /new/test-workspace
-```
-
-The verifier runs the changed renderer and actual emitted JavaScript event
-handlers with a DOM adapter, captures real Blob bytes, restores them twice,
-checks unchanged original inputs and exercises native save/inspect/prepare with
-idempotent retries. Existing dependency, timeout, input-editor and read-only
-explorer tests run too. Source mismatch, malformed saved forms and native cycle/
-expired-health cases remain refusals.
-
-All 412 native product source/configuration inputs and the retained R700 CLI
-SHA-256 are checked before reuse. No product-native rebuild or API change is
-claimed; the standalone verifier is compiled separately. These are focused local
-development checks, not a real-browser, visual, accessibility, external-adapter,
-installed-lifecycle, production or full-release qualification.
+Run the [native tests and isolated browser journey](../scripts/flowchecks/README.md).
+The headless Chrome check uses synthetic fixtures and a private profile.
+It exercises the shipped controls and keeps all artifacts local. The test
+excludes OS dialogs, visual review, assistive technologies and live dispatch.

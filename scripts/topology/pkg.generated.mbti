@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonflow/scripts/topology"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn graph(Array[Node]) -> Graph raise
+
+pub fn safe_id(String) -> Bool
+
+pub fn valid_path(String) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Edit {
+  work_item_id : String
+  input_artifacts : Array[String]
+  depends_on : Array[String]
+  acceptance_criteria : Array[String]
+  timeout_ms : Int32
+}
+
+pub(all) struct Graph {
+  nodes : Array[Node]
+  ids : Map[String, Int32]
+  prerequisites : Array[Array[Int32]]
+  consumers : Array[Array[Int32]]
+}
+pub fn Graph::closure(Self, Int32, downstream? : Bool) -> Array[Int32]
+pub fn Graph::report(Self, Report) -> Report raise
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Node {
+  work_item_id : String
+  product_id : String
+  operation : String
+  depends_on : Array[String]
+  layer : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Report {
+  contract_id : String
+  graph_id : String
+  source_graph_digest : String
+  nodes : Array[Node]
+  layers : Array[Array[String]]
+  root_item_ids : Array[String]
+  leaf_item_ids : Array[String]
+  edge_count : Int32
+}
+
+// Type aliases
+
+// Traits

@@ -5,7 +5,7 @@ CSV row while retaining every other step once. A shared setup can feed each
 variant's diamond-shaped work, and a shared final step can wait for every
 variant. No operations, dependencies, payloads or approvals are inferred.
 
-The Python standard-library authoring client writes the existing
+The MoonBit authoring client writes the existing
 `moonflow.declared-plan-form-input.v2` contract. Native `plan from-form`,
 `plan inspect` and `plan prepare` remain the authoritative engine boundary.
 The client does actual graph expansion; it does not replace the engine's
@@ -63,13 +63,13 @@ For rows `compact` and `wide`, the supplied sample keeps `setup`, `audit` and
 
 ## Review, save and use the native engine
 
-Set `SOURCE` to the checkout and `WORKSPACE` to an isolated directory containing
+Run from the checkout and set `WORKSPACE` to an isolated directory containing
 the [shared study example](../examples/shared-table-plan/README.md). Use a trusted,
 compatible native MoonFlow executable as `MOONFLOW_CLI`.
 
 ```sh
-python3 -B "$SOURCE/scripts/shared_table_plan.py" preview "$WORKSPACE/source-graph.json" "$WORKSPACE/template.json" "$WORKSPACE/variants.csv"
-python3 -B "$SOURCE/scripts/shared_table_plan.py" save "$WORKSPACE/source-graph.json" "$WORKSPACE/template.json" "$WORKSPACE/variants.csv" "$WORKSPACE/shared-form.json"
+moon run --target native scripts/authoring -- shared_table_plan preview "$WORKSPACE/source-graph.json" "$WORKSPACE/template.json" "$WORKSPACE/variants.csv"
+moon run --target native scripts/authoring -- shared_table_plan save "$WORKSPACE/source-graph.json" "$WORKSPACE/template.json" "$WORKSPACE/variants.csv" "$WORKSPACE/shared-form.json"
 "$MOONFLOW_CLI" plan from-form "$WORKSPACE" shared-form.json shared-study 2026-07-31T00:00:00Z
 "$MOONFLOW_CLI" plan inspect "$WORKSPACE" shared-study
 "$MOONFLOW_CLI" plan prepare "$WORKSPACE" shared-study catalog.json 2026-07-31T00:00:00Z
@@ -101,14 +101,12 @@ input files are never rewritten by the authoring client.
 - Source dependencies must be acyclic and known; native validation remains authoritative for full product contracts
 - No Cartesian expansion, generated domain requests, inferred sharing, future-output binding, adapter dispatch, host canvas or scheduler
 
-`test_shared_table_plan.py` covers the pure authoring contract. The separate
-`verify_shared_table_plan.py` executes the retained native binary through
-from-form/inspect/export/prepare and catalog compilation, including the 256-item
-edge, exact graph/declaration checks, idempotency, row reorder, source preservation,
-and native refusals for cycles, unknown operations, missing files and expired health.
-`verify_shared_table_native.py` binds reuse to the executable SHA-256 and all 395
-retained repository native source/config/interface/C files. This is reuse evidence,
-not a fresh reproducible build or independent binary attestation.
+Use `moon test --target native scripts/authoring` for pure authoring checks.
+For a trusted fresh build run
+`moon run --target native scripts/authoring -- verify_shared_table_plan --cli "$MOONFLOW_CLI" --workspace-parent "$FRESH_DIR" --fresh-build`.
+It checks import, reopen, export, preparation, the 256-item edge, idempotency, reordered rows, lineage and refused preparations.
+Omit `--fresh-build` to enforce the original study binary digest and `MOON_NATIVE_LOCK`.
+The separate `verify_retained --source ROOT --cli FILE` command checks all 1,089 native files in `shared_table_native_inputs.json` and its own executable digest. Changes in this checkout invalidate that historical source pin.
 
 PRD mapping: MOONFLOW-B02 / MF-W01 is exercised at the graph import/preparation
 boundary with exact declarations and zero attempts. MOONFLOW-B09 / MF-W04 is

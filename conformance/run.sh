@@ -4,7 +4,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 
-python3 conformance/boundary_scan.py fixture-test
+moon run --target native conformance/gate -- fixture-test
 ./conformance/check_current_isolation.sh
 moon test --target all closed_loop/contracts
 moon test --target wasm closed_loop/storage

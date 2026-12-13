@@ -26,7 +26,7 @@ conformant import, checks content digests and zero attempts, and retains actual
 stdout/stderr and result files in a fresh workspace:
 
 ```sh
-python3 scripts/verify_payload_plan.py --cli "$MOONFLOW_CLI" --workspace-parent "$VERIFY_DIR"
+moon run --target native scripts/verify.mbtx -- --cli "$MOONFLOW_CLI" --workspace-parent "$VERIFY_DIR" payload_plan
 ```
 
 See [the full contract](../../docs/PAYLOAD_TEMPLATE_PLANS.md) for typed bindings,

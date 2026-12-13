@@ -9,9 +9,9 @@ artifacts also include unrelated review notes that the worksheet must ignore.
 With a built native CLI:
 
 ```sh
-python3 scripts/verify_result_data.py \
+moon run --target native scripts/verify.mbtx -- \
   --cli /absolute/path/to/main.exe \
-  --workspace-parent /absolute/path/to/verification-workspaces
+  --workspace-parent /absolute/path/to/verification-workspaces result_data
 ```
 
 The verifier creates a fresh workspace, retains all raw command output and

@@ -22,7 +22,7 @@ model ID, label, units and coordinate frame in the preview before saving.
 To run the self-contained native CLI verifier in a fresh retained workspace:
 
 ```sh
-python3 scripts/verify_matrix_plan.py --cli /absolute/moonflow-cli --workspace-parent /absolute/evidence
+moon run --target native scripts/verify.mbtx -- --cli /absolute/moonflow-cli --workspace-parent /absolute/evidence matrix_plan
 ```
 
 See [MATRIX_PLANS](../../docs/MATRIX_PLANS.md) for the format, limits and identity
