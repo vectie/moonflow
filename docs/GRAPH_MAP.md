@@ -21,7 +21,7 @@ valid report. Shell redirection may create a file even when the command fails.
 For searchable, linked offline inspection without Graphviz, render the JSON
 export with the [offline dependency explorer](GRAPH_EXPLORER.md). Its HTML
 retains the full declared topology and offers selected prerequisite/consumer
-closures; it does not create a plan or inspect runtime state.
+closures. It does not create a plan or inspect runtime state.
 
 ## Read the map
 
@@ -46,17 +46,17 @@ Layers describe structural dependencies only. They do not mean simultaneous
 execution, readiness, authority, duration, critical path, completion or internal
 acceptance. The command does not read event history or claim that declared
 operations exist in a current catalog. Graph validation uses the existing work
-model parser; up to 256 items are supported. Empty graphs, cycles, missing
+model parser. Up to 256 items are supported. Empty graphs, cycles, missing
 prerequisites and duplicate item identities fail without partial report output.
 
 Pure library APIs: `declared_graph_map_v1(source_graph)` and
-`declared_graph_dot_v1(source_graph)`. The report owns its mutable arrays;
-subsequent changes to caller JSON cannot alter an earlier report.
+`declared_graph_dot_v1(source_graph)`. The report owns its mutable arrays.
+Subsequent changes to caller JSON cannot alter an earlier report.
 
 ## Included example
 
 Open `outputs/graph-map.svg` for a rendered synthetic graph. Its source is
-`inputs/graph.json`; matching actual CLI outputs are `outputs/graph-map.json`
+`inputs/graph.json`. Matching actual CLI outputs are `outputs/graph-map.json`
 and `outputs/graph-map.dot`. It deliberately uses reversed item order, a
 shortcut prerequisite, a disconnected item and quoted/Unicode labels. Its
 referenced input files do not exist, demonstrating offline topology inspection.
@@ -74,9 +74,9 @@ all JSON declarations and layer membership, the existing plan-identity digest,
 every edge parsed by Graphviz, actually rendered escaped labels, negative
 selections, unchanged input bytes and exact retained output reproduction.
 The retained SVG was rendered using Graphviz 2.42.4. Layout and SVG bytes can
-vary with Graphviz/font versions; use that version and matching fonts for the
+vary with Graphviz/font versions. Use that version and matching fonts for the
 exact SVG comparison. The topology and text checks are independent of layout.
-Do not pass `--record` during ordinary verification; it regenerates this kit's
+Do not pass `--record` during ordinary verification. It regenerates this kit's
 synthetic fixtures and expected outputs.
 
 ## Build from the exact source base and patch

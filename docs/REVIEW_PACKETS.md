@@ -19,8 +19,8 @@ Select one exact imported run and item. The result must have item status `review
 current attempt status `succeeded`, complete criteria and a matching successful
 `attempt-reconciled` event. Accepted, failed, unknown, executing and reused
 checkpoint results are outside this pending-review workflow. The destination's
-parent must already exist. The ZIP is created exclusively with mode `0600`;
-existing files are never overwritten, and the canonical `.moonsuite` store is
+parent must already exist. The ZIP is created exclusively with mode `0600`.
+Existing files are never overwritten, and the canonical `.moonsuite` store is
 not an allowed destination. Inspect the packet before sharing it through a
 separately authorized channel: it contains selected-item history, criteria,
 input references and original output bytes, which can be private.
@@ -37,10 +37,10 @@ most 256 characters.
 Extract the ZIP locally using a trusted archive tool, then open `index.html`.
 The index shows run/book/revision, event head, current attempt/result, original
 criteria in order and links to every current result output. Output names are
-neutral ordinal names preserving a simple file extension; their exact original
+neutral ordinal names preserving a simple file extension. Their exact original
 workspace references remain in the index and manifest. All artifact bytes are
 unchanged, including binary data, UTF-8 and CRLF line endings. Artifacts are
-untrusted adapter outputs: use an appropriate viewer; do not execute them.
+untrusted adapter outputs: use an appropriate viewer. Do not execute them.
 The index contains no scripts or remote resources and does not embed artifacts.
 
 The packet contains:
@@ -79,8 +79,8 @@ NATIVE_CLI status WORKSPACE RUN
 
 The engine owns canonical event replay. This client does not read cached
 `projection.json`, replay raw events or implement a replacement runtime. It
-compares run/book/revision/source/sequence/outcome between status and history;
-selects the exact current successful result by item, attempt and result; then
+compares run/book/revision/source/sequence/outcome between status and history.
+Selects the exact current successful result by item, attempt and result. Then
 checks request, idempotency, input/output digest, declaration/product and
 criteria against status. It reads that event's output paths, not the cumulative
 `artifacts` list, so old attempt files and separately attached notes cannot
@@ -91,7 +91,7 @@ This first version supports the ordered local-artifact digest used by native
 snapshots. It calculates each file's SHA-256, constructs the ordered lines
 `ORIGINAL_REF|sha256:FILE_HEX` joined by one LF with no trailing LF, then compares
 `sha256:SHA256(UTF8(lines))` with the recorded result output digest. An adapter
-using a different digest convention cannot export through this version; a
+using a different digest convention cannot export through this version. A
 mismatch is a blocker, never a claim that the files were verified. Missing files,
 escaping paths, mismatched current result or changed status fail before
 publication. The second status must equal the first complete status observation.
@@ -107,23 +107,23 @@ current output bytes without changing their owning contracts.
 ## Bounds and failure behavior
 
 - 1–128 distinct current output files, at most 16 MiB each and 64 MiB total
-- At most 8 MiB accepted per native JSON response; subprocess responses are
+- At most 8 MiB accepted per native JSON response. Subprocess responses are
   buffered before this check, so this is not a bound on a malicious executable's
   memory usage. Use only an existing trusted executable
 - Native history retains its existing 4,096-input-event/8 MiB limits
 - Relative portable paths only, no `.`/`..` segments, backslashes or control
-  characters; symlinks must resolve to regular files inside the workspace
-- Complete bytes and ZIP are held in memory before exclusive output creation;
-  there is no streaming large-result mode or compression
+  characters. Symlinks must resolve to regular files inside the workspace
+- Complete bytes and ZIP are held in memory before exclusive output creation.
+  There is no streaming large-result mode or compression
 - Exit 0 prints `moonflow.review-packet-export.v1` with the ZIP SHA-256, exact
   result and artifact count. Exit 2 reports the blocker on stderr
 - Validation errors publish no ZIP. A disk failure or process interruption
-  during the final write can leave an incomplete new ZIP; no success receipt
+  during the final write can leave an incomplete new ZIP. No success receipt
   exists in that case. Preserve it for inspection and choose a fresh destination
 
 The status sandwich detects observed state changes but is not an atomic lock or
 live freshness guarantee. Files and run state can change after the reads. The
-packet's stored bytes must match the recorded aggregate digest; this is not a
+packet's stored bytes must match the recorded aggregate digest. This is not a
 claim about subsequent workspace bytes, external effects or artifact quality.
 There is no signing, encryption, restore, automatic sharing, approval creation,
 retry, scheduler, customer acceptance or payment handling.
@@ -144,5 +144,5 @@ Source assertions anchor the native command and digest shapes. The sample
 fixtures are hand-authored protocol evidence, not results from native replay.
 No native MoonFlow binary, browser rendering, external adapter or full-product
 journey was run or qualified for this feature. It adds a bounded MF-W03/W05,
-MOONFLOW-B07/N05 review handoff; the PRD's live adapter, backup/restore and restart
+MOONFLOW-B07/N05 review handoff. The PRD's live adapter, backup/restore and restart
 release gates remain open.

@@ -2,7 +2,7 @@
 
 MoonFlow’s operator receiver loop connects a declared Work item to a
 pack-owned application without creating another agent runtime. MoonClaw
-remains the only agent runtime; MoonFlow owns orchestration and replay;
+remains the only agent runtime. MoonFlow owns orchestration and replay.
 MoonDesk resolves configured pack manifests and exposes the local same-origin
 transport.
 
@@ -140,13 +140,13 @@ the next ready item appears as a new pending handoff.
 
 Each pack-owned UI still must implement a small receiver adapter:
 
-1. read `moonflow_run` and `moonflow_handoff` from the launch URL;
-2. fetch and display the intake before doing work;
+1. read `moonflow_run` and `moonflow_handoff` from the launch URL.
+2. fetch and display the intake before doing work.
 3. write its output, authority, evidence, and review artifacts under the
-   workspace paths declared in the receipt;
-4. POST the exact generic receipt;
+   workspace paths declared in the receipt.
+4. POST the exact generic receipt.
 5. show the returned status and offer its `return_path`.
 
 A product must not introduce a private scheduler or agent runtime for this
-loop. Downstream products are declared as subsequent MoonFlow Work items; an
+loop. Downstream products are declared as subsequent MoonFlow Work items. An
 accepted upstream receipt lets MoonFlow issue the next manifest-owned handoff.

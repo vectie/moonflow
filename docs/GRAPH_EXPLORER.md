@@ -3,13 +3,13 @@
 Turn an existing MoonFlow graph-map JSON export into one portable HTML page.
 Search work IDs, product names and operation names, narrow to a product, and
 select a work item to trace all its prerequisites or downstream consumers.
-The page carries its own styles, data and script; it needs no web server,
+The page carries its own styles, data and script. It needs no web server,
 Graphviz installation, external assets, network access or product adapter.
 
 This extends the existing [graph-map export](GRAPH_MAP.md). It does not replace
 work-model import, the native graph parser, or MoonDesk's live run surface.
-MoonFlow's [product contract](PRODUCT_CONTRACT.md) calls for operator inspection;
-this viewer makes its existing declaration snapshot readable and explorable in
+MoonFlow's [product contract](PRODUCT_CONTRACT.md) calls for operator inspection.
+This viewer makes its existing declaration snapshot readable and explorable in
 an ordinary browser before choosing a subgraph or editing a plan.
 
 ## Export and open
@@ -41,16 +41,16 @@ existing output, including the source file, and returns status 2 on error.
 On success it prints a JSON receipt containing graph ID, node count, exact
 input-file and output-file SHA-256 and `dispatched:false`. Success does not
 mean that a browser has opened or rendered the file. Identical report bytes
-and renderer assets produce identical HTML bytes; no clock or local path is
+and renderer assets produce identical HTML bytes. No clock or local path is
 embedded in the page. A write failure can leave a partial output file: inspect
-it and choose a new output name rather than assuming a successful export.
+it and choose a new output name instead of assuming a successful export.
 
 ## Explore the page
 
 - Search is a literal, case-insensitive substring of each work ID, product ID
   or operation. Spaces remain part of the query. No regex or query language.
 - Product filters match the full declared product identity. Search, product and
-  dependency-scope filters intersect; the count shows how many items remain.
+  dependency-scope filters intersect. The count shows how many items remain.
 - Choose a work item from the selector or its **Explore this item** button.
   The details list direct prerequisites/consumers and each transitive closure
   separately. Each transitive list contains unique items in source order.
@@ -61,7 +61,7 @@ it and choose a new output name rather than assuming a successful export.
   so the new selection is visible. Static relationship links do the same when
   JavaScript is active, then follow their local fragment. Your selected dependency
   scope is retained.
-  A selection made in the dropdown does not clear filters; its details remain
+  A selection made in the dropdown does not clear filters. Its details remain
   available even if its card is filtered out.
 - Selecting **Choose an item** removes dependency scope. **Reset view** clears
   the entire selection and all filters. No selection is written to storage.
@@ -71,7 +71,7 @@ it and choose a new output name rather than assuming a successful export.
 Cards are grouped by longest prerequisite-path depth, preserving source order
 within each depth. An isolated node appears as both a root and a leaf. Text
 links on static cards navigate to direct prerequisites and consumers. Without
-JavaScript the complete graph and those links remain readable; search,
+JavaScript the complete graph and those links remain readable. Search,
 selection and transitive views are unavailable. Print styles include the
 complete graph, regardless of the screen's filters.
 
@@ -87,7 +87,7 @@ checks unique IDs, declared prerequisite targets, acyclicity, unique exported
 edges, longest-path layers, source-ordered roots/leaves and edge counts. Each
 ID/product/operation is a nonblank Unicode string of at most 16,384 characters.
 Duplicate JSON keys and invalid JSON numbers are rejected. Extra report/node
-annotations are ignored rather than rendered. This is validation of the
+annotations are ignored and not rendered. This is validation of the
 exported topology, not validation of the omitted full work-model declaration.
 
 **Source graph identity (reported)** is the existing native plan-identity
@@ -104,7 +104,7 @@ is presently executable. Exported labels remain text, not links to services,
 HTML, commands or executable JavaScript. The page requests no network access
 and stores no preferences. Sharing the file would disclose all included work
 IDs, product/operation declarations and dependency relationships, regardless
-of filters; exporting does not share it with anyone.
+of filters. Exporting does not share it with anyone.
 
 ## Focused checks
 
@@ -138,7 +138,7 @@ changed prerequisite closure against the original source, including downstream
 effects. Filters do not trim this review or the downloaded graph. **Reset view**
 only clears filters and selection. **Undo last edit** reverses up to the last 20
 applied operations. **Reset all edits** discards pending changes and restores the
-original graph; a reset of applied edits is itself undoable. No storage is used.
+original graph. A reset of applied edits is itself undoable. No storage is used.
 Reopening the page starts from its original source snapshot.
 
 To retain work across sessions, download the form and use
@@ -150,12 +150,12 @@ criteria return as applied changes.
 and with no pending edits. It downloads ordinary
 `moonflow.declared-plan-form-input.v1` JSON. Every original work item appears once
 in source order. Dependencies, input artifacts, acceptance criteria and timeout
-can be explicitly edited; membership, IDs, operation, owner, schemas, authority
+can be explicitly edited. Membership, IDs, operation, owner, schemas, authority
 and claim remain the original declared values. The entire original graph JSON is included verbatim as `source_graph`,
 including unknown annotations and numbers outside JavaScript's exact integer
 range. This is not a reduced topology graph or a new graph identity. The source
 file itself remains unchanged. Authoring source and downloaded form are each
-bounded to 4 MiB; the native report remains bounded to 2 MiB / 256 nodes.
+bounded to 4 MiB. The native report remains bounded to 2 MiB / 256 nodes.
 
 Move the form into the source graph's workspace, review it, then use the existing
 native consumer. Paths remain relative to that workspace:
@@ -169,7 +169,7 @@ moonflow plan prepare /absolute/workspace dependency-study capability-catalog.js
 Use current health evidence and actual timestamps for real work. Preparation
 performs native capability and input checks and emits a separate child graph and
 proposal. Download, draft creation and preparation neither dispatch nor approve
-work. Source freshness is established only at HTML export; regenerate the page
+work. Source freshness is established only at HTML export. Regenerate the page
 when its source changes, and inspect the exact form before preparing it. Work in
 a trusted local directory without concurrent source/executable replacement.
 Sharing the HTML or form discloses the full source declarations and annotations,
@@ -177,8 +177,8 @@ including fields that are not displayed. It does not include artifact contents.
 
 This is distinct from three-way worksheet merging and repeated CSV workflows:
 it edits dependency links interactively on an existing full graph. Direct tested
-PRD coverage is MOONFLOW-B02. MF-W01/W04/W05 and B09 are broader design grounding;
-accepted history/checkpoint reuse is not qualified by these authoring checks.
+PRD coverage is MOONFLOW-B02. MF-W01/W04/W05 and B09 are broader design grounding.
+Accepted history/checkpoint reuse is not qualified by these authoring checks.
 
 The [browser journey](../scripts/flowchecks/README.md) captures the actual form Blob and sends its exact bytes through native import, inspect and preparation. It checks a diamond, cycles, self and unknown links, navigation, undo, source preservation, idempotent retries, invalid timeouts, unknown operations and expired synthetic health. It excludes OS dialogs, assistive tools and live dispatch.
 
@@ -188,13 +188,13 @@ Select an item and edit the JSON array in **Acceptance criteria**. This keeps
 multiple criteria separate and supports exact text, quotes, Unicode and escaped
 newlines inside one criterion. Criteria must be distinct, nonblank strings of at
 most 16384 Unicode scalar characters each, matching saved-form validation.
-**Preview acceptance criteria** shows the exact pending values; **Apply pending
+**Preview acceptance criteria** shows the exact pending values. **Apply pending
 changes** retains them together with any staged dependencies, input paths or
 timeout. Cancel, selection changes, Undo and Reset follow the same existing
 editor semantics. Download preserves the original source graph verbatim and
 includes the applied criteria in the v1 or v2 edits array. Reopen with
-`--resume` to continue. The native planner imports and validates this declaration;
-editing a criterion does not satisfy it or approve a result.
+`--resume` to continue. The native planner imports and validates this declaration.
+Editing a criterion does not satisfy it or approve a result.
 
 ### Add and remove declared steps
 
@@ -203,13 +203,13 @@ declared operation**. Review the source template and new ID, then Apply. The new
 step becomes selected and can have its inputs, prerequisites, criteria and timeout
 edited. Its operation, owner, schemas, requested authority and claim remain those
 of the original source template. Duplicating a copy still names its original
-source template; native preparation assigns a fresh declaration identity.
+source template. Native preparation assigns a fresh declaration identity.
 
 **Preview removal of this step** refuses removal while other items depend on it.
 Select each listed dependent and explicitly remove or replace its prerequisite,
 then return and preview removal again. Removal never cascades or silently rewires
 the graph. Keep at least one item, and no more than 256. New IDs use 1–128 ASCII
-letters, digits, dots, hyphens or underscores; `.` and any `..` are refused.
+letters, digits, dots, hyphens or underscores. `.` and any `..` are refused.
 Source IDs cannot be reused, even after removing that source item.
 
 Step additions and removals use the same preview/cancel/apply, navigation-discard,
@@ -218,7 +218,7 @@ Undo and undoable Reset controls. Download uses
 and the complete remaining child item set. Removal-only forms have an empty
 mapping. Ordinary field edits retain v1 output. `--resume` accepts both forms,
 validates the exact source and full edited topology, and restores added and removed
-items before the first interaction. Reset restores the complete original source;
+items before the first interaction. Reset restores the complete original source.
 Undo reverses changes made in this session. Closing before download loses edits.
 
 The browser journey adds and removes steps, resumes the v2 download, compares exact bytes and checks declaration identity through native preparation.

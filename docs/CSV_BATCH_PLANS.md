@@ -34,9 +34,9 @@ evaluation time and current adapter health.
 
 Column order is flexible. CSV supports quoted commas, doubled quotes, quoted
 multiline cells, LF/CRLF and an optional UTF-8 BOM. Lists use newlines, not
-semicolon/comma splitting. Surrounding whitespace is trimmed; blank records,
+semicolon/comma splitting. Surrounding whitespace is trimmed. Blank records,
 blank entries inside a list, unknown columns and inconsistent row widths are
-errors. Export values, rather than spreadsheet formulas. Maximum: 256 work
+errors. Export literal values instead of spreadsheet formulas. Maximum: 256 work
 items and 1,048,576 UTF-16 code units.
 
 ## Preview, editing and output
@@ -44,8 +44,8 @@ items and 1,048,576 UTF-16 code units.
 `preview-csv` reads and validates the complete graph and every selected input
 path, prints the expanded form and raw CSV SHA-256, and writes nothing.
 `from-csv` performs the same checks, then saves one draft under
-`.moonsuite/products/moonflow/plan-drafts`. Retrying the same draft is idempotent;
-different content needs a new draft ID or the existing `plan edit` workflow.
+`.moonsuite/products/moonflow/plan-drafts`. Retrying the same draft is idempotent.
+Different content needs a new draft ID or the existing `plan edit` workflow.
 The receipt identifies the CSV path and digest. The draft stores the expanded
 rows and exact source graph, so reopening does not depend on the sheet staying
 unchanged. It does not retain a separate copy of the CSV bytes.
@@ -54,14 +54,14 @@ The batch replaces the source item set with the CSV rows. Every row copies the
 selected original item's product, exact operation, schemas, authority and claim
 ceiling. Source dependencies are not copied. Each row gets fresh declaration
 lineage through the existing v2 authoring path. Only the explicit batch
-dependencies are used; a dependent becomes ready after all predecessors have
+dependencies are used. A dependent becomes ready after all predecessors have
 accepted outcomes, following the normal engine rules.
 
 The output is a normal editable draft and, after `plan prepare`, a
 content-addressed child graph/proposal. Use the returned `graph_ref` with
 `import-conformant-graph`, then inspect/advance it through the existing engine.
 Preparation checks fresh catalog compatibility and current input paths. Input
-payloads remain owned by their products; CSV import neither synthesizes nor
+payloads remain owned by their products. CSV import neither synthesizes nor
 validates domain payloads. It does not freeze file bytes, execute operations,
 transfer outputs between rows, approve work or alter an existing source run.
 

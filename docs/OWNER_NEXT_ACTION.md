@@ -2,7 +2,7 @@
 
 Implements the bounded MOONFLOW-R02 owner-status slice on the event/replay
 foundation of MOONFLOW-B10. Responsibility events add explicit coordination
-records; execution transitions, authorities, attempts, reconciliation, reviews
+records. Execution transitions, authorities, attempts, reconciliation, reviews
 and revision migration remain unchanged. See `RESPONSIBILITY.md` for assignment.
 
 ## Use
@@ -42,13 +42,13 @@ uses the same labels, reason ordering and evidence as JSON.
   Terminal history retains assignments but advertises no next actor
 - Evidence includes exact retained artifact references, current attempt/result
   and output digest, and any internal review receipt/reviewer. Retained artifact
-  lists can include prior attempt or review evidence; they are not asserted to
+  lists can include prior attempt or review evidence. They are not asserted to
   all be outputs of the current attempt
 
 Internal acceptance is explicitly distinct from customer approval, delivery
 acceptance and payment. Unknown adapter outcomes require reconciliation before
 any retry. Failure copy asks for a governed recovery decision and never grants
-retry eligibility. A child revision obtains its own summary; a parent's accepted
+retry eligibility. A child revision obtains its own summary. A parent's accepted
 summary fails the child's identity check even when some checkpoints were reused.
 
 ## Observation boundaries
@@ -60,11 +60,11 @@ Missing/corrupt/newer/mismatched events leave the owner summary unavailable.
 Older producers without a summary still expose detailed diagnostics.
 
 UI refreshes are generation/workspace-bound. Late responses cannot replace a
-newer requested observation or a different workspace; lower event heads cannot
+newer requested observation or a different workspace. Lower event heads cannot
 replace an already observed higher head. Loading or failed refreshes suppress
 the current completion claim while retaining older details.
 
 This remains an observation, not a live guarantee or a second event-replay engine
 in Desk. It cannot know about an unimported graph revision, an unobserved later
 event, or a domain/customer/financial fact absent from the event store. Artifact
-references are displayed exactly; no new artifact-serving route is introduced.
+references are displayed exactly. No new artifact-serving route is introduced.

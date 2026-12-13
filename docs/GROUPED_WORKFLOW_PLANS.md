@@ -24,17 +24,17 @@ That default is unchanged. Set `cardinality` to `many` in the existing join file
 The result for each primary row is `{ "primary": originalJob, "lookup": [...] }`.
 Bind `/record/lookup` into a request's array field using the existing workflow
 payload specification. All rows with that key are retained, including identical
-rows; lookup order determines array order. One match still produces an array.
+rows. Lookup order determines array order. One match still produces an array.
 Several jobs with the same key each receive the full group. Primary order and
 the original workflow dependency graph are preserved. The number of workflows
-is the number of jobs, not the number of matched lines; there is no fan-out,
+is the number of jobs, not the number of matched lines. There is no fan-out,
 deduplication, arithmetic, field merging or inferred grouping key.
 
 Choose `unmatched: "error"` when every job must have lines, or `"empty"` to
 retain unmatched jobs with `lookup: []`. Preview lists those primary row numbers
 and unused reference row numbers. `null` is only for the default one-reference
-join. A group with no matching records cannot use an indexed child binding;
-binding the whole array supports empty groups directly.
+join. A group with no matching records cannot use an indexed child binding.
+Binding the whole array supports empty groups directly.
 
 ## Try the ordinary preview, save, edit and prepare path
 
@@ -56,7 +56,7 @@ moonflow plan prepare WORKSPACE grouped catalog.json 2026-07-31T00:00:00Z
 For `edit.json`, use the exact exported draft as `expected_draft` and an
 `item_edit` object with the selected work item ID, input artifacts, dependencies,
 acceptance criteria and timeout. See [plan authoring](DECLARED_PLAN_AUTHORING.md).
-Edit is optional; preparing the imported plan directly also works. Preview
+Edit is optional. Preparing the imported plan directly also works. Preview
 writes nothing, save materializes normal request files and a normal editable
 draft, and prepare returns the existing graph/revision proposal. The synthetic
 July dates match the fixture health only. Use actual timestamps and current
@@ -67,7 +67,7 @@ Keys retain existing exact typed scalar matching: numeric token spelling is
 preserved, and string `"1"`, number `1`, number `1.0` and boolean `true` remain
 distinct. Nested values and unknown fields stay in each original record. The
 existing input, generated-payload and plan limits still apply to the whole
-materialized result; grouping is not a way around those limits. This reads
+materialized result. Grouping is not a way around those limits. This reads
 explicit saved exports and does not connect to their originating services.
 
 ## Focused verification
@@ -99,5 +99,5 @@ MoonFlow and MoonLib beside each other before building. Seven old
 `write_file` call sites across four CLI/host files needed exact argument-name
 compatibility updates: `create`/`truncate` became equivalent `create_mode` and
 `permission`. File modes and create/truncate choices are unchanged. Root
-`moon info` passed; its generated `Int` to `Int32` spelling changes are compiler
+`moon info` passed. Its generated `Int` to `Int32` spelling changes are compiler
 output, not new public operations.

@@ -28,7 +28,7 @@ for the export. The worksheet tool reads only the named input files.
 
 Inventory JSON contains the exact `worksheet_sha256`, the reported original
 `source_graph_digest`, and each input's consuming work IDs and products. References
-and consumers are listed in first-occurrence worksheet order; row sorting can
+and consumers are listed in first-occurrence worksheet order. Row sorting can
 change that presentation order. `shared:true` means more than one declared work
 item uses that exact string. `--text` gives a readable inventory with JSON-quoted
 labels, preserving visible whitespace and keeping embedded newlines unambiguous.
@@ -63,8 +63,8 @@ current catalog health for real work. Inspect the native preview before saving.
 The native planner checks the worksheet's graph binding and operation identities,
 full graph semantics, and existing workspace-contained files. Preparation checks
 exact catalog health and returns its ordinary child graph/revision proposal.
-The existing separate import or revision command remains an explicit decision;
-this client performs neither. See [declared plan authoring](DECLARED_PLAN_AUTHORING.md).
+The existing separate import or revision command remains an explicit decision.
+This client performs neither. See [declared plan authoring](DECLARED_PLAN_AUTHORING.md).
 
 ## Exact edit semantics
 
@@ -72,12 +72,12 @@ this client performs neither. See [declared plan authoring](DECLARED_PLAN_AUTHOR
   row. `a → b` plus `b → c` does not turn an original `a` into `c`. Swaps work.
 - Every `from` must occur and may appear only once in the mapping. No-op mappings
   fail. Multiple mappings can share a destination if they do not create duplicate
-  inputs within any single work item; a collision is refused, never deduplicated.
+  inputs within any single work item. A collision is refused, never deduplicated.
 - Input-array order stays unchanged. All cells other than changed
   `input_artifacts` cells retain their exact decoded text. Row and column order,
   source digest, IDs, dependencies, operation labels, criteria and timeout are
   preserved. Changed input arrays use compact JSON. The new CSV quotes every
-  cell, uses LF, and omits a UTF-8 BOM; its raw bytes differ from the original.
+  cell, uses LF, and omits a UTF-8 BOM. Its raw bytes differ from the original.
 - The map binds the exact original file bytes, including BOM, CSV quoting and
   line endings. If the sheet changes, inspect a fresh inventory and explicitly
   update the mapping. The retained source graph digest is the native declaration
@@ -97,8 +97,8 @@ before asking the native planner to use them.
 
 ## Files, bounds and limits
 
-Only the selected CSV and mapping are read. Inventory and preview print stdout;
-rebind additionally creates exactly one explicit output file. Existing files,
+Only the selected CSV and mapping are read. Inventory and preview print stdout.
+Rebind additionally creates exactly one explicit output file. Existing files,
 including source/mapping aliases and symlinks, are refused by exclusive creation.
 An interrupted write can leave a partial new output: inspect it and choose a new
 filename. Source and mapping files are never rewritten. Success returns the
@@ -111,10 +111,10 @@ not a replacement for the native graph parser: graph membership, cycles,
 source identity recomputation, catalog conformance and current file status are
 left to native preview/preparation. The native CSV parser preserves quoted carriage returns.
 
-Limits: 1..256 rows; 1,048,576 UTF-16 units per input/output worksheet; 4 MiB per
-selected input file; 1..256 exact replacements. Output growth is bounded before
+Limits: 1..256 rows. 1,048,576 UTF-16 units per input/output worksheet. 4 MiB per
+selected input file. 1..256 exact replacements. Output growth is bounded before
 saving. Exported reports and worksheets contain all selected declarations and
-may be private; generating them grants no permission to share them. Spreadsheet
+may be private. Generating them grants no permission to share them. Spreadsheet
 applications can interpret formulas in label cells even when CSV-quoted. Import
 all cells as text if opening the worksheet in such an application.
 
@@ -133,8 +133,8 @@ and recorded native import fixture, independent CSV roundtrip, shared parallel
 consumers, simultaneous swap/non-cascading mappings, exact Unicode/multiline
 cells, bounded growth, preview without writes, and actual CLI create/reopen and
 refusal to overwrite. The [synthetic example](../examples/input-rebindings/README.md)
-is reproducible. The fixtures provide format evidence; the new output was not
+is reproducible. The fixtures provide format evidence. The new output was not
 submitted to a live native parser in this round. No Moon invocation, dependency
 install, browser, MoonDesk, native engine or external adapter execution is
-qualified. R50 remains the last fully verified cumulative baseline; R51–55 are
+qualified. R50 remains the last fully verified cumulative baseline. R51–55 are
 separate.

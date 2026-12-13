@@ -1,7 +1,7 @@
 # MoonFlow product contract
 
 Class: platform service
-Form: orchestration functionality; no standalone end-user application
+Form: orchestration functionality. No standalone end-user application
 Maturity: local alpha orchestration engine
 Last reviewed: 2026-07-31
 
@@ -25,7 +25,7 @@ restart recovery.
 
 MoonFlow does not own model reasoning, personas, self-scheduling, domain policy,
 source intent, result acceptance or external-effect authority. MoonClaw is the
-only agent runtime; MoonBook owns source and accepted knowledge.
+only agent runtime. MoonBook owns source and accepted knowledge.
 
 ## Capability status
 
@@ -56,7 +56,7 @@ host-owned adapter declarations and expiring health attestations compile to a
 portable `moonflow.capability-catalog.v1`. Operation and schema identities are
 derived as `product/tool@pack-version` and
 `product/schema@schema-version`. A conformant catalog can be consumed by the
-existing director; `import-conformant-graph` refuses to create a run when a
+existing director. `import-conformant-graph` refuses to create a run when a
 product, operation, schema, authority or claim binding drifts.
 
 See [Executable capability truth](CAPABILITY_TRUTH.md) for the adoption
@@ -64,7 +64,7 @@ contract and portable fixtures.
 
 ## Persistence and recovery
 
-Runs are append-only event histories. Revisions create child runs rather than
+Runs are append-only event histories. Revisions create child runs instead of
 rewriting accepted history. Unknown external outcomes reconcile before retry,
 and non-compensable effects cannot be repeated automatically.
 
@@ -83,7 +83,7 @@ contracts.
 ## Release gates and next milestones
 
 - Have MoonDesk discover and retain the implemented manifest-derived catalog
-  and graph conformance report rather than maintaining a second product list.
+  and graph conformance report instead of maintaining a second product list.
 - Complete one cross-product run with restart and outcome evidence.
 - Adopt the published adapter declaration and health fixtures in each
   participating pack/host.

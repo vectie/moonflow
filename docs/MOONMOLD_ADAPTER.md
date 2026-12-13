@@ -10,8 +10,8 @@ representation/lineage, and authority envelope.
 
 Attestation accepts output only when request, attempt, idempotency, parent,
 representation, lineage, authority, artifact digest, workspace-relative
-evidence, and digital claim all match. Styled geometry cannot enter engineering;
-simulation models remain digital inputs; manufacturing remains a candidate.
+evidence, and digital claim all match. Styled geometry cannot enter engineering.
+Simulation models remain digital inputs. Manufacturing remains a candidate.
 Physical effects and premature simulation-evidence claims fail closed.
 
 Checkpoint reuse ignores a revision number alone but revalidates the semantic

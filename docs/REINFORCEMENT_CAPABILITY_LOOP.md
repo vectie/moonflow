@@ -59,15 +59,15 @@ experiment outcome, review evidence, and named reviewer authority.
 ## Runtime resolution
 
 A MoonCode command opts into the governed capability through
-`capability_scope_id`; it may provide `capability_participant_id`, otherwise the
+`capability_scope_id`. It may provide `capability_participant_id`, otherwise the
 bound MoonClaw session is the participant. Before planning, the existing native
 runtime reads MoonFlow's projection and injects an `active_capability` record.
 
-- `shadow`: baseline remains selected; challenger is observation-only.
+- `shadow`: baseline remains selected. Challenger is observation-only.
 - `canary`: only named challenger participants receive the new version.
 - `full` or promoted: the new version is selected.
 - rolled back: the old version is selected.
-- missing or invalid projection: assignment is `unavailable`; MoonCode must not
+- missing or invalid projection: assignment is `unavailable`. MoonCode must not
   infer or invent a capability.
 
 ## Experiment and settlement
@@ -79,5 +79,5 @@ settlement is still required to alter the active projection.
 
 This closes the software edge of the loop. Production rollout still requires
 MoonDesk to expose these existing contracts in the MoonBook Bookkeeper UI and a
-scheduled adapter to persist repeated MoonTown evaluations; neither changes the
+scheduled adapter to persist repeated MoonTown evaluations. Neither changes the
 runtime or ownership model.

@@ -25,8 +25,8 @@ moon run --target native scripts/authoring -- worksheet_merge preview WORKSPACE/
 
 Preview performs no writes. Its JSON gives exact byte hashes for all three
 inputs, conflicts with the exact original/left/right cell strings, a resolution
-template, and readiness to save. Exit 2 means a conflict or blocker remains;
-when a merge report can be constructed it is still printed on stdout. Malformed
+template, and readiness to save. Exit 2 means a conflict or blocker remains.
+When a merge report can be constructed it is still printed on stdout. Malformed
 inputs are reported on stderr. Exit 0 means a locally valid candidate exists,
 not that native validation or readiness has succeeded.
 
@@ -48,8 +48,8 @@ cell text as a JSON string. For example, a timeout resolution entry is:
 Array-valued cells use a string containing a JSON array, as in the worksheet.
 Every conflict must appear exactly once. Do not change the three input hashes.
 Selections for nonconflicts, extra fields, duplicate JSON keys, partial answers,
-and stale input bytes are refused. Hashes detect changes to the three worksheets;
-the resolution file itself is editable operator input, not signed approval.
+and stale input bytes are refused. Hashes detect changes to the three worksheets.
+The resolution file itself is editable operator input, not signed approval.
 Changing a valid choice intentionally changes the proposed output. The report
 records the resolution file's hash for review, but cannot detect malicious edits
 to that file before invocation. Review it in a trusted local workspace.
@@ -80,26 +80,26 @@ rules still apply. Nothing here submits a review, imports a graph or dispatches.
 - Equality compares decoded ordered arrays and numeric timeout values. JSON
   whitespace and zero-padded timeouts alone do not create conflicts. Unchanged
   fields keep base cell text. Identical changed values choose left cell text.
-- Columns/rows can be reordered; output follows base order. BOM and CRLF inputs
+- Columns/rows can be reordered. Output follows base order. BOM and CRLF inputs
   are accepted. Output is UTF-8, LF, fully CSV-quoted, without BOM. Unedited cell
   text is preserved, but output file bytes are not an exact copy of any input.
 - Work item deletion, addition, rename, duplicate identity or changed read-only
   identity is refused, even when another branch edits the deleted item. Use the
   native graph authoring workflow for structural membership changes.
 - Each input graph must be a valid DAG over its declared IDs. Two valid branches
-  can combine into a cycle; that blocks saving even without a field conflict.
+  can combine into a cycle. That blocks saving even without a field conflict.
   Revise the branch worksheets to resolve the cross-field dependency design,
   then preview again. Custom choices are also checked for cycles and bad cells.
 
 Bounds reuse the native worksheet client: 1..256 items, 4 MiB per selected input,
 1,048,576 UTF-16 units per worksheet including output, unique nonblank arrays,
 nonempty inputs/criteria and timeouts 1..86,400,000. Input paths receive only the
-existing lexical check; no payload is read and file existence is not inferred.
+existing lexical check. No payload is read and file existence is not inferred.
 No network, provider, dependency installation or native compilation is needed.
 
 Save exclusively creates one mode-0600 CSV in an existing directory. Existing
 files and symlinks are refused, including source aliases. Sources and resolution
-files remain unchanged. A failed final write can leave a partial new file; retain
+files remain unchanged. A failed final write can leave a partial new file. Retain
 it for inspection and choose a new filename. Work in a trusted directory without
 concurrent file replacement. CSV quoting does not prevent spreadsheet formula
 execution: import all columns as text in spreadsheet applications.

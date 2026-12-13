@@ -18,7 +18,7 @@ Preview is read-only and validates all selected local inputs. Save performs the
 same checks and creates one ordinary v2 plan draft plus an exact source receipt.
 The receipt contains original source graph, binding JSON and diagram text,
 their raw SHA-256 digests, references and import time. It is provenance for the
-initial import; it does not claim later draft edits still match the diagram.
+initial import. It does not claim later draft edits still match the diagram.
 An interrupted save after receipt persistence can be retried with exact inputs.
 An existing edited draft or different source receipt is never overwritten.
 
@@ -34,14 +34,14 @@ catalog --> render
   then `TD`, `TB`, `BT`, `LR` or `RL`. Orientation is presentation only.
 - One node or `-->` chain per line, including inline rectangular node labels.
   `A --> B` always means A must precede B, including right-to-left diagrams.
-- Bare identifiers use 1..128 ASCII letters, digits, `_` and `-`; `end` is
+- Bare identifiers use 1..128 ASCII letters, digits, `_` and `-`. `end` is
   reserved. A node ID must differ from all original source work item IDs.
-- Labels may be `A[Text]` or `A["Text"]`. Labels are retained for inspection;
-  the last explicit label wins, following Mermaid. Quotes, brackets, backticks,
+- Labels may be `A[Text]` or `A["Text"]`. Labels are retained for inspection.
+  The last explicit label wins, following Mermaid. Quotes, brackets, backticks,
   backslashes, semicolons and angle brackets inside labels are not supported.
 - Blank lines, LF/CRLF, terminal newline and full-line `%%` comments work.
   UTF-8 BOM and Mermaid initialization directives are refused.
-- Nodes keep first-appearance order; dependencies keep arrow order. Isolated
+- Nodes keep first-appearance order. Dependencies keep arrow order. Isolated
   nodes, forward references, branches, joins and chains are supported.
 
 This is a deliberately small subset of [Mermaid's official flowchart
@@ -75,12 +75,12 @@ default. Unknown fields, including operation, authority and dependencies, fail.
 Raw JSON is checked for duplicate decoded object keys at every level in both
 the source graph and bindings, including escaped spellings of the same key.
 Timeout numbers are checked as exact decimal coefficients/exponents before
-integer conversion. `1.0`, `1000e-3` and `8.64e7` are valid; a fractional token
+integer conversion. `1.0`, `1000e-3` and `8.64e7` are valid. A fractional token
 such as `1.000000000000000001` is refused even if floating point rounds it to 1.
 The same check applies to inherited source timeouts. After validation, source
-numbers use the normal draft representation; exact original texts remain in
+numbers use the normal draft representation. Exact original texts remain in
 the source receipt.
-Dependencies come exclusively from the diagram; original template dependencies
+Dependencies come exclusively from the diagram. Original template dependencies
 are not copied. Product, operation version, schemas, owner, requested authority
 and claim ceiling come exclusively from the chosen source template. New
 declaration identities prevent inheriting old accepted checkpoints by accident.
@@ -88,7 +88,7 @@ declaration identities prevent inheriting old accepted checkpoints by accident.
 Library callers importing text should use `declared_plan_from_mermaid_text_v1`.
 The pre-decoded `Json` entrypoint remains available for programmatically built
 values. It cannot recover duplicate keys or numeric spellings already discarded
-by the caller's parser; preserved numeric representations are checked exactly.
+by the caller's parser. Preserved numeric representations are checked exactly.
 
 Diagram and binding inputs never imply dynamic output-to-input wiring. Payload
 files must already exist within the CLI workspace. Existing plan editing,
@@ -97,7 +97,7 @@ edited plan rechecks current catalog health and inputs. No dispatch is performed
 
 ## Limits and evidence
 
-At most 1 MiB of UTF-8 diagram text, 256 nodes and 4,096 arrows; the CLI accepts
+At most 1 MiB of UTF-8 diagram text, 256 nodes and 4,096 arrows. The CLI accepts
 at most 2 MiB across the source graph, bindings and diagram. JSON nesting is
 limited to 64. All graph validity and path containment rules still apply.
 The original source files are read-only. A saved receipt contains their content,

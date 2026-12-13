@@ -16,10 +16,10 @@ Create `estimates.json` beside your graph inside the workspace:
 ```
 
 Every graph item needs exactly one numeric whole-second estimate in 0..604800
-(seven days). Zero represents a milestone. Unknown or missing item IDs fail;
-there are no default estimates and `timeout_ms` is never used as a duration.
+(seven days). Zero represents a milestone. Unknown or missing item IDs fail.
+There are no default estimates and `timeout_ms` is never used as a duration.
 The estimates' graph ID must match the selected graph. Choose realistic values
-for your declared operations; this tool does not infer them from past runs.
+for your declared operations. This tool does not infer them from past runs.
 
 ```sh
 moonflow graph-timing /absolute/workspace graph.json estimates.json --json
@@ -27,7 +27,7 @@ moonflow graph-timing /absolute/workspace graph.json estimates.json --csv
 ```
 
 The diamond example finishes no earlier than 33 estimated seconds. `root`,
-`left`, and `join` have zero slack; `right` can slip 15 seconds. Change `right`
+`left`, and `join` have zero slack. `right` can slip 15 seconds. Change `right`
 to 40 seconds and rerun to see a 53-second lower bound and a different critical
 branch. Export CSV to compare the rows or discuss a bottleneck with an operator.
 
@@ -57,12 +57,12 @@ prerequisites finish, and no resource contention, calendar breaks, queuing,
 authority/review delays, retries or uncertain effects. It is a lower-bound
 estimate, not a promised deadline, actual elapsed duration, dispatch schedule,
 readiness decision or evidence of accepted work. Review the graph and estimates
-again after either changes; a matching graph ID alone does not prove freshness.
+again after either changes. A matching graph ID alone does not prove freshness.
 
 CSV contains one row per item and repeats the graph-wide minimum duration.
 Cells are quoted, including graph/item labels. Import untrusted labels as text
 in a spreadsheet: CSV quoting does not prevent formula evaluation. JSON retains
-identity digests and critical edges; CSV intentionally focuses on timing rows.
+identity digests and critical edges. CSV intentionally focuses on timing rows.
 
 The CLI reads workspace-contained JSON files and prints only after complete
 validation. Check its exit status: the existing CLI error handler can print an

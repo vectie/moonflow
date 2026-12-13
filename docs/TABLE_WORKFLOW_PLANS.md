@@ -9,8 +9,8 @@ the single-operation [CSV workload importer](CSV_BATCH_PLANS.md).
 
 Supply an existing work graph, a template JSON file and a UTF-8 CSV. The CSV
 requires a unique `key` column. Other column names contain only ASCII letters,
-digits or underscore. Use commas, doubled quotes, LF or CRLF, and quoted cells
-for commas or newlines. An optional UTF-8 BOM is accepted; cell edges are trimmed.
+digits, or underscores. Use commas, doubled quotes, LF or CRLF, and quoted cells
+for commas or newlines. An optional UTF-8 BOM is accepted. Cell edges are trimmed.
 
 The template contract is `moonflow.table-plan-template.v1`. Its `item_bindings`
 array contains exactly one binding per original work item:
@@ -29,7 +29,7 @@ array contains exactly one binding per original work item:
 `{{column}}` substitutes one CSV cell. Substitution applies only to these two
 text arrays. Values are inserted once, so braces inside a cell remain literal.
 Each used value must be nonblank. Omit `acceptance_criteria` to retain the exact
-source criteria. Bind every step's input files explicitly; files must already
+source criteria. Bind every step's input files explicitly. Files must already
 exist inside the workspace. Payload content remains owned by its product.
 
 ```text
@@ -42,8 +42,8 @@ moonflow plan prepare WORKSPACE study catalog.json 2026-07-31T00:00:00Z
 
 Preview returns the full editable form without saving. `from-table` saves a
 normal declared-plan v2 draft. Use the existing `plan edit` command to adjust
-one expanded item; use `plan export` for its `expected_draft`. An identical
-reimport is idempotent; changed rows require a new draft ID or ordinary edits.
+one expanded item. Use `plan export` for its `expected_draft`. An identical
+reimport is idempotent. Changed rows require a new draft ID or ordinary edits.
 `prepare` produces the normal graph/proposal artifacts after current catalog
 validation. The template is no longer needed to reopen or edit the saved draft.
 
@@ -57,7 +57,7 @@ validation. The template is no longer needed to reopen or edit the saved draft.
   from each corresponding original step. The original template items disappear
   from the expanded draft. Added steps get fresh declaration lineage.
 - All expanded items remain editable using existing plan tools. Import and
-  progression use the existing engine; creating a plan does not dispatch it.
+  progression use the existing engine. Creating a plan does not dispatch it.
 
 ## Bounds and limitations
 

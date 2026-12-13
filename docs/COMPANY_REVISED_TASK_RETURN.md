@@ -17,7 +17,7 @@ The fixture uses `MOONPROJ_FLOW_V2_FIXTURE_POINTER` only when explicitly configu
 The reproducible sequence is Proj adapter fixtures, Proj gateway HTTP fixture,
 this native Flow fixture, Proj gateway HTTP fixture again with the exact review,
 then Proj company service normalizer fixtures. Each process rereads serialized
-workspace files; no live object sharing or product source dependency is added.
+workspace files. No live object sharing or product source dependency is added.
 
 This qualifies deterministic local interoperability and replay. The HTTP company
 store and identity are synthetic. Actual PostgreSQL persistence/restart,

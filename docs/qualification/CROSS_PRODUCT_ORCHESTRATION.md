@@ -28,7 +28,7 @@ retains the correlated run and receipts underneath them.
 - An unknown external outcome reconciles by its original external job and
   idempotency identity before any retry.
 - After stopping and restarting MoonFlow over the same durable root, MoonDesk
-  reopens the same run position; an already retained receiver receipt
+  reopens the same run position. An already retained receiver receipt
   reconciles instead of starting attempt two.
 - Rejected quality creates revised input or a child run. It never rewrites the
   accepted parent history.

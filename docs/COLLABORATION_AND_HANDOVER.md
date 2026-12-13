@@ -34,7 +34,7 @@ atomically replaces the snapshot. The OS releases the lock after a crash, and
 the expected-head check occurs while the writer lock is held.
 `inspect` performs the same validation and prints the canonical projection.
 Missing state and invalid/tampered state are errors, not empty success results.
-`handover list` is the discoverable owner-validated catalog; invalid snapshot
+`handover list` is the discoverable owner-validated catalog. Invalid snapshot
 files appear as `quarantined` entries and are never rendered as valid state.
 
 ## Collaboration mutation envelope
@@ -78,5 +78,5 @@ earlier gate. The immutable transition log is replayed on every restore.
 
 A missing collaboration snapshot means “not configured” and should show a
 setup action. A valid snapshot can be rendered. A decode failure means
-quarantine/recovery; a UI must not fabricate members, assignments, reviews, or
+quarantine/recovery. A UI must not fabricate members, assignments, reviews, or
 handover state.
