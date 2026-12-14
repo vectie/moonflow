@@ -31,6 +31,10 @@
 
 - [Product contract](PRODUCT_CONTRACT.md): current maturity and non-agent
   boundary.
+- [Architecture](ARCHITECTURE.md): package layout, event stream flow, adapter
+  boundaries, and conformance gates.
+- [Engineering handoff](project/HANDOFF.md): entry points, verification
+  commands, durable state layout, and operational constraints.
 - [Responsibility and testability](RESPONSIBILITY_AND_TESTABILITY.md):
   executable ownership and test seams.
 - [Cross-product orchestration qualification](qualification/CROSS_PRODUCT_ORCHESTRATION.md):
